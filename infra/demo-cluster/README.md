@@ -54,8 +54,12 @@ stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the
 `enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself).
 
 Use the admin context with an explicit `--context do-ams3-scryer-demo`: the current context is
-left as it was (`do-ams3-tally` on Spencer's machine). KubeScryer should use
-`scryer-readonly.kubeconfig` (gitignored, written by the platform stack).
+left as it was (`do-ams3-tally` on Spencer's machine). The platform stack writes two read-only
+kubeconfigs (gitignored), neither able to read Secrets:
+
+- `scryer-readonly.kubeconfig`: reads every namespace, `get pods -A` works. KubeScryer's default.
+- `scryer-scoped.kubeconfig`: reads every namespace except `restricted`, bound per namespace, so
+  `get pods -A` is forbidden too. Use it for forbidden-namespace and partial-access tests.
 
 Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that
 gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty
@@ -103,7 +107,7 @@ the later fixes from the DOKS run were not re-applied to kind.
 cluster/     digitalocean_kubernetes_cluster (workers pool) + batch node pool. ha = false.
 platform/    k8s/_cluster/*.yaml (namespaces, quotas, LimitRange, PriorityClass, RBAC,
              NetworkPolicies) + Helm: ingress-nginx, metrics-server, fluent-bit.
-             Writes scryer-readonly.kubeconfig.
+             Writes scryer-readonly.kubeconfig and scryer-scoped.kubeconfig.
 workloads/   Helm: Online Boutique, podinfo; the shop Ingress; every k8s/<ns>/<app>/*.yaml
              through kubernetes_manifest (manifests.tf healthy, chaos.tf faults).
 k8s/         Plain YAML, one folder per app. Images pinned by digest.
@@ -164,7 +168,8 @@ chaos → postgres and allowed shop → postgres (`evidence/netpol-and-backup.tx
 Read-only identity (`evidence/rbac-readonly.txt`, with the generated kubeconfig, not
 impersonation): pods, logs, events, ConfigMaps, nodes, PVs, StorageClasses and `kubectl top` are
 allowed; Secrets in every namespace, everything in `restricted`, `get pods -A` and any write are
-forbidden.
+forbidden. That run had only the per-namespace identity, now `kubescryer-scoped`; the cluster-wide
+`kubescryer-readonly` was added afterwards (see Deviations).
 
 ### Measured requests
 
@@ -225,12 +230,13 @@ The real risk to the bill is a forgotten cluster or an orphaned volume; `demo do
 
 ## Deviations from the spec
 
-- **Read-only RBAC is per namespace.** RBAC has no deny rule, so a ClusterRoleBinding to the
-  read role would also grant `restricted`. The read role (everything except Secrets, listed
-  explicitly instead of `*`) is bound with RoleBindings in shop, data, batch, platform, chaos,
-  default and kube-system; only a cluster-scoped role (nodes, namespaces, PVs, storage, priority
-  and ingress classes, APIServices, CRDs, node metrics) is bound cluster-wide. As a result
-  `kubectl get pods -A` is forbidden for KubeScryer; it has to list namespace by namespace.
+- **Two read-only identities instead of one.** RBAC has no deny rule, so one identity cannot
+  both read cluster-wide and be kept out of `restricted`. `kubescryer-readonly` binds the read
+  role (everything except Secrets, listed explicitly instead of `*`) with a ClusterRoleBinding, so
+  `get pods -A` works and `restricted` is readable. `kubescryer-scoped` binds the same role with
+  RoleBindings in shop, data, batch, platform, chaos, default and kube-system only, so `restricted`
+  and `get pods -A` are forbidden. Both get a cluster-scoped role (nodes, namespaces, PVs, storage,
+  priority and ingress classes, APIServices, CRDs, node metrics) cluster-wide.
 - **Cluster-level objects are YAML, not native Terraform resources.** Namespaces, quotas, the
   LimitRange, PriorityClass, RBAC and NetworkPolicies live in `k8s/_cluster/` and the platform
   stack applies them with `kubernetes_manifest` (the spec's file names are kept), so the same

@@ -1,21 +1,29 @@
-# kubescryer-readonly: read everything except Secrets, in every namespace except restricted.
-# RBAC has no deny rule, so the namespace exclusion is done by binding the read role per
-# namespace (RoleBindings) and only cluster-scoped kinds cluster-wide. The consequence: listing
-# pods with --all-namespaces is forbidden; KubeScryer lists per namespace.
+# Two read-only identities, neither able to read Secrets (k8s/_cluster/rbac.yaml):
+#   kubescryer-readonly  read everything cluster-wide, so `get pods -A` works. KubeScryer's default.
+#   kubescryer-scoped    read role bound per namespace, never in restricted; for forbidden-namespace
+#                        and partial-access tests (RBAC has no deny rule, so this is the only way).
 resource "kubernetes_manifest" "rbac" {
   for_each   = local.cluster_docs["rbac.yaml"]
   manifest   = each.value
   depends_on = [kubernetes_manifest.namespace]
 }
 
-# The token Secret is a native resource (not k8s/_cluster/readonly-token.yaml, which is for kind)
-# so the apply can wait for the token controller to fill it in.
-resource "kubernetes_secret_v1" "readonly_token" {
+locals {
+  identities = {
+    readonly = { account = "kubescryer-readonly", path = var.readonly_kubeconfig_path }
+    scoped   = { account = "kubescryer-scoped", path = var.scoped_kubeconfig_path }
+  }
+}
+
+# The token Secrets are native resources (not k8s/_kind/readonly-token.yaml, which is for kind)
+# so the apply can wait for the token controller to fill them in.
+resource "kubernetes_secret_v1" "token" {
+  for_each = local.identities
   metadata {
-    name      = "kubescryer-readonly-token"
+    name      = "${each.value.account}-token"
     namespace = "platform"
     annotations = {
-      "kubernetes.io/service-account.name" = "kubescryer-readonly"
+      "kubernetes.io/service-account.name" = each.value.account
     }
   }
   type                           = "kubernetes.io/service-account-token"
@@ -24,8 +32,9 @@ resource "kubernetes_secret_v1" "readonly_token" {
   depends_on = [kubernetes_manifest.rbac]
 }
 
-resource "local_sensitive_file" "readonly_kubeconfig" {
-  filename        = var.readonly_kubeconfig_path
+resource "local_sensitive_file" "kubeconfig" {
+  for_each        = local.identities
+  filename        = each.value.path
   file_permission = "0600"
   content = yamlencode({
     apiVersion = "v1"
@@ -38,13 +47,13 @@ resource "local_sensitive_file" "readonly_kubeconfig" {
       }
     }]
     users = [{
-      name = "kubescryer-readonly"
-      user = { token = kubernetes_secret_v1.readonly_token.data["token"] }
+      name = each.value.account
+      user = { token = kubernetes_secret_v1.token[each.key].data["token"] }
     }]
     contexts = [{
-      name    = "scryer-demo-readonly"
-      context = { cluster = var.cluster_name, user = "kubescryer-readonly", namespace = "shop" }
+      name    = "scryer-demo-${each.key}"
+      context = { cluster = var.cluster_name, user = each.value.account, namespace = "shop" }
     }]
-    "current-context" = "scryer-demo-readonly"
+    "current-context" = "scryer-demo-${each.key}"
   })
 }

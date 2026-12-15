@@ -1,8 +1,16 @@
-# kind only: on DOKS the platform stack creates this Secret itself (and waits for the token).
+# kind only: on DOKS the platform stack creates these Secrets itself (and waits for the tokens).
 apiVersion: v1
 kind: Secret
 metadata:
   name: kubescryer-readonly-token
   namespace: platform
   annotations: {kubernetes.io/service-account.name: kubescryer-readonly}
+type: kubernetes.io/service-account-token
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubescryer-scoped-token
+  namespace: platform
+  annotations: {kubernetes.io/service-account.name: kubescryer-scoped}
 type: kubernetes.io/service-account-token

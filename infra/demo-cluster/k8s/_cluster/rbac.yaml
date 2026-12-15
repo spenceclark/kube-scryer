@@ -1,12 +1,22 @@
-# kubescryer-readonly: the least-privilege identity KubeScryer uses instead of the admin context.
+# Two read-only identities, both with no access to Secrets (resources are listed explicitly
+# instead of "*"):
 #
-# RBAC has no deny rule, so "everything except restricted" means: the namespaced read role is
-# bound per namespace with RoleBindings (never in restricted), and only the cluster-scoped role is
-# bound cluster-wide. Secrets are left out by listing resources explicitly instead of "*".
-# Side effect: `kubectl get pods -A` is forbidden; list per namespace instead.
+# kubescryer-readonly  the identity KubeScryer normally uses. The namespaced read role is bound
+#                      cluster-wide, so `kubectl get pods -A` works and every namespace, including
+#                      restricted, is readable.
+# kubescryer-scoped    for forbidden-namespace and partial-access tests. RBAC has no deny rule, so
+#                      "everything except restricted" means binding the read role per namespace
+#                      with RoleBindings (never in restricted). Side effect: `get pods -A` and other
+#                      cluster-wide lists of namespaced kinds are forbidden.
+#
+# Both get the cluster-scoped role (nodes, namespaces, PVs, storage, classes, CRDs) cluster-wide.
 apiVersion: v1
 kind: ServiceAccount
 metadata: {name: kubescryer-readonly, namespace: platform}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: kubescryer-scoped, namespace: platform}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -74,46 +84,55 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata: {name: kubescryer-readonly-cluster}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly-cluster}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects:
+  - {kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}
+  - {kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: shop}
+kind: ClusterRoleBinding
+metadata: {name: kubescryer-readonly}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
 subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
 ---
+# kubescryer-scoped: the read role in each allowed namespace, never in restricted.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: data}
+metadata: {name: kubescryer-scoped, namespace: shop}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: batch}
+metadata: {name: kubescryer-scoped, namespace: data}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: platform}
+metadata: {name: kubescryer-scoped, namespace: batch}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: chaos}
+metadata: {name: kubescryer-scoped, namespace: platform}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: default}
+metadata: {name: kubescryer-scoped, namespace: chaos}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: kubescryer-readonly, namespace: kube-system}
+metadata: {name: kubescryer-scoped, namespace: default}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
-subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-scoped, namespace: kube-system}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]

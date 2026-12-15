@@ -11,5 +11,9 @@ output "ingress_ip" {
 }
 
 output "readonly_kubeconfig" {
-  value = abspath(local_sensitive_file.readonly_kubeconfig.filename)
+  value = abspath(local_sensitive_file.kubeconfig["readonly"].filename)
+}
+
+output "scoped_kubeconfig" {
+  value = abspath(local_sensitive_file.kubeconfig["scoped"].filename)
 }
