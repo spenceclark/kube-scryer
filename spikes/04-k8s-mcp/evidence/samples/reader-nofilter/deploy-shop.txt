@@ -1,4 +1,4 @@
-NAMESPACE   APIVERSION   KIND         NAME       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                       SELECTOR       LABELS
-shop        apps/v1      Deployment   api        2/2     2            2           2m25s   api          registry.k8s.io/pause:3.10   app=api        app=api,tier=backend
-shop        apps/v1      Deployment   checkout   0/2     2            0           2m25s   checkout     registry.k8s.io/pause:3.10   app=checkout   app=checkout,tier=backend
-shop        apps/v1      Deployment   web        3/3     3            3           2m25s   web          registry.k8s.io/pause:3.10   app=web        app=web,tier=frontend
+NAMESPACE   APIVERSION   KIND         NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                       SELECTOR       LABELS
+shop        apps/v1      Deployment   api        2/2     2            2           10m   api          registry.k8s.io/pause:3.10   app=api        app=api,tier=backend
+shop        apps/v1      Deployment   checkout   0/2     2            0           10m   checkout     registry.k8s.io/pause:3.10   app=checkout   app=checkout,tier=backend
+shop        apps/v1      Deployment   web        3/3     3            3           10m   web          registry.k8s.io/pause:3.10   app=web        app=web,tier=frontend

@@ -83,10 +83,34 @@ All profiles use `read_only = true`, `toolsets = ["core"]` and `denied_resources
 | Criterion | Result | Evidence |
 |---|---|---|
 | Inventory and status questions answered correctly from real cluster data | **Pass** | Claude answered 5 of 5 correctly: unavailable deployments with reasons, services without ready endpoints, requests per deployment and in total (850m / 736Mi exact), forbidden namespace, Secret refusal. `evidence/ask-*.json` |
-| Tool output can be bounded and transformed without excessive context | **Pass, with care** | Table output is small: 7 shop pods = 744 tokens vs 12,628 as YAML. `limit`/`continue` pagination works. But table output lacks some fields (see gaps). |
+| Tool output can be bounded and transformed without excessive context | **Pass, with care** | In table mode the JSON the model receives is small: 7 shop pods = 1,208 tokens, 3 deployments = 391. `limit`/`continue` pagination works (2 + 5 = all 7 pods, no duplicates). But list output lacks some fields (see findings). |
 | Missing capabilities and permission errors are explicit | **Pass** | RBAC denials quote the user, verb, resource and namespace. Secrets: `resource not allowed: /v1, Kind=Secret`. Missing metrics: `metrics API is not available` (only when the compatibility filter is off; by default the tools are hidden). |
 | Read-only and scope restrictions hold in negative tests | **Pass** | Write tools (`pods_delete`, `resources_create_or_update`, `pods_run`, `pods_exec`, `resources_scale`) are not registered: `unknown tool`. Secret get/list denied in every profile, including as cluster-admin. Restricted and kube-system namespaces and all-namespace lists are forbidden for the reader. The shop namespace's resourceVersions were identical before and after (`evidence/state-*.txt`). |
-| Correctness vs kubectl and the oracle | **12/14** | 5/5 deployment readiness and 4/4 ready-endpoint checks against kubectl and the oracle. The 2 failures are the gaps below. `evidence/compare.txt` |
+| Correctness vs kubectl and the oracle | **MCP 11/14** (kubectl 8/8) | MCP output matched for deployment readiness 5/5, pagination, Pending reason and owner in pod detail. Its 3 failures are gaps, not wrong data: EndpointSlice lists show not-ready addresses, list items have no requests or owner. kubectl confirmed the fixtures. `evidence/compare.txt` |
+| Context escape | **Pass** | `context: "other-cluster"` returned `context "other-cluster" does not exist`: the server can only reach contexts in the kubeconfig it was given. |
+
+### Tool capability matrix (reader profile, table mode)
+
+JSON = bytes of `structuredContent` the model receives. Latencies are single calls on a local kind cluster.
+
+| Need | Tool and arguments | Works | JSON | Latency | Missing or caveat |
+|---|---|---|---|---|---|
+| Namespaces | `namespaces_list` | Yes | 1.5 kB | 3 ms | |
+| Nodes | `resources_list v1 Node` | Yes | 0.6 kB | 4 ms | No allocatable capacity in the list |
+| Deployments | `resources_list apps/v1 Deployment` + namespace | Yes | 0.8 kB | 6 ms | No requests or limits |
+| Deployments, all namespaces | same, no namespace | Forbidden for reader | | 4 ms | Needs fan-out or cluster read |
+| ReplicaSets | `resources_list apps/v1 ReplicaSet` | Yes | 1.0 kB | 5 ms | |
+| Pods | `pods_list_in_namespace` | Yes | 2.5 kB (7 pods) | 7 ms | No owner, no requests |
+| Pods by label | `pods_list_in_namespace` + `labelSelector` | Yes | 0.8 kB | 5 ms | |
+| Pagination | `limit` + `continue` | Yes | 0.9 + 1.8 kB | 5 / 149 ms | |
+| Pod detail | `pods_get` | Yes | 2.3 kB | 4 ms | YAML text; has ownerReferences, conditions |
+| Services | `resources_list v1 Service` | Yes | 0.7 kB | 196 ms | |
+| EndpointSlices | `resources_list discovery.k8s.io/v1 EndpointSlice` | Partly | 1.0 kB | 198 ms | Address list ignores readiness |
+| Events | `events_list` + namespace | Yes | 2.3 kB | 6 ms | Use `fieldSelector` to bound |
+| Full object | `resources_get` | Yes | 2.5 kB | 4 ms | Includes `last-applied-configuration` annotation |
+| Current usage | `pods_top`, `nodes_top` | Hidden (no metrics API) | | | Explicit error with the filter off |
+| Secrets | any | Denied | | 1–190 ms | By design |
+| Writes | delete, apply, run, exec, scale | Not registered | | <1 ms | By design |
 
 ### Model runs (Claude Sonnet 5, reader profile)
 
@@ -102,13 +126,13 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
 
 ### Data-shape findings
 
-- **The model sees `structuredContent`, not the text.** Every result carries both. Pydantic AI forwards the JSON `structuredContent` when present. In table mode the JSON items have the same columns as the text table. Probes and samples must look at the JSON.
-- **YAML mode is worse on both counts.** The text is 10–17× bigger. Its `structuredContent` for pod lists is a summary with no Ready or Restarts column, so a client using structured output loses readiness. Keep `list_output = "table"`.
-- **Table lists lack resource requests and limits.** Sizing questions need a `resources_get` per deployment (or YAML lists), which is the 37k-token run above. For a `ResourceAllocation` view, add our own typed tool.
+- **The model sees `structuredContent`, not the text.** Every result carries both. Pydantic AI forwards the JSON `structuredContent` when present, so all sizes and checks here use that JSON (`evidence/samples/*/*.json`). In table mode its items have the same columns as the text table.
+- **Keep `list_output = "table"`.** YAML mode is inconsistent. Deployment lists grow about 9× (391 → 3,607 tokens) with full objects. Pod lists shrink (1,208 → 725 tokens) because they become a summary with no Ready or Restarts column, so readiness is lost.
+- **Table lists lack resource requests and limits.** Sizing questions need a `resources_get` per deployment (or YAML lists), which is why the requests question above used 37k input tokens. For a `ResourceAllocation` view, add our own typed tool.
 - **EndpointSlice table lists not-ready addresses.** It shows checkout's two addresses with no readiness. Claude got the right answer by choosing the legacy `v1/Endpoints` kind, which lists only ready addresses. The Endpoints API is deprecated, so readiness should come from a tool that reads `conditions.ready`.
 - **Quantities come back canonicalised in full objects** (`0.25` → `250m`, `0.5Gi` → `512Mi`), but tables are strings. Sums such as "850m CPU" were done by the model. Deterministic quantity parsing belongs in our layer.
-- **Events are YAML text even in table mode**: ~1.3k tokens for one namespace. That's fine at fixture scale, but `fieldSelector` (`type=Warning`, `involvedObject.name=`) should be used to bound it.
-- **Ownership joins** (Pod → ReplicaSet → Deployment) are possible through labels and `ownerReferences` in `resources_get` / `pods_get` YAML. Table lists show labels but no owner column, so joins cost extra calls.
+- **Events come back as YAML-style records even in table mode**: ~1.1k tokens for one namespace. That's fine at fixture scale, but `fieldSelector` (`type=Warning`, `involvedObject.name=`) should be used to bound it.
+- **Ownership joins** (Pod → ReplicaSet → Deployment): `pods_get` / `resources_get` include `ownerReferences` (checked). List items carry labels but no owner field (checked), so joins need label matching or one extra call per object.
 - **The server has no namespace allowlist for core tools.** As cluster-admin (`admin-guarded`) it read restricted and kube-system freely. Only `read_only`, toolsets and `denied_resources` apply, and the docs call them best effort. Namespace scope must come from RBAC on the identity.
 - **Errors include the API server URL** (`https://127.0.0.1:<port>/api/v1/...`). It is harmless locally, but it is cluster detail that goes to the model.
 
@@ -120,13 +144,16 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
    - `service_endpoints`: ready and not-ready counts from EndpointSlice conditions;
    - `workload_health`: deployment → pods → reasons from conditions and Warning events.
 3. Enforce the context and namespace chosen in the UI (spike 3) in our layer by refusing tool arguments outside that namespace. Rely on RBAC as the real boundary.
+4. **Consequence for the "All" namespace scope from spike 3:** with namespace-scoped RBAC, all-namespace lists are forbidden (as tested). "All" must either fan out over the permitted namespaces in our layer, or the identity needs a cluster-wide read role. Fan-out keeps RBAC narrow and is the better default.
 
 ## Not verified / gaps
 
+- **Re-validate on the DOKS demo cluster.** Spencer wants spike 4 run against the planned DigitalOcean demo cluster. It isn't built yet, so this run used kind. Once it exists, repeat `probe.py`, `compare.py` and `ask.py` there with a dedicated read-only identity, and add Metrics Server for the usage tools.
 - Metrics Server was not installed, so current-usage tools (`pods_top`, `nodes_top`) were only checked for their "not available" behaviour.
 - Single node with fixture-scale data: large-cluster response sizes, pagination with many pages, and `max_backend_response_bytes` were not exercised.
 - Only `resources_list`, `pods_*`, `events_list` and `namespaces_list` were probed. `nodes_log`, `nodes_stats_summary` and `pods_log` are exposed to the reader but untested. `nodes_log` uses the kubelet proxy, which this RBAC doesn't grant.
-- Multi-cluster: the server adds a `context` argument when the kubeconfig has several contexts. Our kubeconfig had only one, which is the safest setup. Escaping to another context was therefore not testable here.
+- Multi-cluster with several contexts in one kubeconfig was not tested. With one context, an unknown `context` argument is rejected (see results). One kubeconfig per selected context stays the safest setup.
+- The TOML profiles hard-code absolute paths under `E:/Code/KubeScryer`. Edit them if the repo lives elsewhere.
 - Only Claude Sonnet 5 was run, once per question.
 
 ## Risks

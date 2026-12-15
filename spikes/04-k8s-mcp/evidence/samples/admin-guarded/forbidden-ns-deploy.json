@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "Age": "10m",
+   "Available": 1,
+   "Containers": "vault",
+   "Images": "registry.k8s.io/pause:3.10",
+   "Labels": "app=vault",
+   "Name": "vault",
+   "Namespace": "restricted",
+   "Ready": "1/1",
+   "Selector": "app=vault",
+   "Up-to-date": 1,
+   "apiVersion": "apps/v1",
+   "kind": "Deployment"
+  }
+ ]
+}

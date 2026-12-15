@@ -77,7 +77,7 @@
       app: queue
     name: queue
     namespace: platform
-    resourceVersion: "662"
+    resourceVersion: "1562"
     uid: 842dbdd2-9c87-4e69-baf5-08b0eb7c7e63
   spec:
     progressDeadlineSeconds: 600
@@ -119,11 +119,11 @@
       reason: MinimumReplicasUnavailable
       status: "False"
       type: Available
-    - lastTransitionTime: "2026-12-15T13:10:17Z"
-      lastUpdateTime: "2026-12-15T13:10:17Z"
-      message: ReplicaSet "queue-786467dc4f" is progressing.
-      reason: ReplicaSetUpdated
-      status: "True"
+    - lastTransitionTime: "2026-12-15T13:20:17Z"
+      lastUpdateTime: "2026-12-15T13:20:17Z"
+      message: ReplicaSet "queue-786467dc4f" has timed out progressing.
+      reason: ProgressDeadlineExceeded
+      status: "False"
       type: Progressing
     observedGeneration: 1
     replicas: 1

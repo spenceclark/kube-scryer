@@ -1,2 +1,2 @@
-NAMESPACE    APIVERSION   KIND   NAME                     READY   STATUS    RESTARTS   AGE     IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS
-restricted   v1           Pod    vault-64f9b9b5c4-xpnzg   1/1     Running   0          2m20s   10.244.0.13   kubescryer-control-plane   <none>           <none>            app=vault,pod-template-hash=64f9b9b5c4
+NAMESPACE    APIVERSION   KIND   NAME                     READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS
+restricted   v1           Pod    vault-64f9b9b5c4-xpnzg   1/1     Running   0          10m   10.244.0.13   kubescryer-control-plane   <none>           <none>            app=vault,pod-template-hash=64f9b9b5c4

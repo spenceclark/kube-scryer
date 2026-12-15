@@ -1,0 +1,33 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU5Mywic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9",
+ "items": [
+  {
+   "Age": "10m",
+   "Labels": "app=api,pod-template-hash=bf587f48d,tier=backend",
+   "Name": "api-bf587f48d-842kn",
+   "Namespace": "shop",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  },
+  {
+   "Age": "10m",
+   "Labels": "app=api,pod-template-hash=bf587f48d,tier=backend",
+   "Name": "api-bf587f48d-b79td",
+   "Namespace": "shop",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  }
+ ],
+ "remainingItemCount": 5
+}

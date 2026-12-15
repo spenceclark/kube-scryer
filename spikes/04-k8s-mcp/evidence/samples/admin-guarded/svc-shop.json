@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "Age": "10m",
+   "Cluster-IP": "10.96.36.116",
+   "External-IP": "<none>",
+   "Labels": "<none>",
+   "Name": "checkout",
+   "Namespace": "shop",
+   "Port(s)": "80/TCP",
+   "Selector": "app=checkout",
+   "Type": "ClusterIP",
+   "apiVersion": "v1",
+   "kind": "Service"
+  },
+  {
+   "Age": "10m",
+   "Cluster-IP": "10.96.150.227",
+   "External-IP": "<none>",
+   "Labels": "<none>",
+   "Name": "legacy",
+   "Namespace": "shop",
+   "Port(s)": "80/TCP",
+   "Selector": "app=legacy",
+   "Type": "ClusterIP",
+   "apiVersion": "v1",
+   "kind": "Service"
+  },
+  {
+   "Age": "10m",
+   "Cluster-IP": "10.96.223.214",
+   "External-IP": "<none>",
+   "Labels": "<none>",
+   "Name": "web",
+   "Namespace": "shop",
+   "Port(s)": "80/TCP",
+   "Selector": "app=web",
+   "Type": "ClusterIP",
+   "apiVersion": "v1",
+   "kind": "Service"
+  }
+ ]
+}

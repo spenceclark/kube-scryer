@@ -1,0 +1,199 @@
+{
+ "items": [
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.0.10"
+     ],
+     "conditions": {
+      "ready": false,
+      "serving": false,
+      "terminating": false
+     },
+     "nodeName": "kubescryer-control-plane",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "checkout-65cfcf8f65-8742r",
+      "namespace": "shop",
+      "uid": "16458021-171b-43bc-a5d4-950a2e7c7575"
+     }
+    },
+    {
+     "addresses": [
+      "10.244.0.11"
+     ],
+     "conditions": {
+      "ready": false,
+      "serving": false,
+      "terminating": false
+     },
+     "nodeName": "kubescryer-control-plane",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "checkout-65cfcf8f65-b5z2r",
+      "namespace": "shop",
+      "uid": "0199fd1c-8472-45b0-8616-7ca9a470ea3c"
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "creationTimestamp": "2026-12-15T13:10:16Z",
+    "generateName": "checkout-",
+    "generation": 3,
+    "labels": {
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "checkout"
+    },
+    "name": "checkout-pj8r8",
+    "namespace": "shop",
+    "ownerReferences": [
+     {
+      "apiVersion": "v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "Service",
+      "name": "checkout",
+      "uid": "04ece7fd-13e0-4fa0-a3bc-16d54d875ef7"
+     }
+    ],
+    "resourceVersion": "726",
+    "uid": "846d7d34-5d9c-4a3d-accf-92cf523bdf43"
+   },
+   "ports": [
+    {
+     "name": "",
+     "port": 8080,
+     "protocol": "TCP"
+    }
+   ]
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": null,
+   "kind": "EndpointSlice",
+   "metadata": {
+    "annotations": {
+     "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-15T13:10:16Z"
+    },
+    "creationTimestamp": "2026-12-15T13:10:16Z",
+    "generateName": "legacy-",
+    "generation": 1,
+    "labels": {
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "legacy"
+    },
+    "name": "legacy-xw625",
+    "namespace": "shop",
+    "ownerReferences": [
+     {
+      "apiVersion": "v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "Service",
+      "name": "legacy",
+      "uid": "2a7fdfa9-c0e7-43f7-b1cd-aa62bcdc8807"
+     }
+    ],
+    "resourceVersion": "609",
+    "uid": "8eda1550-f5b0-421d-afe9-35c376b421c2"
+   },
+   "ports": null
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.0.5"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "kubescryer-control-plane",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "web-6bd9c89c4f-xgp68",
+      "namespace": "shop",
+      "uid": "27f1b225-93d6-4a9c-970f-c09ec9bb4a07"
+     }
+    },
+    {
+     "addresses": [
+      "10.244.0.7"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "kubescryer-control-plane",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "web-6bd9c89c4f-47nhg",
+      "namespace": "shop",
+      "uid": "c6df0498-f554-4301-803b-8b171a1e2ab6"
+     }
+    },
+    {
+     "addresses": [
+      "10.244.0.6"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "kubescryer-control-plane",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "web-6bd9c89c4f-9shlf",
+      "namespace": "shop",
+      "uid": "b763f75d-4944-4fbc-be44-d31632203789"
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "annotations": {
+     "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-15T13:10:18Z"
+    },
+    "creationTimestamp": "2026-12-15T13:10:16Z",
+    "generateName": "web-",
+    "generation": 4,
+    "labels": {
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "web"
+    },
+    "name": "web-skwds",
+    "namespace": "shop",
+    "ownerReferences": [
+     {
+      "apiVersion": "v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "Service",
+      "name": "web",
+      "uid": "d8499251-6c5b-4f73-b2d4-27525d50d38b"
+     }
+    ],
+    "resourceVersion": "716",
+    "uid": "6a73f4e9-5550-42a7-9c90-0506214b31ee"
+   },
+   "ports": [
+    {
+     "name": "",
+     "port": 8080,
+     "protocol": "TCP"
+    }
+   ]
+  }
+ ]
+}

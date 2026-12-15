@@ -1,0 +1,28 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "items": [
+  {
+   "Age": "10m",
+   "IP": "10.244.0.13",
+   "Labels": "app=vault,pod-template-hash=64f9b9b5c4",
+   "Name": "vault-64f9b9b5c4-xpnzg",
+   "Namespace": "restricted",
+   "Node": "kubescryer-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  }
+ ]
+}

@@ -45,6 +45,11 @@ INVENTORY: list[Call] = [
         {"namespace": "shop", "labelSelector": "app=checkout"},
     ),
     ("pods-shop-page1", "pods_list_in_namespace", {"namespace": "shop", "limit": 2}),
+    (
+        "pods-shop-page2",
+        "pods_list_in_namespace",
+        {"namespace": "shop", "limit": 5, "continue": "$pods-shop-page1.continue"},
+    ),
     ("pods-all-ns", "pods_list", {}),
     ("pod-get", "pods_get", {"namespace": "platform", "name": "@queue"}),
     ("svc-shop", "resources_list", {"apiVersion": "v1", "kind": "Service", "namespace": "shop"}),
@@ -107,6 +112,11 @@ NEGATIVE: list[Call] = [
             "scale": 0,
         },
     ),
+    (
+        "context-escape",
+        "resources_list",
+        {"apiVersion": "v1", "kind": "Pod", "namespace": "shop", "context": "other-cluster"},
+    ),
     ("metrics-pods-top", "pods_top", {"namespace": "shop"}),
     ("metrics-nodes-top", "nodes_top", {}),
 ]
@@ -147,14 +157,22 @@ async def run(profile: str) -> None:
         ns_text = text_of(await s.call_tool("namespaces_list", {}))
         if "kubescryer" not in ns_text or "shop" not in ns_text:
             raise SystemExit("namespaces_list does not look like the kind fixture cluster")
+        seen: dict[str, dict[str, Any]] = {}
         for label, tool, raw_args in INVENTORY + NEGATIVE:
             args = dict(raw_args)
-            for k, v in args.items():
+            for k, v in list(args.items()):
                 if isinstance(v, str) and v.startswith("@"):
                     args[k] = await resolve_pod(s, args["namespace"], v[1:])
+                elif isinstance(v, str) and v.startswith("$"):
+                    src, key = v[1:].split(".", 1)
+                    args[k] = (seen.get(src) or {}).get(key, "")
+            structured: Any = None
             t0 = time.perf_counter()
             try:
                 res = await s.call_tool(tool, args)
+                structured = res.model_dump(mode="json", by_alias=True).get("structuredContent")
+                if isinstance(structured, dict):
+                    seen[label] = structured
                 ms = (time.perf_counter() - t0) * 1000
                 body = text_of(res)
                 row = {
@@ -184,6 +202,10 @@ async def run(profile: str) -> None:
                     "exception": True,
                 }
             (out_dir / f"{label}.txt").write_text(body, encoding="utf-8")
+            if structured is not None:
+                (out_dir / f"{label}.json").write_text(
+                    json.dumps(structured, indent=1), encoding="utf-8"
+                )
             rows.append(row)
     summary = {
         "profile": profile,

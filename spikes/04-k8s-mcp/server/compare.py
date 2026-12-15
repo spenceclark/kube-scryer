@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 from mcp_env import CLUSTER, SPIKE
 
@@ -46,12 +45,10 @@ def kubectl_json(*args: str) -> dict:
     return json.loads(out)
 
 
-def table(path: Path) -> list[dict[str, str]]:
-    lines = [
-        ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")
-    ]
-    header = lines[0].split()
-    return [dict(zip(header, ln.split(), strict=False)) for ln in lines[1:]]
+def items(profile: str, label: str) -> list[dict[str, object]]:
+    """Items of the structuredContent JSON: what Pydantic AI actually hands the model."""
+    data = json.loads((SAMPLES / profile / f"{label}.json").read_text(encoding="utf-8"))
+    return data["items"]
 
 
 def check(name: str, ok: bool, detail: str) -> bool:
@@ -60,73 +57,77 @@ def check(name: str, ok: bool, detail: str) -> bool:
 
 
 def main() -> None:
-    results: list[bool] = []
-    # 1. Deployment readiness from the MCP table vs oracle vs kubectl.
+    oracle_ok: list[bool] = []  # kubectl agrees with the fixture oracle (sanity of the cluster)
+    mcp_ok: list[bool] = []  # MCP structured output agrees with the oracle
+    # 1. Deployment readiness.
     for ns in ("shop", "platform"):
-        mcp_rows = {r["NAME"]: r for r in table(SAMPLES / "reader" / f"deploy-{ns}.txt")}
+        mcp_rows = {str(r["Name"]): r for r in items("reader", f"deploy-{ns}")}
         kube = {d["metadata"]["name"]: d for d in kubectl_json("get", "deploy", "-n", ns)["items"]}
         for (o_ns, name), (want, avail) in ORACLE_DEPLOY.items():
             if o_ns != ns:
                 continue
-            mcp_ready = mcp_rows[name]["READY"]
-            k_status = kube[name]["status"]
-            k_ready = f"{k_status.get('readyReplicas', 0)}/{kube[name]['spec']['replicas']}"
             oracle = f"{avail}/{want}"
-            results.append(
-                check(
-                    f"deploy {ns}/{name}",
-                    mcp_ready == k_ready == oracle,
-                    f"mcp={mcp_ready} kubectl={k_ready} oracle={oracle}",
-                )
+            k = kube[name]
+            k_ready = f"{k['status'].get('readyReplicas', 0)}/{k['spec']['replicas']}"
+            oracle_ok.append(check(f"kubectl deploy {ns}/{name}", k_ready == oracle, k_ready))
+            mcp_ready = mcp_rows[name]["Ready"]
+            mcp_ok.append(
+                check(f"MCP deploy {ns}/{name}", mcp_ready == oracle, f"{mcp_ready} vs {oracle}")
             )
-    # 2. Ready endpoints: the table ENDPOINTS column vs conditions.ready from kubectl.
+    # 2. Ready endpoints per Service: EndpointSlice list vs conditions.ready from kubectl.
     slices = kubectl_json("get", "endpointslices", "-n", "shop")["items"]
     mcp_eps = {
-        r["NAME"].rsplit("-", 1)[0]: r["ENDPOINTS"]
-        for r in table(SAMPLES / "reader" / "epslice-shop.txt")
+        str(r["Name"]).rsplit("-", 1)[0]: str(r["Endpoints"])
+        for r in items("reader", "epslice-shop")
     }
     for svc, want in ORACLE_READY_ENDPOINTS.items():
-        sl = next(s for s in slices if s["metadata"]["labels"]["kubernetes.io/service-name"] == svc)
+        sl = next(x for x in slices if x["metadata"]["labels"]["kubernetes.io/service-name"] == svc)
         k_ready = sum(1 for e in sl.get("endpoints") or [] if e.get("conditions", {}).get("ready"))
+        oracle_ok.append(check(f"kubectl ready endpoints {svc}", k_ready == want, str(k_ready)))
         shown = mcp_eps[svc]
-        shown_n = 0 if shown == "<unset>" else len(shown.split(","))
-        results.append(
+        shown_n = 0 if shown in ("<unset>", "<none>", "") else len(shown.split(","))
+        mcp_ok.append(
             check(
-                f"ready endpoints {svc} (kubectl)",
-                k_ready == want,
-                f"kubectl={k_ready} oracle={want}",
-            )
-        )
-        results.append(
-            check(
-                f"ready endpoints {svc} (MCP table)",
+                f"MCP EndpointSlice list, ready endpoints {svc}",
                 shown_n == want,
-                f"table lists {shown_n} address(es); oracle ready={want}",
+                f"lists {shown_n} address(es), no readiness; oracle ready={want}",
             )
         )
-    # 3. Resource requests: present in table output? present in YAML output?
-    table_text = (SAMPLES / "reader" / "deploy-shop.txt").read_text(encoding="utf-8")
-    yaml_text = (SAMPLES / "reader-yaml" / "deploy-shop.txt").read_text(encoding="utf-8")
-    results.append(
-        check("requests visible in table list", "250m" in table_text, "looked for api cpu 250m")
+    # 3. Resource requests in list output (what a ResourceAllocation view needs).
+    table_json = json.dumps(items("reader", "deploy-shop"))
+    yaml_json = json.dumps(items("reader-yaml", "deploy-shop"))
+    mcp_ok.append(check("requests in table-mode list", "250m" in table_json, "api cpu 250m"))
+    mcp_ok.append(
+        check("requests in yaml-mode list", "250m" in yaml_json and "256Mi" in yaml_json, "api")
     )
-    results.append(
-        check(
-            "requests visible in YAML list",
-            "250m" in yaml_text and "256Mi" in yaml_text,
-            "api requests cpu 250m / memory 256Mi",
-        )
-    )
-    # 4. Pending reason: FailedScheduling event for queue.
+    # 4. Pending reason via events.
     ev = (SAMPLES / "reader" / "events-platform.txt").read_text(encoding="utf-8")
-    results.append(
+    mcp_ok.append(
+        check("MCP queue FailedScheduling event", "Insufficient cpu" in ev, "events_list platform")
+    )
+    # 5. Pagination: page 1 + page 2 = the full list, no duplicates.
+    full = {str(i["Name"]) for i in items("reader", "pods-shop")}
+    pages = [
+        str(i["Name"]) for p in ("pods-shop-page1", "pods-shop-page2") for i in items("reader", p)
+    ]
+    mcp_ok.append(
         check(
-            "queue FailedScheduling event",
-            "FailedScheduling" in ev and "Insufficient cpu" in ev,
-            "events_list platform",
+            "MCP pagination", set(pages) == full and len(pages) == len(full), f"{len(pages)} pods"
         )
     )
-    print(f"\n{sum(results)}/{len(results)} checks pass")
+    # 6. Ownership: owner in pod detail, not in list items.
+    pod_get = (SAMPLES / "reader" / "pod-get.txt").read_text(encoding="utf-8")
+    list_keys = set(items("reader", "pods-shop")[0])
+    mcp_ok.append(check("MCP pod detail has ownerReferences", "ownerReferences" in pod_get, ""))
+    mcp_ok.append(
+        check(
+            "MCP pod list items carry an owner",
+            any("wner" in k for k in list_keys),
+            str(sorted(list_keys)),
+        )
+    )
+    print(f"\nkubectl vs oracle: {sum(oracle_ok)}/{len(oracle_ok)}")
+    print(f"MCP vs oracle:     {sum(mcp_ok)}/{len(mcp_ok)}")
 
     if "--tokens" in sys.argv:
         count_tokens()
@@ -136,7 +137,9 @@ def count_tokens() -> None:
     import anthropic  # noqa: PLC0415
 
     client = anthropic.Anthropic()
-    print("\nTokens (claude-sonnet-5 count_tokens, sample alone in a user message):")
+    print(
+        "\nTokens of the structuredContent JSON the model receives (claude-sonnet-5 count_tokens):"
+    )
     for label in (
         "pods-shop",
         "deploy-shop",
@@ -146,7 +149,9 @@ def count_tokens() -> None:
     ):
         row = []
         for prof in ("reader", "reader-yaml"):
-            text = (SAMPLES / prof / f"{label}.txt").read_text(encoding="utf-8")
+            path = SAMPLES / prof / f"{label}.json"
+            text = path.read_text(encoding="utf-8") if path.exists() else ""
+            text = json.dumps(json.loads(text), separators=(",", ":")) if text else "(none)"
             n = client.messages.count_tokens(
                 model="claude-sonnet-5", messages=[{"role": "user", "content": text}]
             ).input_tokens

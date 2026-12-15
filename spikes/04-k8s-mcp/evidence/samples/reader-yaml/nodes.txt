@@ -13,7 +13,7 @@
       kubernetes.io/os: linux
       node-role.kubernetes.io/control-plane: ""
     name: kubescryer-control-plane
-    resourceVersion: "1039"
+    resourceVersion: "1438"
     uid: a0be4b86-b0ed-43c4-88da-c0911e8381bd
   spec:
     podCIDR: 10.244.0.0/24
@@ -41,25 +41,25 @@
       memory: 3049080Ki
       pods: "110"
     conditions:
-    - lastHeartbeatTime: "2026-12-15T13:13:39Z"
+    - lastHeartbeatTime: "2026-12-15T13:18:44Z"
       lastTransitionTime: "2026-12-15T13:09:23Z"
       message: kubelet has sufficient memory available
       reason: KubeletHasSufficientMemory
       status: "False"
       type: MemoryPressure
-    - lastHeartbeatTime: "2026-12-15T13:13:39Z"
+    - lastHeartbeatTime: "2026-12-15T13:18:44Z"
       lastTransitionTime: "2026-12-15T13:09:23Z"
       message: kubelet has no disk pressure
       reason: KubeletHasNoDiskPressure
       status: "False"
       type: DiskPressure
-    - lastHeartbeatTime: "2026-12-15T13:13:39Z"
+    - lastHeartbeatTime: "2026-12-15T13:18:44Z"
       lastTransitionTime: "2026-12-15T13:09:23Z"
       message: kubelet has sufficient PID available
       reason: KubeletHasSufficientPID
       status: "False"
       type: PIDPressure
-    - lastHeartbeatTime: "2026-12-15T13:13:39Z"
+    - lastHeartbeatTime: "2026-12-15T13:18:44Z"
       lastTransitionTime: "2026-12-15T13:09:40Z"
       message: kubelet is posting ready status
       reason: KubeletReady

@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "Age": "10m",
+   "Containers": "api",
+   "Current": 2,
+   "Desired": 2,
+   "Images": "registry.k8s.io/pause:3.10",
+   "Labels": "app=api,pod-template-hash=bf587f48d,tier=backend",
+   "Name": "api-bf587f48d",
+   "Namespace": "shop",
+   "Ready": 2,
+   "Selector": "app=api,pod-template-hash=bf587f48d",
+   "apiVersion": "apps/v1",
+   "kind": "ReplicaSet"
+  },
+  {
+   "Age": "10m",
+   "Containers": "checkout",
+   "Current": 2,
+   "Desired": 2,
+   "Images": "registry.k8s.io/pause:3.10",
+   "Labels": "app=checkout,pod-template-hash=65cfcf8f65,tier=backend",
+   "Name": "checkout-65cfcf8f65",
+   "Namespace": "shop",
+   "Ready": 0,
+   "Selector": "app=checkout,pod-template-hash=65cfcf8f65",
+   "apiVersion": "apps/v1",
+   "kind": "ReplicaSet"
+  },
+  {
+   "Age": "10m",
+   "Containers": "web",
+   "Current": 3,
+   "Desired": 3,
+   "Images": "registry.k8s.io/pause:3.10",
+   "Labels": "app=web,pod-template-hash=6bd9c89c4f,tier=frontend",
+   "Name": "web-6bd9c89c4f",
+   "Namespace": "shop",
+   "Ready": 3,
+   "Selector": "app=web,pod-template-hash=6bd9c89c4f",
+   "apiVersion": "apps/v1",
+   "kind": "ReplicaSet"
+  }
+ ]
+}

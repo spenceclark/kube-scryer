@@ -12,7 +12,7 @@ metadata:
     tier: backend
   name: checkout
   namespace: shop
-  resourceVersion: "605"
+  resourceVersion: "1559"
   uid: 3b09e880-f118-48d6-9001-e2db46a26075
 spec:
   progressDeadlineSeconds: 600
@@ -64,11 +64,11 @@ status:
     reason: MinimumReplicasUnavailable
     status: "False"
     type: Available
-  - lastTransitionTime: "2026-12-15T13:10:16Z"
-    lastUpdateTime: "2026-12-15T13:10:16Z"
-    message: ReplicaSet "checkout-65cfcf8f65" is progressing.
-    reason: ReplicaSetUpdated
-    status: "True"
+  - lastTransitionTime: "2026-12-15T13:20:16Z"
+    lastUpdateTime: "2026-12-15T13:20:16Z"
+    message: ReplicaSet "checkout-65cfcf8f65" has timed out progressing.
+    reason: ProgressDeadlineExceeded
+    status: "False"
     type: Progressing
   observedGeneration: 1
   replicas: 2

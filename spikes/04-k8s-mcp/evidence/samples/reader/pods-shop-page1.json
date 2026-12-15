@@ -1,0 +1,45 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU4Niwic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9",
+ "items": [
+  {
+   "Age": "10m",
+   "IP": "10.244.0.9",
+   "Labels": "app=api,pod-template-hash=bf587f48d,tier=backend",
+   "Name": "api-bf587f48d-842kn",
+   "Namespace": "shop",
+   "Node": "kubescryer-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  },
+  {
+   "Age": "10m",
+   "IP": "10.244.0.8",
+   "Labels": "app=api,pod-template-hash=bf587f48d,tier=backend",
+   "Name": "api-bf587f48d-b79td",
+   "Namespace": "shop",
+   "Node": "kubescryer-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  }
+ ],
+ "remainingItemCount": 5
+}

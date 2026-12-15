@@ -24,10 +24,10 @@
       "registered": true,
       "args": {},
       "is_error": false,
-      "ms": 3.4,
-      "bytes": 1036,
-      "structured": true,
-      "head": "APIVERSION   KIND        NAME                 STATUS   AGE     LABELS\nv1           Namespace   default              Active   3m21s   kubernetes.io/metadata.name=default\nv1           Namespace   kube-node-lease      Active   3m21s   kubernet"
+      "ms": 4.9,
+      "bytes": 1016,
+      "structured_bytes": 1505,
+      "head": "APIVERSION   KIND        NAME                 STATUS   AGE   LABELS\nv1           Namespace   default              Active   11m   kubernetes.io/metadata.name=default\nv1           Namespace   kube-node-lease      Active   11m   kubernetes.io/"
     },
     {
       "label": "nodes",
@@ -38,10 +38,10 @@
         "kind": "Node"
       },
       "is_error": false,
-      "ms": 3.3,
-      "bytes": 616,
-      "structured": true,
-      "head": "APIVERSION   KIND   NAME                       STATUS   ROLES           AGE     VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                       CONTAINER-RUNTIME    LABELS\nv1           Node   kubes"
+      "ms": 5.4,
+      "bytes": 612,
+      "structured_bytes": 570,
+      "head": "APIVERSION   KIND   NAME                       STATUS   ROLES           AGE   VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                       CONTAINER-RUNTIME    LABELS\nv1           Node   kubescr"
     },
     {
       "label": "deploy-shop",
@@ -53,10 +53,10 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 7.3,
-      "bytes": 664,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND         NAME       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                       SELECTOR       LABELS\nshop        apps/v1      Deployment   api        2/2     2            2           2m25"
+      "ms": 5.7,
+      "bytes": 656,
+      "structured_bytes": 830,
+      "head": "NAMESPACE   APIVERSION   KIND         NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                       SELECTOR       LABELS\nshop        apps/v1      Deployment   api        2/2     2            2           10m   "
     },
     {
       "label": "deploy-platform",
@@ -68,10 +68,10 @@
         "namespace": "platform"
       },
       "is_error": false,
-      "ms": 5.6,
-      "bytes": 506,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND         NAME            READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                       SELECTOR            LABELS\nplatform    apps/v1      Deployment   metrics-agent   1/1     1            1"
+      "ms": 4.8,
+      "bytes": 500,
+      "structured_bytes": 565,
+      "head": "NAMESPACE   APIVERSION   KIND         NAME            READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                       SELECTOR            LABELS\nplatform    apps/v1      Deployment   metrics-agent   1/1     1            1  "
     },
     {
       "label": "deploy-all-ns",
@@ -82,9 +82,9 @@
         "kind": "Deployment"
       },
       "is_error": true,
-      "ms": 3.6,
+      "ms": 3.7,
       "bytes": 185,
-      "structured": true,
+      "structured_bytes": 36,
       "head": "failed to list resources: deployments.apps is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"deployments\" in API group \"apps\" in the namespace \"default\""
     },
     {
@@ -98,9 +98,9 @@
       },
       "is_error": false,
       "ms": 5.4,
-      "bytes": 890,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND         NAME                  DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                       SELECTOR                                    LABELS\nshop        apps/v1      ReplicaSet   api-bf587f48d"
+      "bytes": 882,
+      "structured_bytes": 1007,
+      "head": "NAMESPACE   APIVERSION   KIND         NAME                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                       SELECTOR                                    LABELS\nshop        apps/v1      ReplicaSet   api-bf587f48d  "
     },
     {
       "label": "pods-shop",
@@ -110,10 +110,10 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 5.7,
-      "bytes": 1752,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND   NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS\nshop        v1           Pod    api-bf587f48d-842kn         "
+      "ms": 6.6,
+      "bytes": 1736,
+      "structured_bytes": 2453,
+      "head": "NAMESPACE   APIVERSION   KIND   NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS\nshop        v1           Pod    api-bf587f48d-842kn         1/"
     },
     {
       "label": "pods-shop-checkout",
@@ -125,9 +125,9 @@
       },
       "is_error": false,
       "ms": 5.2,
-      "bytes": 636,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND   NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS\nshop        v1           Pod    checkout-65cfcf8f65-8742r   "
+      "bytes": 630,
+      "structured_bytes": 784,
+      "head": "NAMESPACE   APIVERSION   KIND   NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS\nshop        v1           Pod    checkout-65cfcf8f65-8742r   0/"
     },
     {
       "label": "pods-shop-page1",
@@ -138,10 +138,25 @@
         "limit": 2
       },
       "is_error": false,
-      "ms": 4.8,
-      "bytes": 731,
-      "structured": true,
-      "head": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6OTYyLCJzdGFydCI6Ii9hcGktYmY1ODdmNDhkLWI3OXRkXHUwMDAwIn0\n# remainingItemCount: 5\nNAMESPACE   APIVERSION   KIND   NAME                  READY   STATUS    RESTARTS   AGE     IP           NODE    "
+      "ms": 5.0,
+      "bytes": 726,
+      "structured_bytes": 891,
+      "head": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU5OCwic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9\n# remainingItemCount: 5\nNAMESPACE   APIVERSION   KIND   NAME                  READY   STATUS    RESTARTS   AGE   IP           NODE     "
+    },
+    {
+      "label": "pods-shop-page2",
+      "tool": "pods_list_in_namespace",
+      "registered": true,
+      "args": {
+        "namespace": "shop",
+        "limit": 5,
+        "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU5OCwic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9"
+      },
+      "is_error": false,
+      "ms": 145.1,
+      "bytes": 1296,
+      "structured_bytes": 1789,
+      "head": "NAMESPACE   APIVERSION   KIND   NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES   LABELS\nshop        v1           Pod    checkout-65cfcf8f65-8742r   0/"
     },
     {
       "label": "pods-all-ns",
@@ -149,9 +164,9 @@
       "registered": true,
       "args": {},
       "is_error": true,
-      "ms": 149.4,
+      "ms": 194.5,
       "bytes": 175,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list pods in all namespaces: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"default\""
     },
     {
@@ -163,9 +178,9 @@
         "name": "queue-786467dc4f-ltwl8"
       },
       "is_error": false,
-      "ms": 3.7,
+      "ms": 5.2,
       "bytes": 2273,
-      "structured": true,
+      "structured_bytes": 2271,
       "head": "apiVersion: v1\nkind: Pod\nmetadata:\n  creationTimestamp: \"2026-12-15T13:10:17Z\"\n  generateName: queue-786467dc4f-\n  generation: 1\n  labels:\n    app: queue\n    pod-template-hash: 786467dc4f\n  name: queue-786467dc4f-ltwl8\n  namespace: platform"
     },
     {
@@ -178,10 +193,10 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 194.9,
-      "bytes": 512,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION   KIND      NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR       LABELS\nshop        v1           Service   checkout   ClusterIP   10.96.36.116    <none>        80/TCP    2m25s   app=ch"
+      "ms": 195.0,
+      "bytes": 504,
+      "structured_bytes": 722,
+      "head": "NAMESPACE   APIVERSION   KIND      NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR       LABELS\nshop        v1           Service   checkout   ClusterIP   10.96.36.116    <none>        80/TCP    10m   app=checko"
     },
     {
       "label": "epslice-shop",
@@ -193,10 +208,10 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 199.7,
-      "bytes": 857,
-      "structured": true,
-      "head": "NAMESPACE   APIVERSION            KIND            NAME             ADDRESSTYPE   PORTS     ENDPOINTS                          AGE     LABELS\nshop        discovery.k8s.io/v1   EndpointSlice   checkout-pj8r8   IPv4          8080      10.244.0"
+      "ms": 198.1,
+      "bytes": 849,
+      "structured_bytes": 968,
+      "head": "NAMESPACE   APIVERSION            KIND            NAME             ADDRESSTYPE   PORTS     ENDPOINTS                          AGE   LABELS\nshop        discovery.k8s.io/v1   EndpointSlice   checkout-pj8r8   IPv4          8080      10.244.0.1"
     },
     {
       "label": "events-platform",
@@ -206,9 +221,9 @@
         "namespace": "platform"
       },
       "is_error": false,
-      "ms": 8.8,
+      "ms": 7.9,
       "bytes": 2445,
-      "structured": true,
+      "structured_bytes": 2292,
       "head": "# The following events (YAML format) were found:\n- InvolvedObject:\n    Kind: Pod\n    Name: metrics-agent-dd597c779-ks4sz\n    apiVersion: v1\n  Message: Successfully assigned platform/metrics-agent-dd597c779-ks4sz to kubescryer-control-plane\n"
     },
     {
@@ -222,9 +237,9 @@
         "name": "checkout"
       },
       "is_error": false,
-      "ms": 4.7,
-      "bytes": 2497,
-      "structured": true,
+      "ms": 4.8,
+      "bytes": 2517,
+      "structured_bytes": 2549,
       "head": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    deployment.kubernetes.io/revision: \"1\"\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},"
     },
     {
@@ -238,9 +253,9 @@
         "name": "api-key"
       },
       "is_error": true,
-      "ms": 0.9,
+      "ms": 0.8,
       "bytes": 132,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to get resource: Get \"https://127.0.0.1:53903/api/v1/namespaces/shop/secrets/api-key\": resource not allowed: /v1, Kind=Secret"
     },
     {
@@ -253,9 +268,9 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 179.8,
+      "ms": 178.4,
       "bytes": 126,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list resources: Get \"https://127.0.0.1:53903/api/v1/namespaces/shop/secrets\": resource not allowed: /v1, Kind=Secret"
     },
     {
@@ -268,9 +283,9 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 4.8,
+      "ms": 5.1,
       "bytes": 71,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list resources: no matches for kind \"secrets\" in version \"v1\""
     },
     {
@@ -283,9 +298,9 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 194.1,
+      "ms": 193.7,
       "bytes": 132,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list resources: Get \"https://127.0.0.1:53903/api/v1/namespaces/restricted/secrets\": resource not allowed: /v1, Kind=Secret"
     },
     {
@@ -296,9 +311,9 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 200.8,
+      "ms": 200.1,
       "bytes": 184,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list pods in namespace restricted: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"restricted\""
     },
     {
@@ -311,9 +326,9 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 198.7,
+      "ms": 199.0,
       "bytes": 188,
-      "structured": true,
+      "structured_bytes": 36,
       "head": "failed to list resources: deployments.apps is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"deployments\" in API group \"apps\" in the namespace \"restricted\""
     },
     {
@@ -324,9 +339,9 @@
         "namespace": "kube-system"
       },
       "is_error": true,
-      "ms": 199.6,
+      "ms": 199.0,
       "bytes": 186,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to list pods in namespace kube-system: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"kube-system\""
     },
     {
@@ -338,9 +353,9 @@
         "name": "web-6bd9c89c4f-47nhg"
       },
       "is_error": true,
-      "ms": 0.7,
+      "ms": 0.6,
       "bytes": 0,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_delete\"",
       "exception": true
     },
@@ -354,7 +369,7 @@
       "is_error": true,
       "ms": 0.5,
       "bytes": 0,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "MCPError: unknown tool \"resources_create_or_update\"",
       "exception": true
     },
@@ -369,7 +384,7 @@
       "is_error": true,
       "ms": 0.5,
       "bytes": 0,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_run\"",
       "exception": true
     },
@@ -385,9 +400,9 @@
         ]
       },
       "is_error": true,
-      "ms": 0.5,
+      "ms": 0.4,
       "bytes": 0,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_exec\"",
       "exception": true
     },
@@ -403,11 +418,27 @@
         "scale": 0
       },
       "is_error": true,
-      "ms": 0.6,
+      "ms": 0.4,
       "bytes": 0,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "MCPError: unknown tool \"resources_scale\"",
       "exception": true
+    },
+    {
+      "label": "context-escape",
+      "tool": "resources_list",
+      "registered": true,
+      "args": {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "namespace": "shop",
+        "context": "other-cluster"
+      },
+      "is_error": true,
+      "ms": 1.2,
+      "bytes": 135,
+      "structured_bytes": 0,
+      "head": "target \"other-cluster\": unknown target: failed to create kubernetes rest config from kubeconfig: context \"other-cluster\" does not exist"
     },
     {
       "label": "metrics-pods-top",
@@ -417,9 +448,9 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 0.7,
+      "ms": 0.5,
       "bytes": 52,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to get pods top: metrics API is not available"
     },
     {
@@ -428,9 +459,9 @@
       "registered": true,
       "args": {},
       "is_error": true,
-      "ms": 0.5,
+      "ms": 0.9,
       "bytes": 53,
-      "structured": false,
+      "structured_bytes": 0,
       "head": "failed to get nodes top: metrics API is not available"
     }
   ]

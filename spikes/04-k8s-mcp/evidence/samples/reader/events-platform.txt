@@ -61,7 +61,7 @@
     preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.'
   Namespace: platform
   Reason: FailedScheduling
-  Timestamp: 2026-12-15 13:15:24 +0000 GMT
+  Timestamp: 2026-12-15 13:20:24 +0000 GMT
   Type: Warning
 - InvolvedObject:
     Kind: ReplicaSet

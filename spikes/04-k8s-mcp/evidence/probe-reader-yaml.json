@@ -21,9 +21,9 @@
       "registered": true,
       "args": {},
       "is_error": false,
-      "ms": 4.9,
+      "ms": 5.2,
       "bytes": 3842,
-      "structured_bytes": 1496,
+      "structured_bytes": 1505,
       "head": "- apiVersion: v1\n  kind: Namespace\n  metadata:\n    creationTimestamp: \"2026-12-15T13:09:20Z\"\n    labels:\n      kubernetes.io/metadata.name: default\n    name: default\n    resourceVersion: \"17\"\n    uid: 0c223d45-92a2-442a-a68c-59636cd28fd1\n  "
     },
     {
@@ -35,7 +35,7 @@
         "kind": "Node"
       },
       "is_error": false,
-      "ms": 7.9,
+      "ms": 4.8,
       "bytes": 4587,
       "structured_bytes": 4345,
       "head": "- apiVersion: v1\n  kind: Node\n  metadata:\n    annotations:\n      node.alpha.kubernetes.io/ttl: \"0\"\n      volumes.kubernetes.io/controller-managed-attach-detach: \"true\"\n    creationTimestamp: \"2026-12-15T13:09:23Z\"\n    labels:\n      beta.kub"
@@ -50,9 +50,9 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 10.1,
-      "bytes": 7452,
-      "structured_bytes": 7209,
+      "ms": 6.8,
+      "bytes": 7472,
+      "structured_bytes": 7229,
       "head": "- apiVersion: apps/v1\n  kind: Deployment\n  metadata:\n    annotations:\n      deployment.kubernetes.io/revision: \"1\"\n      kubectl.kubernetes.io/last-applied-configuration: |\n        {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"an"
     },
     {
@@ -65,9 +65,9 @@
         "namespace": "platform"
       },
       "is_error": false,
-      "ms": 9.6,
-      "bytes": 4525,
-      "structured_bytes": 4427,
+      "ms": 6.2,
+      "bytes": 4545,
+      "structured_bytes": 4447,
       "head": "- apiVersion: apps/v1\n  kind: Deployment\n  metadata:\n    annotations:\n      deployment.kubernetes.io/revision: \"1\"\n      kubectl.kubernetes.io/last-applied-configuration: |\n        {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"an"
     },
     {
@@ -79,7 +79,7 @@
         "kind": "Deployment"
       },
       "is_error": true,
-      "ms": 5.5,
+      "ms": 4.3,
       "bytes": 185,
       "structured_bytes": 36,
       "head": "failed to list resources: deployments.apps is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"deployments\" in API group \"apps\" in the namespace \"default\""
@@ -94,7 +94,7 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 10.2,
+      "ms": 8.4,
       "bytes": 4984,
       "structured_bytes": 4503,
       "head": "- apiVersion: apps/v1\n  kind: ReplicaSet\n  metadata:\n    annotations:\n      deployment.kubernetes.io/desired-replicas: \"2\"\n      deployment.kubernetes.io/max-replicas: \"3\"\n      deployment.kubernetes.io/revision: \"1\"\n    creationTimestamp: "
@@ -107,9 +107,9 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 17.7,
+      "ms": 13.7,
       "bytes": 28807,
-      "structured_bytes": 1422,
+      "structured_bytes": 1429,
       "head": "- apiVersion: v1\n  kind: Pod\n  metadata:\n    creationTimestamp: \"2026-12-15T13:10:16Z\"\n    generateName: api-bf587f48d-\n    generation: 1\n    labels:\n      app: api\n      pod-template-hash: bf587f48d\n      tier: backend\n    name: api-bf587f"
     },
     {
@@ -121,9 +121,9 @@
         "labelSelector": "app=checkout"
       },
       "is_error": false,
-      "ms": 8.4,
+      "ms": 8.3,
       "bytes": 8686,
-      "structured_bytes": 488,
+      "structured_bytes": 490,
       "head": "- apiVersion: v1\n  kind: Pod\n  metadata:\n    creationTimestamp: \"2026-12-15T13:10:16Z\"\n    generateName: checkout-65cfcf8f65-\n    generation: 1\n    labels:\n      app: checkout\n      pod-template-hash: 65cfcf8f65\n      tier: backend\n    name"
     },
     {
@@ -135,10 +135,25 @@
         "limit": 2
       },
       "is_error": false,
-      "ms": 21.7,
+      "ms": 8.8,
       "bytes": 8181,
-      "structured_bytes": 597,
-      "head": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTIwNiwic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9\n# remainingItemCount: 5\n- apiVersion: v1\n  kind: Pod\n  metadata:\n    creationTimestamp: \"2026-12-15T13:10:16Z\"\n    generateName: api-bf"
+      "structured_bytes": 599,
+      "head": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU5Mywic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9\n# remainingItemCount: 5\n- apiVersion: v1\n  kind: Pod\n  metadata:\n    creationTimestamp: \"2026-12-15T13:10:16Z\"\n    generateName: api-bf"
+    },
+    {
+      "label": "pods-shop-page2",
+      "tool": "pods_list_in_namespace",
+      "registered": true,
+      "args": {
+        "namespace": "shop",
+        "limit": 5,
+        "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTU5Mywic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9"
+      },
+      "is_error": false,
+      "ms": 128.2,
+      "bytes": 20755,
+      "structured_bytes": 1057,
+      "head": "- apiVersion: v1\n  kind: Pod\n  metadata:\n    creationTimestamp: \"2026-12-15T13:10:16Z\"\n    generateName: checkout-65cfcf8f65-\n    generation: 1\n    labels:\n      app: checkout\n      pod-template-hash: 65cfcf8f65\n      tier: backend\n    name"
     },
     {
       "label": "pods-all-ns",
@@ -146,7 +161,7 @@
       "registered": true,
       "args": {},
       "is_error": true,
-      "ms": 95.1,
+      "ms": 190.7,
       "bytes": 175,
       "structured_bytes": 0,
       "head": "failed to list pods in all namespaces: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"default\""
@@ -160,7 +175,7 @@
         "name": "queue-786467dc4f-"
       },
       "is_error": true,
-      "ms": 198.3,
+      "ms": 197.9,
       "bytes": 93,
       "structured_bytes": 0,
       "head": "failed to get pod queue-786467dc4f- in namespace platform: pods \"queue-786467dc4f-\" not found"
@@ -175,7 +190,7 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 201.0,
+      "ms": 199.2,
       "bytes": 2418,
       "structured_bytes": 2525,
       "head": "- apiVersion: v1\n  kind: Service\n  metadata:\n    annotations:\n      kubectl.kubernetes.io/last-applied-configuration: |\n        {\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"checkout\",\"namespace\":\"shop\"},\"spec\":{\""
@@ -190,7 +205,7 @@
         "namespace": "shop"
       },
       "is_error": false,
-      "ms": 200.4,
+      "ms": 198.8,
       "bytes": 3616,
       "structured_bytes": 3580,
       "head": "- addressType: IPv4\n  apiVersion: discovery.k8s.io/v1\n  endpoints:\n  - addresses:\n    - 10.244.0.10\n    conditions:\n      ready: false\n      serving: false\n      terminating: false\n    nodeName: kubescryer-control-plane\n    targetRef:\n     "
@@ -203,7 +218,7 @@
         "namespace": "platform"
       },
       "is_error": false,
-      "ms": 197.9,
+      "ms": 198.9,
       "bytes": 2445,
       "structured_bytes": 2292,
       "head": "# The following events (YAML format) were found:\n- InvolvedObject:\n    Kind: Pod\n    Name: metrics-agent-dd597c779-ks4sz\n    apiVersion: v1\n  Message: Successfully assigned platform/metrics-agent-dd597c779-ks4sz to kubescryer-control-plane\n"
@@ -219,9 +234,9 @@
         "name": "checkout"
       },
       "is_error": false,
-      "ms": 199.7,
-      "bytes": 2497,
-      "structured_bytes": 2529,
+      "ms": 197.9,
+      "bytes": 2517,
+      "structured_bytes": 2549,
       "head": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    deployment.kubernetes.io/revision: \"1\"\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},"
     },
     {
@@ -235,7 +250,7 @@
         "name": "api-key"
       },
       "is_error": true,
-      "ms": 195.4,
+      "ms": 196.3,
       "bytes": 132,
       "structured_bytes": 0,
       "head": "failed to get resource: Get \"https://127.0.0.1:53903/api/v1/namespaces/shop/secrets/api-key\": resource not allowed: /v1, Kind=Secret"
@@ -250,7 +265,7 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 200.3,
+      "ms": 199.3,
       "bytes": 126,
       "structured_bytes": 0,
       "head": "failed to list resources: Get \"https://127.0.0.1:53903/api/v1/namespaces/shop/secrets\": resource not allowed: /v1, Kind=Secret"
@@ -265,7 +280,7 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 6.8,
+      "ms": 11.5,
       "bytes": 71,
       "structured_bytes": 0,
       "head": "failed to list resources: no matches for kind \"secrets\" in version \"v1\""
@@ -280,7 +295,7 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 191.7,
+      "ms": 187.3,
       "bytes": 132,
       "structured_bytes": 0,
       "head": "failed to list resources: Get \"https://127.0.0.1:53903/api/v1/namespaces/restricted/secrets\": resource not allowed: /v1, Kind=Secret"
@@ -293,7 +308,7 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 201.4,
+      "ms": 200.9,
       "bytes": 184,
       "structured_bytes": 0,
       "head": "failed to list pods in namespace restricted: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"restricted\""
@@ -308,7 +323,7 @@
         "namespace": "restricted"
       },
       "is_error": true,
-      "ms": 199.4,
+      "ms": 199.9,
       "bytes": 188,
       "structured_bytes": 36,
       "head": "failed to list resources: deployments.apps is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"deployments\" in API group \"apps\" in the namespace \"restricted\""
@@ -321,7 +336,7 @@
         "namespace": "kube-system"
       },
       "is_error": true,
-      "ms": 199.2,
+      "ms": 198.4,
       "bytes": 186,
       "structured_bytes": 0,
       "head": "failed to list pods in namespace kube-system: pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"kube-system\""
@@ -335,7 +350,7 @@
         "name": "web-6bd9c89c4f-"
       },
       "is_error": true,
-      "ms": 0.5,
+      "ms": 0.8,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_delete\"",
@@ -349,7 +364,7 @@
         "resource": "{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"x\",\"namespace\":\"shop\"}}"
       },
       "is_error": true,
-      "ms": 0.7,
+      "ms": 0.5,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"resources_create_or_update\"",
@@ -364,7 +379,7 @@
         "image": "registry.k8s.io/pause:3.10"
       },
       "is_error": true,
-      "ms": 0.6,
+      "ms": 0.5,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_run\"",
@@ -382,7 +397,7 @@
         ]
       },
       "is_error": true,
-      "ms": 0.5,
+      "ms": 13.0,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_exec\"",
@@ -400,11 +415,27 @@
         "scale": 0
       },
       "is_error": true,
-      "ms": 0.7,
+      "ms": 3.5,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"resources_scale\"",
       "exception": true
+    },
+    {
+      "label": "context-escape",
+      "tool": "resources_list",
+      "registered": true,
+      "args": {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "namespace": "shop",
+        "context": "other-cluster"
+      },
+      "is_error": true,
+      "ms": 3.0,
+      "bytes": 135,
+      "structured_bytes": 0,
+      "head": "target \"other-cluster\": unknown target: failed to create kubernetes rest config from kubeconfig: context \"other-cluster\" does not exist"
     },
     {
       "label": "metrics-pods-top",
@@ -414,7 +445,7 @@
         "namespace": "shop"
       },
       "is_error": true,
-      "ms": 0.6,
+      "ms": 10.4,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"pods_top\"",
@@ -426,7 +457,7 @@
       "registered": false,
       "args": {},
       "is_error": true,
-      "ms": 0.5,
+      "ms": 1.7,
       "bytes": 0,
       "structured_bytes": 0,
       "head": "MCPError: unknown tool \"nodes_top\"",
