@@ -1,0 +1,10 @@
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 0, "type": "RUN_STARTED"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 733, "type": "TEXT_MESSAGE_START", "messageId": "f2d0595a-f268-4b99-9823-8d656f916cba"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 733, "type": "TEXT_MESSAGE_END", "messageId": "f2d0595a-f268-4b99-9823-8d656f916cba"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 733, "type": "TOOL_CALL_START", "toolCallName": "list_deployments", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 734, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z", "delta": ""}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 854, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z", "delta": "{\"names"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 854, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z", "delta": "pace\": "}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 854, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z", "delta": "\"slow\"}"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "ms": 855, "type": "TOOL_CALL_END", "toolCallId": "toolu_01Dezbwrkg6yGrwiVcxHYJ3Z"}
+{"run": "0784de55-da38-41f2-8203-12f4fc26b7b6", "type": "CLIENT_DISCONNECTED"}

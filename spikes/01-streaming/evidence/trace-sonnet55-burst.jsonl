@@ -1,0 +1,168 @@
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 0, "type": "RUN_STARTED"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 754, "type": "TEXT_MESSAGE_START", "messageId": "7e3cce07-ce63-4ddd-9cb5-c2c39324fe0a"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 754, "type": "TEXT_MESSAGE_END", "messageId": "7e3cce07-ce63-4ddd-9cb5-c2c39324fe0a"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 754, "type": "TOOL_CALL_START", "toolCallName": "list_deployments", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 755, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg", "delta": ""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 781, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg", "delta": "{\"namespace\": \"sh"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 888, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg", "delta": "op"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 889, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg", "delta": "\"}"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 892, "type": "TOOL_CALL_END", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 894, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_0115xCrMJorUPF1QuKKmktdg", "messageId": "7e7ec74d-57b8-4a09-8504-748622f1e6f7", "content": "[{\"namespace\":\"shop\",\"name\":\"frontend\",\"desired_replicas\":3,\"available_replicas\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3220, "type": "REASONING_START", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3221, "type": "REASONING_MESSAGE_START", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3221, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "Chec"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3222, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "kout and cart are both"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3223, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " below their desired replica coun"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3224, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "ts, with"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3224, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " checkout at z"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3225, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "ero available and cart at one of"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3226, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " two. The frontend is heal"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3227, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "thy. I'm going"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3228, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " to build the"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3229, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " UI around"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3229, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " a summ"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3230, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "ary with a ch"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3231, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "art comparing desired and"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3232, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " available repl"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3233, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "icas for all"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3234, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " three deployments, plus a"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3234, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " table of the under-replicated"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3235, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": " ones."}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 3236, "type": "REASONING_MESSAGE_CONTENT", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f", "delta": "\n\n"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6935, "type": "REASONING_MESSAGE_END", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6935, "type": "REASONING_ENCRYPTED_VALUE"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6935, "type": "REASONING_END", "messageId": "cf9dbe61-c38a-4281-bcdc-be88b93ff79f"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6936, "type": "TEXT_MESSAGE_START", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6936, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "root"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6937, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " = Card([header"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6938, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ", kpis,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6939, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " summary, chart,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6939, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " tableHeader,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6940, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " tbl, followU"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6941, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ps])\nheader = C"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6941, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ardHeader(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6942, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Under-replicated de"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6943, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ployments in shop\","}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6943, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"2 of 3"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6944, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " deployments have f"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6945, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ewer available replicas"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6945, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " than desired\")\nk"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6946, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "pis = Snipp"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6947, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "etCardBlock(["}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6948, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "k1, k2, k"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6948, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "3], \"grid\", true"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6949, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ")\nk1 = S"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6950, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "nippetCardItem"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6951, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "(\"total\", k1l,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6951, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " k1r)\nk1"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6952, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "l = IconText(k"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "1i, \"neutral"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", \"m\", \"De"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6954, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ployments\", \"In nam"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6954, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "espace shop\", false"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6955, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ", \"horizontal"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6955, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\")\nk1i ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6956, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " Icon(\"layers"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6957, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", \"infrastruct"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6957, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ure\")\nk1r"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6958, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " = BoldText(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6959, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "number\", \"3\")\nk"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6959, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "2 = Snippet"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6960, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "CardItem(\"under\","}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6960, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " k2l, k2r"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6960, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ")\nk2l = I"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6961, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "conText(k2i,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6961, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"danger\", \"m\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6962, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Under-replicated\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6963, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Available < desired\", false,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6964, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"horizontal\")\nk"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6964, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "2i = Icon(\"tri"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6965, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "angle-alert\", \"al"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6966, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "erts\")\nk2r ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6966, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " BoldText(\"number\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6967, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "2\")\nk3 = S"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6968, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "nippetCardItem(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6969, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "healthy\", k3"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6969, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "l, k3r)"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6970, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\nk3l = Icon"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6971, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Text(k3i, \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6972, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "success\", \"m\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6972, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Fully available\", \"Available"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6973, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " = desired\", false, \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6974, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "horizontal\")\nk"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6975, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "3i = Icon(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6975, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "circle-check\", \"status"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6976, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\")\nk3r = B"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6976, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "oldText(\"number\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6977, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "1\")\nsummary"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6977, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " = TextContent(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6978, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "**checkout** has"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6978, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " 0 of 2"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6979, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " replicas available,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6979, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " so it is fully un"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6980, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "available. **c"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6980, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "art** has 1 "}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6981, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "of 2 available."}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6981, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " **frontend** is"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6982, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " healthy at 3"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6982, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " of 3.\")"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6983, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\nchart = BarCh"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6983, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "art(names, [desi"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6983, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "redSeries, available"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6984, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Series], \"grou"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6984, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ped\", \"Deployment"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6985, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", \"Replicas\")"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6985, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\nnames = [\"front"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6986, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "end\", \"checkout\","}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6986, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"cart\"]\ndes"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6987, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "iredSeries = Series"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6987, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "(\"Desired\", [3,"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6988, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " 2, 2])\navail"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6988, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ableSeries ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6988, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " Series(\"Available\", ["}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6989, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "3, 0, "}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6990, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "1])\ntableH"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6990, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "eader = Inline"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6991, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Header(\"Aff"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6991, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ected deployments\", \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6992, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Deployments where available"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6992, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " replicas are below desired"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6993, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\")\ntbl ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6994, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " Table([colName, colD"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6994, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "esired, colAvail"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6995, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ", colMissing, col"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6995, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Image])\ncolName ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6995, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " Col(\"Deployment"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6996, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", [\"checkout\","}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6996, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"cart\"], \"string"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6997, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\")\ncolDesired ="}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6997, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " Col(\"Desired\", [2"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6998, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": ", 2], \"number\")"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6998, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\ncolAvail = Col(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6999, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Available\", [0, 1"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 6999, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "], \"number\")\ncolMiss"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7000, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ing = Col(\"Missing"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7000, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", [2, 1],"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7001, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " \"number\")\ncolImage"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7001, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " = Col(\"Image\","}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7001, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " [\"ghcr."}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7002, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "io/acme/check"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7002, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "out:2.0.0"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7003, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\", \"ghcr."}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7003, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "io/acme/cart:"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7004, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "0.9.7\"], \""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7004, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "string\")\nfollowUps = F"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7005, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ollowUpBlock(["}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7005, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "fu1, fu2])"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7006, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "\nfu1 "}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7006, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "= FollowU"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7007, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "pItem(\"List de"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7007, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "ployments in all namesp"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7008, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "aces\")\nfu"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7008, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "2 = Follow"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7009, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "UpItem(\""}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7009, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "Which deployments in other"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7010, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": " namespaces are under"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7010, "type": "TEXT_MESSAGE_CONTENT", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89", "delta": "-replicated?\")"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7012, "type": "TEXT_MESSAGE_END", "messageId": "f17eb647-bc7d-4f81-9f2c-e314873d6a89"}
+{"run": "952bfb1d-d600-4047-b3f1-1305637ef3a6", "ms": 7014, "type": "RUN_FINISHED"}

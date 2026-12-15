@@ -1,0 +1,9 @@
+.ks-heading { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin: 14px 8px 4px; display: flex; justify-content: space-between; }
+.ks-link { background: none; border: none; color: #2563eb; cursor: pointer; font-size: 11px; }
+.ks-project-name { font-size: 13px; margin: 4px 8px; color: #374151; }
+.ks-project { margin-left: 4px; }
+.ks-scope-tag { font-size: 10px; color: #6b7280; border: 1px solid #e5e7eb; border-radius: 4px; padding: 0 4px; }
+.ks-run { font-size: 11px; color: #2563eb; }
+.ks-scope, .ks-actions { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+.ks-provenance { color: #6b7280; }
+.ks-actions button, .ks-actions select, .ks-scope select { font-size: 12px; }

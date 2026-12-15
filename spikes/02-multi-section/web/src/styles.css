@@ -1,0 +1,2 @@
+.ks-sections { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.ks-section { border-left: 3px solid #d0d7de; padding-left: 10px; }

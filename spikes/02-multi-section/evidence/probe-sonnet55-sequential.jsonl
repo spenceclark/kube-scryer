@@ -1,0 +1,2 @@
+{"tools": ["list_unhealthy_deployments@1488", "list_unhealthy_deployments@2358", "cpu_requests_by_namespace@4630", "services_without_ready_endpoints@7417"], "last_tool_result_ms": 15430, "sections": 1, "first_section_done_ms": 17526, "outcome": "finished 17538 ms"}
+{"tools": ["list_unhealthy_deployments@1460", "cpu_requests_by_namespace@2227", "services_without_ready_endpoints@8923"], "last_tool_result_ms": 16930, "sections": 1, "first_section_done_ms": 19486, "outcome": "finished 19495 ms"}

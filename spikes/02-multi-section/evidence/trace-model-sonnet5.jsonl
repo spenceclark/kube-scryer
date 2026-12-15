@@ -1,0 +1,193 @@
+{"ms": 0, "type": "RUN_STARTED"}
+{"ms": 3363, "type": "REASONING_START", "messageId": "22763e29-8f12-49e7-8a50-d300722c7b8c"}
+{"ms": 3364, "type": "REASONING_MESSAGE_START", "messageId": "22763e29-8f12-49e7-8a50-d300722c7b8c"}
+{"ms": 3364, "type": "REASONING_MESSAGE_END", "messageId": "22763e29-8f12-49e7-8a50-d300722c7b8c"}
+{"ms": 3364, "type": "REASONING_ENCRYPTED_VALUE"}
+{"ms": 3364, "type": "REASONING_END", "messageId": "22763e29-8f12-49e7-8a50-d300722c7b8c"}
+{"ms": 3364, "type": "TEXT_MESSAGE_START", "messageId": "949481b3-e8d5-4b29-81ec-67b51907be13"}
+{"ms": 3364, "type": "TEXT_MESSAGE_END", "messageId": "949481b3-e8d5-4b29-81ec-67b51907be13"}
+{"ms": 3364, "type": "TOOL_CALL_START", "toolCallName": "list_unhealthy_deployments", "toolCallId": "toolu_01TGNGNNnEtKGWDjkx46VWA1"}
+{"ms": 3365, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01TGNGNNnEtKGWDjkx46VWA1", "delta": ""}
+{"ms": 3468, "type": "TOOL_CALL_END", "toolCallId": "toolu_01TGNGNNnEtKGWDjkx46VWA1"}
+{"ms": 3474, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_01TGNGNNnEtKGWDjkx46VWA1", "messageId": "4490733b-6024-404e-a4b9-3277f5567998"}
+{"ms": 4236, "type": "REASONING_START", "messageId": "fe64da8d-8b0d-4d0a-97cb-8fe7419c1caf"}
+{"ms": 4236, "type": "REASONING_MESSAGE_START", "messageId": "fe64da8d-8b0d-4d0a-97cb-8fe7419c1caf"}
+{"ms": 4236, "type": "REASONING_MESSAGE_END", "messageId": "fe64da8d-8b0d-4d0a-97cb-8fe7419c1caf"}
+{"ms": 4236, "type": "REASONING_ENCRYPTED_VALUE"}
+{"ms": 4236, "type": "REASONING_END", "messageId": "fe64da8d-8b0d-4d0a-97cb-8fe7419c1caf"}
+{"ms": 4236, "type": "TEXT_MESSAGE_START", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2"}
+{"ms": 4236, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "root"}
+{"ms": 4297, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " = Card([header"}
+{"ms": 4339, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "1"}
+{"ms": 4389, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": ", unhealthyT"}
+{"ms": 4438, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "able, follow"}
+{"ms": 4484, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "U"}
+{"ms": 4539, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ps1])\nheader1 ="}
+{"ms": 4591, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " CardHeader(\"Un"}
+{"ms": 4643, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "healthy Deployments"}
+{"ms": 4695, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "\", \"Deployments with f"}
+{"ms": 4745, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ewer available replicas than des"}
+{"ms": 4796, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ired\")\nunhealthy"}
+{"ms": 4847, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "Table = Table([colN"}
+{"ms": 4896, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "s, colName, colDes"}
+{"ms": 4947, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ired, colAvail"}
+{"ms": 5004, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "able])\ncolNs ="}
+{"ms": 5047, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " Col(\"Namespace\", n"}
+{"ms": 5097, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "sData"}
+{"ms": 5146, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": ","}
+{"ms": 5197, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " \"string\")\ncolName ="}
+{"ms": 5250, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " Col(\"De"}
+{"ms": 5297, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ployment\", n"}
+{"ms": 5347, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ameData, \"string\")\ncol"}
+{"ms": 5396, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "Desired = Col(\""}
+{"ms": 5447, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "Desired Replicas\", des"}
+{"ms": 5497, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "iredData, \"number\")"}
+{"ms": 5548, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "\ncolAvailable = Col"}
+{"ms": 5601, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "(\"Available Replicas\","}
+{"ms": 5648, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": " availableData, \"number\")"}
+{"ms": 5699, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "\nnsData = [\"shop"}
+{"ms": 5748, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "\", \"shop\"]\nn"}
+{"ms": 5798, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ameData = [\"checkout"}
+{"ms": 5848, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "\", \"cart\"]\ndes"}
+{"ms": 5898, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "iredData = [2, "}
+{"ms": 5948, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "2]\navailableData = ["}
+{"ms": 5999, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "0, 1]\nfollowU"}
+{"ms": 6049, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ps1 = FollowU"}
+{"ms": 6098, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "pBlock([fu1"}
+{"ms": 6149, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "])\nfu1 = F"}
+{"ms": 6200, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "ollowUpItem(\""}
+{"ms": 6249, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "Show CPU requests by nam"}
+{"ms": 6303, "type": "TEXT_MESSAGE_CONTENT", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2", "delta": "espace\")"}
+{"ms": 6450, "type": "TEXT_MESSAGE_END", "messageId": "58e9c93b-7888-4077-a3e9-c399720447e2"}
+{"ms": 6450, "type": "TOOL_CALL_START", "toolCallName": "cpu_requests_by_namespace", "toolCallId": "toolu_01TQCSv8ugdREm819C1G8YhJ"}
+{"ms": 6451, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01TQCSv8ugdREm819C1G8YhJ", "delta": ""}
+{"ms": 6501, "type": "TOOL_CALL_END", "toolCallId": "toolu_01TQCSv8ugdREm819C1G8YhJ"}
+{"ms": 6504, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_01TQCSv8ugdREm819C1G8YhJ", "messageId": "1d2f49d9-829d-479e-b99b-6eed3acc58d9"}
+{"ms": 6952, "type": "TEXT_MESSAGE_START", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147"}
+{"ms": 6953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "root = Card([header2,"}
+{"ms": 7122, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " cpuChart, c"}
+{"ms": 7123, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "puNote"}
+{"ms": 7123, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "])"}
+{"ms": 7124, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "\nheader"}
+{"ms": 7170, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "2 = CardHeader"}
+{"ms": 7227, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "(\"CPU Requests by"}
+{"ms": 7282, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " Namespace\", \"Total"}
+{"ms": 7332, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " container CPU requests,"}
+{"ms": 7384, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " in millicores\")\ncp"}
+{"ms": 7436, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "uChart = BarChart"}
+{"ms": 7483, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "(n"}
+{"ms": 7536, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "sLabels"}
+{"ms": 7582, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": ", [cpuS"}
+{"ms": 7631, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "eries], \"gr"}
+{"ms": 7682, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "ouped\", \"Namespace"}
+{"ms": 7734, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "\", \"CPU Requests"}
+{"ms": 7781, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " (mill"}
+{"ms": 7832, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "icores)\")\nn"}
+{"ms": 7883, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "sLabels = [\"bat"}
+{"ms": 7933, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "ch\", \"platform\", \"sh"}
+{"ms": 7984, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "op\"]\ncpuS"}
+{"ms": 8037, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "eries = Series(\"CP"}
+{"ms": 8085, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "U Requests (m)\","}
+{"ms": 8137, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " [8000, 2100,"}
+{"ms": 8187, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " 1250])\ncpu"}
+{"ms": 8239, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "Note = TextContent(\""}
+{"ms": 8289, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "The **batch** namespace"}
+{"ms": 8336, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " d"}
+{"ms": 8387, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "ominates CPU requests at"}
+{"ms": 8435, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " "}
+{"ms": 8485, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "8,000m \u2014"}
+{"ms": 8533, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " n"}
+{"ms": 8575, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "early 4"}
+{"ms": 8626, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "x **platform**"}
+{"ms": 8676, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " (2,100m"}
+{"ms": 8727, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": ") and over 6"}
+{"ms": 8778, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "x **shop**"}
+{"ms": 8830, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " (1,250m"}
+{"ms": 8880, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "), the same namesp"}
+{"ms": 8930, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": "ace currently showing"}
+{"ms": 8984, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " unhealthy"}
+{"ms": 9032, "type": "TEXT_MESSAGE_CONTENT", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147", "delta": " deployments above.\")"}
+{"ms": 9183, "type": "TEXT_MESSAGE_END", "messageId": "d2f6c5ca-9900-4f53-a52f-3e895aa57147"}
+{"ms": 9183, "type": "TOOL_CALL_START", "toolCallName": "services_without_ready_endpoints", "toolCallId": "toolu_01E6zZ2esG4ELTokSXajASs9"}
+{"ms": 9184, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01E6zZ2esG4ELTokSXajASs9", "delta": ""}
+{"ms": 9285, "type": "TOOL_CALL_END", "toolCallId": "toolu_01E6zZ2esG4ELTokSXajASs9"}
+{"ms": 17302, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_01E6zZ2esG4ELTokSXajASs9", "messageId": "0a37c539-4f35-41cf-bb66-01a21fd60b88"}
+{"ms": 18498, "type": "REASONING_START", "messageId": "9bae8f8e-f884-4e7b-b3a8-20bfa2088e40"}
+{"ms": 18498, "type": "REASONING_MESSAGE_START", "messageId": "9bae8f8e-f884-4e7b-b3a8-20bfa2088e40"}
+{"ms": 18498, "type": "REASONING_MESSAGE_END", "messageId": "9bae8f8e-f884-4e7b-b3a8-20bfa2088e40"}
+{"ms": 18498, "type": "REASONING_ENCRYPTED_VALUE"}
+{"ms": 18498, "type": "REASONING_END", "messageId": "9bae8f8e-f884-4e7b-b3a8-20bfa2088e40"}
+{"ms": 18498, "type": "TEXT_MESSAGE_START", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599"}
+{"ms": 18499, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "root = Card([header"}
+{"ms": 18548, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "3, svcT"}
+{"ms": 18598, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "able, svcC"}
+{"ms": 18648, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "allout, follow"}
+{"ms": 18703, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Ups3])\nheader3 "}
+{"ms": 18755, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "= CardHeader(\""}
+{"ms": 18802, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Services"}
+{"ms": 18854, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Without Ready Endpo"}
+{"ms": 18905, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ints\", \"Services curr"}
+{"ms": 18953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ently un"}
+{"ms": 19001, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "able to route"}
+{"ms": 19053, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " traffic\")\nsvcT"}
+{"ms": 19104, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "able = Table([colS"}
+{"ms": 19156, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "vcNs, colSv"}
+{"ms": 19206, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "cName, colReady, col"}
+{"ms": 19257, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "NotReady])"}
+{"ms": 19309, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\ncolSvcNs ="}
+{"ms": 19358, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Col(\"Namespace\","}
+{"ms": 19407, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " sv"}
+{"ms": 19458, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "cNsData, \"string\")"}
+{"ms": 19508, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\ncolSvcName ="}
+{"ms": 19559, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Col(\"Service\", svcN"}
+{"ms": 19609, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ameData, \"string\")\ncol"}
+{"ms": 19660, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Ready = Col(\""}
+{"ms": 19711, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Ready Endpoints\", read"}
+{"ms": 19762, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "yData, \"number\")\ncol"}
+{"ms": 19812, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "NotReady = Col(\""}
+{"ms": 19857, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Not-Ready"}
+{"ms": 19903, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Endpoints\", notRe"}
+{"ms": 19948, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "adyData, \"number\")"}
+{"ms": 19995, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\nsvcNsData ="}
+{"ms": 20040, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " [\"shop\", \"sh"}
+{"ms": 20093, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "op\"]\nsvcName"}
+{"ms": 20146, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Data = [\"checkout\","}
+{"ms": 20201, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " \"legacy-search\"]"}
+{"ms": 20254, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\nreadyData = [0,"}
+{"ms": 20307, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " 0]\nnotReady"}
+{"ms": 20361, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "Data = [2, 0]"}
+{"ms": 20414, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\nsvcCallout ="}
+{"ms": 20463, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Callout(\"warning\","}
+{"ms": 20513, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " \"Correlated"}
+{"ms": 20560, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " Issue\", \"The `"}
+{"ms": 20612, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "checkout` service in"}
+{"ms": 20658, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " `shop` has "}
+{"ms": 20707, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "0 ready endp"}
+{"ms": 20757, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "oints and 2 "}
+{"ms": 20806, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "not-ready \u2014 cons"}
+{"ms": 20852, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "istent with the `chec"}
+{"ms": 20901, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "kout` deployment"}
+{"ms": 20957, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " reporting 0/2"}
+{"ms": 21015, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " available replicas. `"}
+{"ms": 21060, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "legacy-search`"}
+{"ms": 21106, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " has no endpoints"}
+{"ms": 21151, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " at all (0 "}
+{"ms": 21196, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ready, 0 not"}
+{"ms": 21241, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "-ready), sugg"}
+{"ms": 21295, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "esting its selector `app"}
+{"ms": 21348, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "=search-v1` may"}
+{"ms": 21402, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " not match any running pods."}
+{"ms": 21454, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\")\nfollowUps3 "}
+{"ms": 21512, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "= FollowUpB"}
+{"ms": 21561, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "lock([fu2,"}
+{"ms": 21614, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " fu3])\nfu"}
+{"ms": 21662, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "2 = FollowU"}
+{"ms": 21712, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "pItem(\"Investig"}
+{"ms": 21761, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ate the checkout deploy"}
+{"ms": 21807, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "ment in shop namespace"}
+{"ms": 21855, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "\")\nfu3 ="}
+{"ms": 21903, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": " FollowUpItem"}
+{"ms": 21959, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "(\"Check if legacy-"}
+{"ms": 22016, "type": "TEXT_MESSAGE_CONTENT", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599", "delta": "search has any matching pods\")"}
+{"ms": 22066, "type": "TEXT_MESSAGE_END", "messageId": "474773c6-1a3d-4f45-93e0-f769f7d9c599"}
+{"ms": 22076, "type": "RUN_FINISHED"}

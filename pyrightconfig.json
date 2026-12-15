@@ -1,0 +1,5 @@
+{
+  "pythonVersion": "3.14",
+  "typeCheckingMode": "standard",
+  "exclude": ["**/node_modules", "**/.venv", "**/__pycache__"]
+}

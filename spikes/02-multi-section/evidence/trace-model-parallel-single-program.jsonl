@@ -1,0 +1,128 @@
+{"ms": 0, "type": "RUN_STARTED"}
+{"ms": 850, "type": "REASONING_START", "messageId": "4ab643ef-8afb-495d-9ae0-31c2f5917b8b"}
+{"ms": 850, "type": "REASONING_MESSAGE_START", "messageId": "4ab643ef-8afb-495d-9ae0-31c2f5917b8b"}
+{"ms": 850, "type": "REASONING_MESSAGE_END", "messageId": "4ab643ef-8afb-495d-9ae0-31c2f5917b8b"}
+{"ms": 850, "type": "REASONING_ENCRYPTED_VALUE"}
+{"ms": 850, "type": "REASONING_END", "messageId": "4ab643ef-8afb-495d-9ae0-31c2f5917b8b"}
+{"ms": 850, "type": "TEXT_MESSAGE_START", "messageId": "d927bcdd-8e65-4b6b-a96f-5593af4d7550"}
+{"ms": 850, "type": "TEXT_MESSAGE_END", "messageId": "d927bcdd-8e65-4b6b-a96f-5593af4d7550"}
+{"ms": 850, "type": "TOOL_CALL_START", "toolCallName": "list_unhealthy_deployments", "toolCallId": "toolu_01QUi7PpQjtcUZsJuX1GQbgj"}
+{"ms": 851, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01QUi7PpQjtcUZsJuX1GQbgj", "delta": ""}
+{"ms": 1047, "type": "TOOL_CALL_END", "toolCallId": "toolu_01QUi7PpQjtcUZsJuX1GQbgj"}
+{"ms": 1048, "type": "TOOL_CALL_START", "toolCallName": "cpu_requests_by_namespace", "toolCallId": "toolu_01RMb1WhJxMmgLbsVtStw4mx"}
+{"ms": 1048, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_01RMb1WhJxMmgLbsVtStw4mx", "delta": ""}
+{"ms": 1249, "type": "TOOL_CALL_END", "toolCallId": "toolu_01RMb1WhJxMmgLbsVtStw4mx"}
+{"ms": 1249, "type": "TOOL_CALL_START", "toolCallName": "services_without_ready_endpoints", "toolCallId": "toolu_011d9JA9TbY8k6NXRonYwZ87"}
+{"ms": 1250, "type": "TOOL_CALL_ARGS", "toolCallId": "toolu_011d9JA9TbY8k6NXRonYwZ87", "delta": ""}
+{"ms": 1300, "type": "TOOL_CALL_END", "toolCallId": "toolu_011d9JA9TbY8k6NXRonYwZ87"}
+{"ms": 1307, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_01QUi7PpQjtcUZsJuX1GQbgj", "messageId": "f0eb0272-b57a-421e-9a52-8f5fdad6a1c6"}
+{"ms": 1307, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_01RMb1WhJxMmgLbsVtStw4mx", "messageId": "ff636ede-d0b3-481c-92b1-9a38a3cd46dc"}
+{"ms": 9312, "type": "TOOL_CALL_RESULT", "toolCallId": "toolu_011d9JA9TbY8k6NXRonYwZ87", "messageId": "42b52765-edfe-46ab-94ec-88b83c92e6e6"}
+{"ms": 9782, "type": "TEXT_MESSAGE_START", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97"}
+{"ms": 9782, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "root = Card([header"}
+{"ms": 9953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": ", unhealthyH"}
+{"ms": 9953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "eader, unhealthy"}
+{"ms": 9953, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Table, cpuHe"}
+{"ms": 9987, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ader, cpuChart,"}
+{"ms": 10030, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " serv"}
+{"ms": 10082, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "icesHeader, serv"}
+{"ms": 10129, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "icesError,"}
+{"ms": 10178, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " followUps])\nheader"}
+{"ms": 10230, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " = CardHeader(\""}
+{"ms": 10281, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Cluster Health Overview"}
+{"ms": 10330, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\", \"De"}
+{"ms": 10379, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ployments"}
+{"ms": 10424, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " \u00b7"}
+{"ms": 10477, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " CPU"}
+{"ms": 10523, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Requests \u00b7 Service"}
+{"ms": 10576, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Endpoints\")"}
+{"ms": 10625, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\n\nunhealthyHeader"}
+{"ms": 10677, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " = InlineHeader(\""}
+{"ms": 10728, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Unhealthy De"}
+{"ms": 10777, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ployments\", \""}
+{"ms": 10826, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Deployments with"}
+{"ms": 10875, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " f"}
+{"ms": 10925, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ewer available replicas than des"}
+{"ms": 10976, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ired\")\nunhealthy"}
+{"ms": 11027, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Table = Table([col"}
+{"ms": 11076, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Ns"}
+{"ms": 11126, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": ", colName, colDesired"}
+{"ms": 11175, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": ", colAvail"}
+{"ms": 11227, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "able])\ncolNs ="}
+{"ms": 11279, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Col(\"Namespace\", "}
+{"ms": 11328, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "[\"shop\", \"shop\""}
+{"ms": 11380, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "], \"string\")\ncolName ="}
+{"ms": 11429, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Col(\"Deployment\","}
+{"ms": 11479, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " [\"checkout\", \"c"}
+{"ms": 11530, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "art\"], \"string\")\ncol"}
+{"ms": 11581, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Desired = Col(\""}
+{"ms": 11630, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Desired Replicas\", ["}
+{"ms": 11680, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "2, 2], \"number\")"}
+{"ms": 11732, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\ncolAvailable ="}
+{"ms": 11787, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Col(\"Available Replicas"}
+{"ms": 11831, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\", [0, 1], \""}
+{"ms": 11882, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "number\")\n\ncpuHe"}
+{"ms": 11932, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ader = InlineHeader"}
+{"ms": 11981, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "(\"CPU Requests by"}
+{"ms": 12028, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Namespace\","}
+{"ms": 12072, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " \"Total container C"}
+{"ms": 12118, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "PU requests,"}
+{"ms": 12163, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " in millicores\")"}
+{"ms": 12211, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\ncpuCh"}
+{"ms": 12263, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "art = BarChart"}
+{"ms": 12318, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "(cpuLab"}
+{"ms": 12369, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "els, [cpu"}
+{"ms": 12422, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Series], \"gr"}
+{"ms": 12476, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ouped\", \"Nam"}
+{"ms": 12531, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "espace\", \"CP"}
+{"ms": 12580, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "U Requests (mill"}
+{"ms": 12626, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "icores)\")\ncp"}
+{"ms": 12673, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "uLabels = [\""}
+{"ms": 12722, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "batch\", \"platform\","}
+{"ms": 12766, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " \"shop\"]\nc"}
+{"ms": 12812, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "puSeries ="}
+{"ms": 12858, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Series(\"CPU Requ"}
+{"ms": 12912, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ests (m)\", [8000"}
+{"ms": 12967, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": ", 2100, 1250"}
+{"ms": 13020, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "])\n\nservicesHeader"}
+{"ms": 13076, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " = InlineHeader(\""}
+{"ms": 13134, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Services Without Ready"}
+{"ms": 13183, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " Endpoints\", \"Could"}
+{"ms": 13226, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " not be retrie"}
+{"ms": 13269, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ved\")\nservic"}
+{"ms": 13320, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "esError = Callout"}
+{"ms": 13373, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "(\"error\", \"Un"}
+{"ms": 13423, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "able to Retrie"}
+{"ms": 13476, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ve Service Endp"}
+{"ms": 13525, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "oint Data\", \""}
+{"ms": 13577, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "The endpoint l"}
+{"ms": 13629, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ookup failed: end"}
+{"ms": 13679, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "pointslices.disc"}
+{"ms": 13730, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "overy.k8s"}
+{"ms": 13781, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": ".io is forbid"}
+{"ms": 13827, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "den for this identity."}
+{"ms": 13871, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " This likely requires el"}
+{"ms": 13915, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "evated RBAC"}
+{"ms": 13967, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " permissions to query End"}
+{"ms": 14019, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "pointSlices clu"}
+{"ms": 14071, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ster-wide.\")"}
+{"ms": 14123, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\n\nfollowUps = Follow"}
+{"ms": 14176, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "UpBlock([f"}
+{"ms": 14230, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "u1, fu2,"}
+{"ms": 14278, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " fu3])\nfu"}
+{"ms": 14329, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "1 = FollowU"}
+{"ms": 14382, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "pItem(\"Why are"}
+{"ms": 14426, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " the checkout and c"}
+{"ms": 14471, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "art deployments in sh"}
+{"ms": 14522, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "op unhealthy?"}
+{"ms": 14573, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\")\nfu2 ="}
+{"ms": 14643, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " FollowUpItem"}
+{"ms": 14676, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "(\"Why does the batch"}
+{"ms": 14726, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " namespace use so much more"}
+{"ms": 14777, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " CPU than others?\")"}
+{"ms": 14828, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "\nfu3 = F"}
+{"ms": 14880, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "ollowUpItem(\""}
+{"ms": 14933, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": "Retry checking services without"}
+{"ms": 14984, "type": "TEXT_MESSAGE_CONTENT", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97", "delta": " ready endpoints\")"}
+{"ms": 15035, "type": "TEXT_MESSAGE_END", "messageId": "c5757079-92d0-4de0-8828-eb89115b5d97"}
+{"ms": 15040, "type": "RUN_FINISHED"}

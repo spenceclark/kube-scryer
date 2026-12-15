@@ -1,0 +1,3 @@
+{"tools": ["list_unhealthy_deployments@1763", "cpu_requests_by_namespace@4353", "services_without_ready_endpoints@7002"], "last_tool_result_ms": 15050, "sections": 3, "first_section_done_ms": 4353, "outcome": "finished 16588 ms"}
+{"tools": ["list_unhealthy_deployments@2375", "cpu_requests_by_namespace@5551", "services_without_ready_endpoints@9708"], "last_tool_result_ms": 17753, "sections": 3, "first_section_done_ms": 5551, "outcome": "finished 20246 ms"}
+{"tools": ["list_unhealthy_deployments@842", "root@1792", "cpu_requests_by_namespace@5158", "services_without_ready_endpoints@7692"], "last_tool_result_ms": 15741, "sections": 3, "first_section_done_ms": 5158, "outcome": "finished 17907 ms"}
