@@ -16,7 +16,7 @@ from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
-from tests.fake_cluster import READ, FakeCluster
+from tests.fake_cluster import READ, FakeCluster, deployment
 
 SCOPED = {"shop", "chaos"}
 
@@ -30,7 +30,7 @@ async def call(deps: RunDeps, tool: str, **arguments: Any) -> dict[str, Any]:
 async def test_scoped_identity_reads_each_namespace_and_names_the_gap() -> None:
     cluster = FakeCluster(SCOPED)
     deps = RunDeps(cluster.session(), None)
-    result = await call(deps, "workload_health", only_unhealthy=True)
+    result = await call(deps, "workload_health", show="short_of_replicas")
     assert [r["name"] for r in result["rows"]] == ["broken"]
     assert result["coverage"] == {"complete": False, "unreadable_namespaces": ["restricted"]}
     assert deps.warnings == [
@@ -45,7 +45,7 @@ async def test_scoped_identity_reads_each_namespace_and_names_the_gap() -> None:
 async def test_cluster_wide_identity_reads_everything_at_once() -> None:
     cluster = FakeCluster(None)
     deps = RunDeps(cluster.session(), None)
-    result = await call(deps, "workload_health", only_unhealthy=True)
+    result = await call(deps, "workload_health", show="short_of_replicas")
     assert {r["name"] for r in result["rows"]} == {"broken", "vault"}
     assert result["coverage"] == {"complete": True}
     assert deps.warnings == []
@@ -55,7 +55,7 @@ async def test_cluster_wide_identity_reads_everything_at_once() -> None:
 async def test_the_selected_namespace_cannot_be_left() -> None:
     cluster = FakeCluster(None)
     deps = RunDeps(cluster.session(), "shop")
-    assert [r["name"] for r in (await call(deps, "workload_health"))["rows"]] == ["web"]
+    assert [r["name"] for r in (await call(deps, "workload_health", show="all"))["rows"]] == ["web"]
     refused = await call(deps, "list_pods", namespace="chaos")
     assert refused["status"] == 403
     assert "outside it" in refused["error"]
@@ -164,6 +164,21 @@ def test_pod_status_matches_what_kubectl_says() -> None:
     assert row["restarts"] == 7
     assert row["reason"] == "main: last exit 137 (OOMKilled)"
     assert views.pod_has_problem(row)
+
+
+def test_each_problem_is_classified_in_code_not_by_the_model() -> None:
+    late = {"type": "Progressing", "status": "False", "reason": "ProgressDeadlineExceeded"}
+    stuck = deployment("stuck", "shop", available=2, replicas=2)
+    stuck["status"] |= {"updatedReplicas": 1, "conditions": [late]}
+    short = deployment("short", "shop", available=0)
+    short["status"]["conditions"] = [late]
+    updating = deployment("updating", "shop", available=2, replicas=2)
+    updating["status"]["updatedReplicas"] = 1
+    problems = [
+        views.workload_row("Deployment", d).get("problem")
+        for d in (stuck, short, updating, deployment("fine", "shop", available=1))
+    ]
+    assert problems == ["stuck_rollout", "short_of_replicas", None, None]
 
 
 def test_init_containers_and_missing_limits_follow_the_scheduler() -> None:

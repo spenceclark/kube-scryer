@@ -146,7 +146,8 @@ def workload_row(kind: str, item: Json) -> Json:
         state = "Failed" if failed else "Complete" if complete else "Running"
         if spec.get("suspend"):
             state = "Suspended"
-        row |= {"state": state, "failed_pods": int(status.get("failed", 0)), "healthy": not failed}
+        row |= {"state": state, "failed_pods": int(status.get("failed", 0))}
+        row["problem"] = "failed_job" if failed else None
         return compact(row | {"reason": _messages(conditions, ("Failed", "True"))})
     if kind == "DaemonSet":
         desired = int(status.get("desiredNumberScheduled", 0))
@@ -162,12 +163,18 @@ def workload_row(kind: str, item: Json) -> Json:
     stuck = _messages(
         conditions, ("Progressing", "False"), ("ReplicaFailure", "True"), ("Available", "False")
     )
+    problem = None
+    if available < desired:
+        problem = "short_of_replicas"
+    elif stuck:
+        problem = "stuck_rollout"
     row |= {
         "desired": desired,
         "ready": ready,
         "available": available,
         "updated": updated,
-        "healthy": available >= desired and updated >= desired and stuck is None,
+        "problem": problem,
+        "update_in_progress": True if updated < desired and not stuck else None,
         "reason": stuck,
     }
     return compact(row)

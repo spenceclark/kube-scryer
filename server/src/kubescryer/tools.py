@@ -138,15 +138,19 @@ def _count(values: Iterable[object]) -> dict[str, int]:
 
 
 async def workload_health(
-    ctx: Ctx, namespace: str | None = None, only_unhealthy: bool = False
+    ctx: Ctx,
+    show: Literal["all", "unhealthy", "short_of_replicas", "stuck_rollout", "failed_job"],
+    namespace: str | None = None,
 ) -> Json:
     """Desired, ready, available and updated replicas of every Deployment, StatefulSet, DaemonSet
     and Job, with the controller's reason when something is wrong. Use for "what is unavailable",
-    rollout and overview questions.
+    rollout and overview questions. Each unhealthy row says which problem it has.
 
     Args:
+        show: Which rows to return. short_of_replicas means fewer available than desired, which is
+            what "unavailable" and "short of replicas" mean. stuck_rollout has all its replicas but
+            cannot finish an update. unhealthy is all three problems together.
         namespace: Narrow to one namespace. Omit to cover the user's whole scope.
-        only_unhealthy: Return only workloads that are short of replicas, stuck or failed.
     """
     parts: list[Gathered] = []
     rows: list[Json] = []
@@ -154,13 +158,16 @@ async def workload_health(
         found = await ctx.deps.gather(group, "v1", resource, namespace)
         parts.append(found)
         rows += [views.workload_row(kind, item) for item in found.items]
-    unhealthy = [r for r in rows if not r["healthy"]]
-    shown = unhealthy if only_unhealthy else sorted(rows, key=lambda r: bool(r["healthy"]))
+    unhealthy = sorted((r for r in rows if "problem" in r), key=lambda r: str(r["problem"]))
+    if show == "all":
+        shown = unhealthy + [r for r in rows if "problem" not in r]
+    else:
+        shown = [r for r in unhealthy if show in {"unhealthy", r["problem"]}]
     return {
         "coverage": coverage(*parts),
         "total": len(rows),
         "unhealthy": len(unhealthy),
-        "short_of_replicas": sum(r.get("available", 0) < r.get("desired", 0) for r in rows),
+        "unhealthy_by_problem": _count(r["problem"] for r in unhealthy),
         "total_by_kind": _count(r["kind"] for r in rows),
         **capped(ctx, shown, "workloads"),
     }
