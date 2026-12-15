@@ -588,7 +588,8 @@ async def pod_logs(  # noqa: PLR0913, PLR0917  (each is a choice the model makes
         pod: The pod's exact name.
         namespace: Required when the scope is every namespace.
         container: Needed when the pod has several containers.
-        previous: Read the container's previous run, which is where a crash explains itself.
+        previous: Read the run before the last restart, which is where a crash explains itself.
+            Falls back to the current run when the node has removed it; `run` says which you got.
         lines: How many lines from the end (1 to 200).
     """
     arguments: Json = {
@@ -601,8 +602,25 @@ async def pod_logs(  # noqa: PLR0913, PLR0917  (each is a choice the model makes
         arguments["container"] = container
     async with ctx.deps.session.mcp() as mcp:
         raw = await _mcp_call(mcp, "pods_log", arguments)
+        if previous and logs_are_gone(raw):
+            # Just after a crash the dead container is still the current one, and the run before it
+            # has been removed, so the crash is in the current log.
+            previous = False
+            raw = await _mcp_call(mcp, "pods_log", {**arguments, "previous": False})
+    if logs_are_gone(raw):
+        raise KubeError(NOT_FOUND, "The node no longer has this container's logs")
     body = text(raw if isinstance(raw, str) else json.dumps(raw))
-    return {"pod": pod, "truncated": len(body) > MAX_LOG, "log": body[-MAX_LOG:]}
+    return {
+        "pod": pod,
+        "run": "previous" if previous else "current",
+        "truncated": len(body) > MAX_LOG,
+        "log": body[-MAX_LOG:],
+    }
+
+
+def logs_are_gone(raw: Any) -> bool:
+    """The kubelet reports missing logs as a successful answer that holds only this sentence."""
+    return str(raw).startswith("unable to retrieve container logs for")
 
 
 @dataclass

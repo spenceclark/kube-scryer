@@ -1,6 +1,8 @@
 """Access checks and tools against a cluster double. The partial-access cases matter most."""
 
 import json
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from decimal import Decimal
 from typing import Any
 
@@ -11,6 +13,7 @@ from kubescryer.cluster.identity import manifests
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse
 from kubescryer.cluster.redact import document, text
 from kubescryer.cluster.registry import ClusterError
+from kubescryer.cluster.session import ClusterSession
 from kubescryer.tools import RunDeps, build_toolset
 from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
@@ -164,6 +167,22 @@ def test_pod_status_matches_what_kubectl_says() -> None:
     assert row["restarts"] == 7
     assert row["reason"] == "main: last exit 137 (OOMKilled)"
     assert views.pod_has_problem(row)
+
+
+async def test_crash_logs_fall_back_to_the_current_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Logs:
+        async def direct_call_tool(self, _name: str, arguments: dict[str, Any]) -> str:
+            gone = "unable to retrieve container logs for containerd://abc"
+            return gone if arguments["previous"] else "FATAL: bad config"
+
+    @asynccontextmanager
+    async def mcp(_self: ClusterSession) -> AsyncGenerator[Logs]:
+        yield Logs()
+
+    monkeypatch.setattr(ClusterSession, "mcp", mcp)
+    deps = RunDeps(FakeCluster(None).session(), "shop")
+    result = await call(deps, "pod_logs", pod="web-1", previous=True)
+    assert (result["run"], result["log"]) == ("current", "FATAL: bad config")
 
 
 def test_each_problem_is_classified_in_code_not_by_the_model() -> None:
