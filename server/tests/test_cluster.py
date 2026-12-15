@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
+from kubescryer.agent import USAGE_LIMITS, build_agent
 from kubescryer.cluster import views
 from kubescryer.cluster.client import KubeError
 from kubescryer.cluster.identity import manifests
@@ -14,9 +15,12 @@ from kubescryer.cluster.quantity import format_cpu, format_memory, parse
 from kubescryer.cluster.redact import document, text
 from kubescryer.cluster.registry import ClusterError
 from kubescryer.cluster.session import ClusterSession
-from kubescryer.tools import RunDeps, build_toolset
+from kubescryer.tools import LOOKUP_BUDGET, RunDeps, build_toolset
 from pydantic_ai import RunContext
+from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
+from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage
 
 from tests.fake_cluster import READ, FakeCluster, deployment
@@ -183,6 +187,49 @@ async def test_crash_logs_fall_back_to_the_current_run(monkeypatch: pytest.Monke
     deps = RunDeps(FakeCluster(None).session(), "shop")
     result = await call(deps, "pod_logs", pod="web-1", previous=True)
     assert (result["run"], result["log"]) == ("current", "FATAL: bad config")
+
+
+def test_event_repeats_are_not_named_like_a_count_of_restarts() -> None:
+    def backoff(uid: str, count: int) -> dict[str, Any]:
+        return {
+            "metadata": {"name": uid, "namespace": "shop"},
+            "involvedObject": {"kind": "Pod", "name": "web-1"},
+            "type": "Warning",
+            "reason": "BackOff",
+            "count": count,
+            "lastTimestamp": f"2026-01-01T00:0{count}:00Z",
+        }
+
+    (row,) = views.event_rows([backoff("a", 4), backoff("b", 7)])
+    assert row["times_reported"] == 11
+    assert "count" not in row
+
+
+async def test_lookups_stop_before_the_limit_that_would_lose_the_answer() -> None:
+    deps = RunDeps(FakeCluster(None).session(), None)
+    for _ in range(LOOKUP_BUDGET):
+        assert "error" not in await call(deps, "workload_health", show="all")
+    assert "budget" in (await call(deps, "workload_health", show="all"))["error"]
+    assert any("Stopped after" in w for w in deps.warnings)
+    assert USAGE_LIMITS.tool_calls_limit is not None
+    assert USAGE_LIMITS.tool_calls_limit > LOOKUP_BUDGET + 5  # room to be told, and still answer
+
+
+async def test_a_made_up_namespace_is_not_reported_as_missing_data() -> None:
+    deps = RunDeps(FakeCluster(None).session(), None)
+    assert (await call(deps, "pod_logs", pod="n/a", namespace="n/a"))["status"] == 400
+    assert deps.warnings == []
+
+
+async def test_calling_tools_that_do_not_exist_does_not_lose_the_answer() -> None:
+    def answer(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+        slips = sum(isinstance(m, ModelResponse) for m in messages)
+        part = ToolCallPart("none", {}) if slips < 3 else TextPart("root = Card([])")
+        return ModelResponse(parts=[part])
+
+    agent = build_agent(FunctionModel(answer), ModelSettings())
+    result = await agent.run("hi", deps=RunDeps(FakeCluster(None).session(), None))
+    assert result.output == "root = Card([])"
 
 
 def test_each_problem_is_classified_in_code_not_by_the_model() -> None:

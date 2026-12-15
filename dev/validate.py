@@ -16,6 +16,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -43,6 +44,17 @@ class Truth:
             d["metadata"]["name"]: d["metadata"]["namespace"]
             for d in self.items("deployments")
             if int(d["status"].get("availableReplicas", 0)) < int(d["spec"].get("replicas", 1))
+        }
+
+    def flipped_since(self, when: datetime) -> set[str]:
+        """Deployments that became available or unavailable after a moment. A crash loop does so
+        every few minutes, and then either answer about it can be right."""
+        since = (when - timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%SZ")  # clocks differ
+        return {
+            d["metadata"]["name"]
+            for d in self.items("deployments")
+            for c in d["status"].get("conditions", [])
+            if c["type"] == "Available" and c["lastTransitionTime"] >= since
         }
 
     def stuck_but_available(self) -> set[str]:
@@ -247,11 +259,17 @@ def main() -> None:
 
     app, failed = App(args.port), 0
     results: list[Json] = []
-    for case in cases(
-        Truth(args.admin, args.context), args.readonly, args.scoped, args.scoped_identity
-    ):
+    truth = Truth(args.admin, args.context)
+    for case in cases(truth, args.readonly, args.scoped, args.scoped_identity):
+        asked = datetime.now(UTC)
+        before = set(truth.unavailable())
         answer = app.ask(case.cluster, case.namespace, case.question)
         problems = [p for check in case.checks for p in check(answer)]
+        # Autoscaling also leaves a deployment briefly short, without changing its condition.
+        flipped = truth.flipped_since(asked) | (before ^ set(truth.unavailable()))
+        if problems and flipped:
+            print(f"     changed state during the question, so not judged: {sorted(flipped)}")
+            problems = [p for p in problems if not any(repr(n) in p for n in flipped)]
         if answer.run["status"] != "complete":
             problems.append(f"the run ended as {answer.run['status']}")
         failed += bool(problems)

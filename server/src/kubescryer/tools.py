@@ -5,6 +5,7 @@ the user selected. Failures come back as data, so one refusal never ends the who
 """
 
 import json
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -34,6 +35,18 @@ NEXT_STEP = (
     "The user is waiting. If this result answers a part of the question, write the openui-lang "
     "program for that part NOW, before calling another tool."
 )
+# The model can keep re-checking what it already knows. Running into the hard limit in agent.py
+# loses the whole answer, so lookups stop well before it and the model answers with what it has.
+LOOKUP_BUDGET = 14
+WRAP_UP_AFTER = 8
+WRAP_UP = (
+    "You have made {used} of {budget} lookups. If you can answer, write the program NOW. Do not "
+    "look up more to confirm what you already know."
+)
+SPENT = (
+    "The lookup budget for this question is spent and this call was not made. Write the answer now "
+    "from the results you have, and say in it what you did not look into."
+)
 FORMAT: dict[str, Callable[[Decimal | None], str | None]] = {
     "cpu": format_cpu,
     "memory": format_memory,
@@ -56,6 +69,7 @@ class RunDeps:
     blind: dict[tuple[str, ...], list[str]] = field(
         default_factory=dict[tuple[str, ...], list[str]]
     )
+    lookups: int = 0
 
     @property
     def warnings(self) -> list[str]:
@@ -70,6 +84,8 @@ class RunDeps:
             self.notes.append(message)
 
     def narrow(self, namespace: str | None) -> str | None:
+        if namespace and not re.fullmatch(r"[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?", namespace):
+            raise KubeError(BAD_REQUEST, f"{namespace!r} is not a namespace name")
         if self.namespace and namespace and namespace != self.namespace:
             raise KubeError(
                 403,
@@ -381,6 +397,9 @@ async def recent_events(
     """Kubernetes events, merged by object and reason, newest first. Kubernetes keeps them for
     about an hour, so no events does not prove that nothing happened earlier.
 
+    `times_reported` is how often Kubernetes repeated the message, not how often something happened:
+    a BackOff reported 11 times is not 11 restarts. Restart counts come only from list_pods.
+
     Args:
         namespace: Narrow to one namespace. Omit to cover the user's whole scope.
         object_name: Only events about objects whose name starts with this.
@@ -630,6 +649,11 @@ class FailuresAsData(WrapperToolset[RunDeps]):
     async def call_tool(
         self, name: str, tool_args: dict[str, Any], ctx: Ctx, tool: ToolsetTool[RunDeps]
     ) -> Any:
+        if ctx.deps.lookups >= LOOKUP_BUDGET:
+            log("tool.over_budget", tool=name)
+            ctx.deps.warn(f"Stopped after {LOOKUP_BUDGET} lookups, so some details may be missing")
+            return {"error": SPENT}
+        ctx.deps.lookups += 1
         try:
             result: Any = await super().call_tool(name, tool_args, ctx, tool)
         except ModelRetry, ToolRetryError:
@@ -644,7 +668,9 @@ class FailuresAsData(WrapperToolset[RunDeps]):
             ctx.deps.warn(f"{name} failed unexpectedly")
             return {"error": "This lookup failed inside KubeScryer; the server log has details"}
         log("tool.ok", tool=name, chars=len(json.dumps(result, default=str)))
-        return {**result, "next_step": NEXT_STEP}
+        used = ctx.deps.lookups
+        wrap_up = WRAP_UP.format(used=used, budget=LOOKUP_BUDGET)
+        return {**result, "next_step": NEXT_STEP if used < WRAP_UP_AFTER else wrap_up}
 
 
 def build_toolset() -> AbstractToolset[RunDeps]:

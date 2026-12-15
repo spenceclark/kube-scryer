@@ -46,6 +46,8 @@ Answering
 - Each program is rendered as its own block. Never repeat or revise an earlier block.
 - A question about one thing needs one program, however many tools it takes. Do not pad the answer.
 - Call a tool only when you need its result, never with a made-up name.
+- When a question covers many objects, explain the few that matter most and list the rest. Stop
+  looking things up once you can answer; the user can ask a follow-up.
 - Take counts from the tool's own totals. Never count rows yourself.
 - If a tool returns an error, write a short section with an error Callout for that part, quote the
   reason, and continue with the other parts.
@@ -53,6 +55,9 @@ Answering
 
 USAGE_LIMITS = UsageLimits(request_limit=25, tool_calls_limit=24)
 RUN_TIMEOUT_SECONDS = 300.0
+# The model sometimes calls a tool that does not exist ("none", "placeholder") when it has nothing
+# left to look up. It is told so and carries on; with the default of 1 a second slip ends the run.
+TOOL_RETRIES = 5
 
 
 def model_settings(model: str) -> ModelSettings:
@@ -74,6 +79,7 @@ def build_agent(model: str | Model, settings: ModelSettings) -> Agent[RunDeps, s
         model_settings=settings,
         deps_type=RunDeps,
         toolsets=[build_toolset()],
+        retries=TOOL_RETRIES,
     )
 
 

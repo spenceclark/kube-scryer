@@ -284,12 +284,12 @@ def event_rows(events: Iterable[Json]) -> list[Json]:
             "type": event.get("type"),
             "reason": event.get("reason"),
             "message": text(str(event.get("message") or ""))[:300],
-            "count": int(series.get("count") or event.get("count") or 1),
+            "times_reported": int(series.get("count") or event.get("count") or 1),
             "last_seen": str(last or ""),
         }
         where = tuple(str(row[k]) for k in ("namespace", "object", "type", "reason"))
         if earlier := merged.get(where):
             newest = max(earlier, row, key=lambda r: str(r["last_seen"]))
-            row = {**newest, "count": earlier["count"] + row["count"]}
+            row = {**newest, "times_reported": earlier["times_reported"] + row["times_reported"]}
         merged[where] = row
     return sorted(merged.values(), key=lambda r: str(r["last_seen"]), reverse=True)
