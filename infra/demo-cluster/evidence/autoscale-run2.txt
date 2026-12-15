@@ -1,0 +1,8 @@
+T                      OBJ                  MSG
+2026-12-15T14:54:54Z   pi-indexed-1-5jq48   pod triggered scale-up: [{b89a31e8-56b2-4743-8cbe-bea53b2d33c3 1->2 (max: 2)}]
+<nil>                  TaintAdopted                   batch-3tkn79
+<nil>                  TaintAdopted                   batch-3tkn79
+<nil>                  TaintAdopted                   batch-3tkn79
+2026-12-15T14:52:00Z   RegisteredNode                 batch-3tkn79
+<nil>                  TaintAdopted                   batch-3tkn79
+<nil>                  TaintAdopted                   batch-3tkn79

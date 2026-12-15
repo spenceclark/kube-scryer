@@ -1,0 +1,333 @@
+# (condensed: per-resource attribute diffs removed; actions, summaries and errors kept)
+# run 2: uv run demo up, start 2026-12-15T14:43:23Z
+$ terraform -chdir=cluster init -input=false -no-color
+$ terraform -chdir=cluster apply -auto-approve -input=false -no-color
+  # digitalocean_kubernetes_cluster.demo will be created
+  # digitalocean_kubernetes_node_pool.batch[0] will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+digitalocean_kubernetes_cluster.demo: Creating...
+digitalocean_kubernetes_cluster.demo: Still creating... [00m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [00m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [00m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [00m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [00m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [01m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [02m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [03m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [04m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [05m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m30s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m40s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [06m50s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [07m00s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [07m10s elapsed]
+digitalocean_kubernetes_cluster.demo: Still creating... [07m20s elapsed]
+digitalocean_kubernetes_cluster.demo: Creation complete after 7m23s [id=cb27004f-46a3-4238-a628-9b9f4ff227fd]
+digitalocean_kubernetes_node_pool.batch[0]: Creating...
+digitalocean_kubernetes_node_pool.batch[0]: Creation complete after 1m41s [id=b89a31e8-56b2-4743-8cbe-bea53b2d33c3]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+Outputs:
+$ doctl kubernetes cluster kubeconfig save scryer-demo --set-current-context=false
+Notice: Adding cluster credentials to kubeconfig file found in "C:\\Users\\spenc\\.kube\\config"
+$ terraform -chdir=platform init -input=false -no-color
+$ terraform -chdir=platform apply -auto-approve -input=false -no-color
+data.digitalocean_kubernetes_cluster.demo: Reading...
+data.digitalocean_kubernetes_cluster.demo: Read complete after 0s [id=cb27004f-46a3-4238-a628-9b9f4ff227fd]
+  # helm_release.fluent_bit will be created
+  # helm_release.ingress_nginx will be created
+  # helm_release.metrics_server[0] will be created
+  # kubernetes_manifest.namespace["Namespace//batch"] will be created
+  # kubernetes_manifest.namespace["Namespace//chaos"] will be created
+  # kubernetes_manifest.namespace["Namespace//data"] will be created
+  # kubernetes_manifest.namespace["Namespace//platform"] will be created
+  # kubernetes_manifest.namespace["Namespace//restricted"] will be created
+  # kubernetes_manifest.namespace["Namespace//shop"] will be created
+  # kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"] will be created
+  # kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"] will be created
+  # kubernetes_manifest.quota["LimitRange/batch/batch-defaults"] will be created
+  # kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"] will be created
+  # kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"] will be created
+  # kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"] will be created
+  # kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"] will be created
+  # kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"] will be created
+  # kubernetes_manifest.storage["PriorityClass//demo-critical"] will be created
+  # kubernetes_secret_v1.readonly_token will be created
+  # local_sensitive_file.readonly_kubeconfig will be created
+Plan: 28 to add, 0 to change, 0 to destroy.
+kubernetes_manifest.namespace["Namespace//platform"]: Creating...
+kubernetes_manifest.namespace["Namespace//chaos"]: Creating...
+kubernetes_manifest.namespace["Namespace//shop"]: Creating...
+kubernetes_manifest.namespace["Namespace//batch"]: Creating...
+kubernetes_manifest.storage["PriorityClass//demo-critical"]: Creating...
+kubernetes_manifest.namespace["Namespace//restricted"]: Creating...
+kubernetes_manifest.namespace["Namespace//data"]: Creating...
+kubernetes_manifest.namespace["Namespace//platform"]: Creation complete after 0s
+kubernetes_manifest.namespace["Namespace//shop"]: Creation complete after 0s
+kubernetes_manifest.namespace["Namespace//batch"]: Creation complete after 0s
+kubernetes_manifest.namespace["Namespace//chaos"]: Creation complete after 0s
+kubernetes_manifest.namespace["Namespace//data"]: Creation complete after 1s
+kubernetes_manifest.storage["PriorityClass//demo-critical"]: Creation complete after 1s
+kubernetes_manifest.namespace["Namespace//restricted"]: Creation complete after 1s
+kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"]: Creating...
+kubernetes_manifest.quota["LimitRange/batch/batch-defaults"]: Creating...
+kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"]: Creating...
+kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"]: Creating...
+kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"]: Creating...
+kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"]: Creating...
+kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"]: Creating...
+kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"]: Creation complete after 2s
+kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"]: Creating...
+kubernetes_manifest.quota["LimitRange/batch/batch-defaults"]: Creation complete after 2s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"]: Creating...
+kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"]: Creation complete after 2s
+kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"]: Creating...
+helm_release.metrics_server[0]: Creating...
+kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"]: Creation complete after 2s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"]: Creating...
+kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"]: Creation complete after 2s
+kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"]: Creating...
+kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"]: Creating...
+kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"]: Creating...
+helm_release.ingress_nginx: Creating...
+kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"]: Creation complete after 2s
+kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"]: Creating...
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"]: Creating...
+kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"]: Creation complete after 3s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"]: Creation complete after 2s
+kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"]: Creation complete after 3s
+kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"]: Creation complete after 2s
+helm_release.fluent_bit: Creating...
+kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"]: Creation complete after 1s
+kubernetes_secret_v1.readonly_token: Creating...
+kubernetes_secret_v1.readonly_token: Creation complete after 1s [id=platform/kubescryer-readonly-token]
+local_sensitive_file.readonly_kubeconfig: Creating...
+local_sensitive_file.readonly_kubeconfig: Creation complete after 0s [id=5cad760179631f316faeee13f411db02886c0d5c]
+helm_release.fluent_bit: Creation complete after 8s [id=fluent-bit]
+helm_release.metrics_server[0]: Creation complete after 32s [id=metrics-server]
+helm_release.ingress_nginx: Creation complete after 49s [id=ingress-nginx]
+Apply complete! Resources: 28 added, 0 changed, 0 destroyed.
+Outputs:
+$ terraform -chdir=workloads init -input=false -no-color
+$ terraform -chdir=workloads apply -auto-approve -input=false -no-color
+data.digitalocean_kubernetes_cluster.demo: Reading...
+data.digitalocean_kubernetes_cluster.demo: Read complete after 1s [id=cb27004f-46a3-4238-a628-9b9f4ff227fd]
+  # helm_release.online_boutique will be created
+  # helm_release.podinfo will be created
+  # kubernetes_ingress_v1.shop will be created
+  # kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/bad-image"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/best-effort"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/crashloop"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/flaky"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/log-spammer"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/missing-config"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/missing-secret"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/never-ready"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/oom-hog"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"] will be created
+  # kubernetes_manifest.chaos["Deployment/chaos/unschedulable"] will be created
+  # kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"] will be created
+  # kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"] will be created
+  # kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"] will be created
+  # kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"] will be created
+  # kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"] will be created
+  # kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"] will be created
+  # kubernetes_manifest.chaos["Service/chaos/never-ready"] will be created
+  # kubernetes_manifest.chaos["Service/chaos/orphan-svc"] will be created
+  # kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"] will be created
+  # kubernetes_manifest.healthy["ConfigMap/batch/report-config"] will be created
+  # kubernetes_manifest.healthy["CronJob/batch/failing-cron"] will be created
+  # kubernetes_manifest.healthy["CronJob/batch/pg-backup"] will be created
+  # kubernetes_manifest.healthy["CronJob/batch/report"] will be created
+  # kubernetes_manifest.healthy["CronJob/batch/suspended-cron"] will be created
+  # kubernetes_manifest.healthy["CronJob/shop/traffic-burst"] will be created
+  # kubernetes_manifest.healthy["DaemonSet/platform/node-probe"] will be created
+  # kubernetes_manifest.healthy["Deployment/batch/quota-blocked"] will be created
+  # kubernetes_manifest.healthy["Deployment/restricted/vault-ish"] will be created
+  # kubernetes_manifest.healthy["Deployment/shop/pinned-load"] will be created
+  # kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"] will be created
+  # kubernetes_manifest.healthy["Deployment/shop/uploads"] will be created
+  # kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"] will be created
+  # kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"] will be created
+  # kubernetes_manifest.healthy["Job/batch/db-migrate"] will be created
+  # kubernetes_manifest.healthy["Job/batch/flaky-job"] will be created
+  # kubernetes_manifest.healthy["Job/batch/pi-indexed"] will be created
+  # kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"] will be created
+  # kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"] will be created
+  # kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"] will be created
+  # kubernetes_manifest.healthy["Secret/batch/postgres-credentials"] will be created
+  # kubernetes_manifest.healthy["Secret/data/postgres-credentials"] will be created
+  # kubernetes_manifest.healthy["Secret/data/valkey-auth"] will be created
+  # kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"] will be created
+  # kubernetes_manifest.healthy["Service/data/postgres"] will be created
+  # kubernetes_manifest.healthy["Service/data/valkey"] will be created
+  # kubernetes_manifest.healthy["Service/shop/podinfo-pinned"] will be created
+  # kubernetes_manifest.healthy["Service/shop/uploads"] will be created
+  # kubernetes_manifest.healthy["StatefulSet/data/postgres"] will be created
+  # kubernetes_manifest.healthy["StatefulSet/data/valkey"] will be created
+Plan: 55 to add, 0 to change, 0 to destroy.
+helm_release.online_boutique: Creating...
+helm_release.podinfo: Creating...
+helm_release.podinfo: Creation complete after 3s [id=podinfo]
+helm_release.online_boutique: Creation complete after 1m2s [id=onlineboutique]
+kubernetes_ingress_v1.shop: Creating...
+kubernetes_ingress_v1.shop: Creation complete after 0s [id=shop/shop]
+kubernetes_manifest.healthy["Secret/data/postgres-credentials"]: Creating...
+kubernetes_manifest.healthy["CronJob/batch/suspended-cron"]: Creating...
+kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"]: Creating...
+kubernetes_manifest.healthy["Service/data/postgres"]: Creating...
+kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"]: Creating...
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"]: Creating...
+kubernetes_manifest.healthy["Deployment/batch/quota-blocked"]: Creating...
+kubernetes_manifest.healthy["Job/batch/pi-indexed"]: Creating...
+kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"]: Creating...
+kubernetes_manifest.healthy["CronJob/batch/report"]: Creating...
+kubernetes_manifest.healthy["Secret/data/postgres-credentials"]: Creation complete after 0s
+kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"]: Creation complete after 0s
+kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"]: Creation complete after 0s
+kubernetes_manifest.healthy["CronJob/batch/suspended-cron"]: Creation complete after 0s
+kubernetes_manifest.healthy["Service/shop/podinfo-pinned"]: Creating...
+kubernetes_manifest.healthy["Job/batch/db-migrate"]: Creating...
+kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"]: Creating...
+kubernetes_manifest.healthy["Service/data/postgres"]: Creation complete after 0s
+kubernetes_manifest.healthy["CronJob/shop/traffic-burst"]: Creating...
+kubernetes_manifest.healthy["StatefulSet/data/valkey"]: Creating...
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"]: Creation complete after 0s
+kubernetes_manifest.healthy["Secret/data/valkey-auth"]: Creating...
+kubernetes_manifest.healthy["Deployment/batch/quota-blocked"]: Creation complete after 3s
+kubernetes_manifest.healthy["Job/batch/flaky-job"]: Creating...
+kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"]: Creation complete after 3s
+kubernetes_manifest.healthy["CronJob/batch/failing-cron"]: Creating...
+kubernetes_manifest.healthy["Job/batch/pi-indexed"]: Creation complete after 3s
+kubernetes_manifest.healthy["Deployment/restricted/vault-ish"]: Creating...
+kubernetes_manifest.healthy["CronJob/batch/report"]: Creation complete after 3s
+kubernetes_manifest.healthy["Deployment/shop/uploads"]: Creating...
+kubernetes_manifest.healthy["Service/shop/podinfo-pinned"]: Creation complete after 3s
+kubernetes_manifest.healthy["CronJob/batch/pg-backup"]: Creating...
+kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"]: Creation complete after 4s
+kubernetes_manifest.healthy["Service/shop/uploads"]: Creating...
+kubernetes_manifest.healthy["Job/batch/db-migrate"]: Creation complete after 4s
+kubernetes_manifest.healthy["Deployment/shop/pinned-load"]: Creating...
+kubernetes_manifest.healthy["CronJob/shop/traffic-burst"]: Creation complete after 4s
+kubernetes_manifest.healthy["Service/data/valkey"]: Creating...
+kubernetes_manifest.healthy["StatefulSet/data/valkey"]: Creation complete after 4s
+kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"]: Creating...
+kubernetes_manifest.healthy["Secret/data/valkey-auth"]: Creation complete after 4s
+kubernetes_manifest.healthy["Secret/batch/postgres-credentials"]: Creating...
+kubernetes_manifest.healthy["Job/batch/flaky-job"]: Creation complete after 4s
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"]: Creating...
+kubernetes_manifest.healthy["CronJob/batch/failing-cron"]: Creation complete after 4s
+kubernetes_manifest.healthy["DaemonSet/platform/node-probe"]: Creating...
+kubernetes_manifest.healthy["Deployment/restricted/vault-ish"]: Creation complete after 4s
+kubernetes_manifest.healthy["ConfigMap/batch/report-config"]: Creating...
+kubernetes_manifest.healthy["Deployment/shop/uploads"]: Creation complete after 4s
+kubernetes_manifest.healthy["StatefulSet/data/postgres"]: Creating...
+kubernetes_manifest.healthy["CronJob/batch/pg-backup"]: Creation complete after 4s
+kubernetes_manifest.healthy["Service/shop/uploads"]: Creation complete after 4s
+kubernetes_manifest.healthy["Deployment/shop/pinned-load"]: Creation complete after 4s
+kubernetes_manifest.healthy["Service/data/valkey"]: Creation complete after 4s
+kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"]: Creation complete after 4s
+kubernetes_manifest.healthy["Secret/batch/postgres-credentials"]: Creation complete after 4s
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"]: Creation complete after 2s
+kubernetes_manifest.healthy["DaemonSet/platform/node-probe"]: Creation complete after 3s
+kubernetes_manifest.healthy["ConfigMap/batch/report-config"]: Creation complete after 3s
+kubernetes_manifest.healthy["StatefulSet/data/postgres"]: Creation complete after 3s
+kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"]: Creating...
+kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"]: Creating...
+kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"]: Creating...
+kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"]: Creating...
+kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"]: Creating...
+kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/log-spammer"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/oom-hog"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/never-ready"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"]: Creating...
+kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"]: Creation complete after 1s
+kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"]: Creating...
+kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"]: Creation complete after 2s
+kubernetes_manifest.chaos["Deployment/chaos/bad-image"]: Creating...
+kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"]: Creation complete after 3s
+kubernetes_manifest.chaos["Service/chaos/orphan-svc"]: Creating...
+kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"]: Creation complete after 3s
+kubernetes_manifest.chaos["Deployment/chaos/unschedulable"]: Creating...
+kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"]: Creation complete after 3s
+kubernetes_manifest.chaos["Deployment/chaos/missing-secret"]: Creating...
+kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"]: Creation complete after 3s
+kubernetes_manifest.chaos["Deployment/chaos/crashloop"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/log-spammer"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/best-effort"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/oom-hog"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/missing-config"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"]: Creation complete after 4s
+kubernetes_manifest.chaos["Service/chaos/never-ready"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/never-ready"]: Creation complete after 4s
+kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"]: Creating...
+kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"]: Creating...
+kubernetes_manifest.chaos["Deployment/chaos/bad-image"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/flaky"]: Creating...
+kubernetes_manifest.chaos["Service/chaos/orphan-svc"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/unschedulable"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/missing-secret"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/crashloop"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/best-effort"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/missing-config"]: Creation complete after 4s
+kubernetes_manifest.chaos["Service/chaos/never-ready"]: Creation complete after 4s
+kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"]: Creation complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/flaky"]: Creation complete after 3s
+Apply complete! Resources: 55 added, 0 changed, 0 destroyed.
+Outputs:
+Timings:
+  apply cluster                  9.1 min
+  apply platform                 1.1 min
+  apply workloads                1.5 min
+  total                         11.7 min
+URLs:
+  podinfo  http://podinfo.168.144.200.75.nip.io
+  shop     http://shop.168.144.200.75.nip.io
+Admin context: do-ams3-scryer-demo (not current; pass --context)
+KubeScryer should use: E:\Code\KubeScryer\infra\demo-cluster\scryer-readonly.kubeconfig
+# end 2026-12-15T14:55:10Z, demo rc=0

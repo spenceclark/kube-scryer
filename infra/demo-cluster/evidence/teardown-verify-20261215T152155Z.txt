@@ -1,0 +1,16 @@
+# Teardown check, 2026-12-15T15:21:49Z
+cluster name scryer-demo, cluster id cb27004f-46a3-4238-a628-9b9f4ff227fd
+
+## clusters: 0 in account, 0 from scryer-demo
+## droplets: 0 in account, 0 from scryer-demo
+## volumes: 4 in account, 0 from scryer-demo
+  other    {"id": "7d553865-f897-11f1-a33b-a290097e2a49", "name": "pvc-2d4937a4-84a3-4fd2-9f9d-d4060a24fb69", "size_gigabytes": 1}
+  other    {"id": "93edf47f-f897-11f1-a33b-a290097e2a49", "name": "pvc-68f0d3ca-0050-4003-96a4-cbb7ff1abfaf", "size_gigabytes": 1}
+  other    {"id": "7c93c1d0-f897-11f1-af88-763760c56368", "name": "pvc-76b9cee2-ead6-4b8a-93c6-f767d82dea64", "size_gigabytes": 5}
+  other    {"id": "805d279f-f897-11f1-af88-763760c56368", "name": "pvc-dfebe09c-0f09-43ba-a349-0cc80eea0a11", "size_gigabytes": 10}
+   unattached volumes (any owner): 4
+## load balancers: 0 in account, 0 from scryer-demo
+## snapshots: 0 in account, 0 from scryer-demo
+## kube contexts: do-ams3-tally
+
+RESULT: CLEAN

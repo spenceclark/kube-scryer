@@ -44,9 +44,9 @@ uv run demo down
 | Command | What it does |
 | --- | --- |
 | `demo up [--from cluster\|platform\|workloads]` | `terraform apply` the three stacks in order, saves the `do-ams3-scryer-demo` kube context **without making it current**, prints the nip.io URLs and the read-only kubeconfig path. `--from` resumes after a failed stage. |
-| `demo down [--fast]` | `terraform destroy` workloads, platform, cluster; removes the kube context, cluster and user entries by name; then runs `verify`. `--fast` destroys only the cluster stack (which takes everything inside it along) and empties the two upper states. |
+| `demo down [--fast] [--keep-volumes]` | `terraform destroy` workloads, platform, cluster (if an upper stack fails, it falls back to the cluster destroy); removes the kube context, cluster and user entries by name; waits for DigitalOcean to delete the droplets; deletes unattached volumes tagged with the cluster's id; then runs `verify`. `--fast` destroys only the cluster stack (which takes everything inside it along) and empties the two upper states. |
 | `demo status` | Cluster, nodes with their pool, and every pod that is not Succeeded, with restarts and waiting reasons. |
-| `demo verify` | Lists clusters, droplets, volumes, load balancers and snapshots, marks those that belong to `scryer-demo` (by name, the `kubescryer` tag, or the `k8s:<cluster id>` tag DigitalOcean puts on its droplets and CSI volumes), checks the kube context is gone, writes `evidence/teardown-verify-*.txt`, exits 1 on any leftover. |
+| `demo verify` | Lists clusters, droplets, volumes, load balancers and snapshots, marks those that belong to `scryer-demo` (by name, the `kubescryer` tag, or the `k8s:<cluster id>` tag DigitalOcean puts on its droplets and CSI volumes), checks the kube context is gone, writes `evidence/teardown-verify-*.txt`, exits 1 on any leftover. Without a known cluster id (from doctl or `.cluster-id`, written by `demo up`) it cannot attribute CSI volumes, which carry only the `k8s:<id>` tag. |
 
 Optional settings: copy `terraform.tfvars.example` to `terraform.tfvars`; `demo` passes it to every
 stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the roomy one is
@@ -93,8 +93,9 @@ kubectl apply -R -f k8s/shop -f k8s/data -f k8s/batch -f k8s/platform -f k8s/res
 Any single app also works on its own (`kubectl apply -f k8s/chaos/crashloop/`) once the
 namespaces exist. `k8s/_kind/` adds what DOKS or Terraform provide on the real cluster: the
 read-only token Secret and the `do-block-storage` / `do-block-storage-retain` classes, backed by
-kind's local-path provisioner. This was run on kind before the DOKS build: every file applied and
-the faults behaved as on DOKS.
+kind's local-path provisioner. Before the DOKS build every file applied cleanly on kind and the
+faults that do not need metrics-server or the Helm apps showed up (oom-hog as exit 137, see above);
+the later fixes from the DOKS run were not re-applied to kind.
 
 ## Layout
 
@@ -124,8 +125,10 @@ its v2 image). A second plan after the build showed no changes in any stack.
 
 ## What each workload demonstrates
 
-Checked on the first build run (15 December 2026) after about 20 minutes of soak
-(`evidence/chaos-check-t2-14h32.txt`): **all 20 fault workloads showed their intended state.**
+Two full build runs on 15 December 2026. Run 1 found and fixed the problems listed under
+deviations; run 2 was a clean `uv run demo up` / `uv run demo down` with no manual step. After
+about 20 minutes of soak **all 20 fault workloads showed their intended state in both runs**
+(`evidence/chaos-check-t2-14h32.txt`, `evidence/chaos-check-run2-t1.txt`). The table shows run 2.
 
 | Workload | Where | What it demonstrates | Observed |
 | --- | --- | --- | --- |
@@ -140,20 +143,20 @@ Checked on the first build run (15 December 2026) after about 20 minutes of soak
 | `missing-config` | chaos | `configMapKeyRef` to a key that does not exist | CreateContainerConfigError |
 | `missing-secret` | chaos | `secretKeyRef` to a Secret that does not exist | CreateContainerConfigError |
 | `pvc-pending` | chaos | PVC on StorageClass `gold` (does not exist) and a pod using it | PVC and pod Pending |
-| `flaky` | chaos | podinfo `--random-error --random-delay`, liveness probe on `/` (the delay skips `/healthz`) | Unhealthy events, a restart every few minutes |
+| `flaky` | chaos | podinfo `--random-error --random-delay`, liveness probe on `/` (the delay skips `/healthz`) | Unhealthy events, about one restart per 15 minutes |
 | `log-spammer` | chaos | INFO/WARN/ERROR line every 200 ms, 2 replicas | about 270 lines a minute, 10% ERROR |
 | `best-effort` | chaos | No requests or limits | QoS BestEffort |
 | `strict-pdb` | chaos | `maxUnavailable: 0` over log-spammer: blocks drains | 0 disruptions allowed |
 | `failing-cron` | batch | Every run exits 1, `backoffLimit: 1`, every 5 min | Failed Jobs piling up (5 kept) |
 | `flaky-job` | batch | 50% failure per attempt, 3 completions, `backoffLimit: 3` | 1 succeeded, 4 failed, Job Failed (varies per run) |
-| `podinfo-hpa` | shop | `traffic-burst` CronJob loads podinfo for 3 min every 10 min | Scaled up to 5 and back down, both directions in events |
+| `podinfo-hpa` | shop | `traffic-burst` CronJob loads podinfo for 3 min every 10 min | Idle at 1; 15:00 burst 1→3→4→5, down to 2 at 15:08, 15:10 burst back to 5 |
 | `pinned-hpa` | shop | Target 10% CPU, max 2, steady load from `pinned-load` | 2/2, ScalingLimited=True (TooManyReplicas) |
 | `quota-blocked` | batch | Requests 3500m against the 3-CPU `batch-quota` | 0 pods, FailedCreate "exceeded quota" |
 
 Healthy side, same run: Online Boutique (11 services, load generator) and podinfo served through
 ingress-nginx on `shop.<ip>.nip.io` and `podinfo.<ip>.nip.io` (HTTP 200). `db-migrate` Completed
 (after retries while postgres started), `pi-indexed` completed indexes 0-5, and its third pod made
-the batch pool **autoscale to 2 nodes and back to 1**. `pg-backup` wrote a dump to the Retain volume
+the batch pool **autoscale to 2 nodes and back to 1** (both runs; `evidence/autoscale-run2.txt`). `pg-backup` wrote a dump to the Retain volume
 every 15 minutes, `report` ran every 5 minutes, `suspended-cron` never ran. `node-probe` ran on all
 nodes including batch, `fluent-bit` on the 3 workers only. The NetworkPolicy in `data` blocked
 chaos → postgres and allowed shop → postgres (`evidence/netpol-and-backup.txt`).
@@ -178,29 +181,28 @@ CPU and 0.45 GiB, data 0.16 CPU and 0.34 GiB, chaos 0.05 CPU and 0.16 GiB. Limit
 overcommitted (up to 264% of CPU on one worker), which is fine for a demo. The workers have room
 for the HPA scale-ups, so the spec's sizing holds and no resize is needed.
 
-Timings (first run): cluster stack 9m15s (workers pool about 8 min, then the batch pool 1m21s);
-platform about 1.5 min (ingress-nginx waits about 1 min for the load balancer IP); workloads a few
-minutes once Online Boutique is healthy (the first attempt hit Helm's 15 min timeout, see
-deviations).
+Timings, run 2 (`uv run demo up`, `evidence/10-run2-demo-up.txt`): cluster 9.1 min, platform
+1.1 min, workloads 1.5 min, **11.7 min in all**. Run 1's cluster stack took 9m15s; its workloads
+apply hit Helm's 15 minute timeout before the Online Boutique fix (see deviations).
 
-Teardown: `demo down` took 1.3 min of Terraform (workloads, platform, cluster) once it ran
-through; DigitalOcean then deleted the droplets about 2 minutes later. The final check
-(`evidence/teardown-verify-20261215T143842Z.txt`) found **no clusters, droplets, volumes, load
-balancers or snapshots left in the account and no `do-ams3-scryer-demo` context**. The
-`do-ams3-tally` context was untouched and still current. Two things happened on the way, both
-handled in `demo down` since:
+Teardown, run 2 (`uv run demo down`, `evidence/11*-run2-demo-down.txt`): the platform destroy
+failed on the metrics-server Helm release (see below), `demo down` fell back to destroying the
+cluster directly and emptying the upper states, waited about 1.5 minutes for DigitalOcean to delete
+the droplets, then deleted **five orphaned volumes** (postgres 10 GiB, `backups` 5 GiB, three
+valkey 1 GiB) that the cluster destroy had left. About 5 minutes in all. The check
+(`evidence/teardown-verify-20261215T152218Z.txt`) found **no clusters, droplets, volumes, load
+balancers, snapshots, reserved IPs or firewalls in the account** (only the two default VPCs, as
+before), all three states empty, and no `do-ams3-scryer-demo` context; `~/.kube/config` was
+identical to before the run, with `do-ams3-tally` still current. (Run 1's `kubectl config delete-*`
+re-serialised the file: two cosmetic lines, `evidence/kubeconfig-diff-run1.txt`.)
 
-- The Retain-class `backups` volume (5 GiB) survived the cluster destroy, as the spec expected.
-  `demo down` now deletes unattached volumes tagged `k8s:<cluster id>` (`--keep-volumes` keeps
-  them); on the first run it was deleted by hand with `doctl`.
-- The check ran before DigitalOcean had deleted the droplets and reported them; `demo down` now
-  waits for them (up to 10 minutes).
-
-The platform destroy also failed twice uninstalling the metrics-server Helm release ("failed to
-delete release", release stuck in `uninstalling` after all its objects were gone); the third run
-went through once the release record was gone. If that recurs, `uv run demo down --fast` destroys
-the cluster (and everything in it) directly.
-
+Known issue: **the metrics-server release never uninstalls through Terraform.** Its objects and
+APIService are deleted, then Helm reports "failed to delete release" and leaves the release record
+in `uninstalling`; it happened in both runs, also on retries, and the provider's debug log says no
+more. Root cause not found. Because of it `demo down` falls back to the cluster destroy when the
+workloads or platform destroy fails, and since `destroy_all_associated_resources` did not take the
+PVC volumes (run 1 left the Retain volume, run 2 all five), `demo down` deletes unattached volumes
+tagged `k8s:<cluster id>` and waits until they are gone (`--keep-volumes` keeps them).
 
 ## Cost
 
@@ -215,8 +217,9 @@ DigitalOcean list prices (15 December 2026), from the spec:
 | Control plane (`ha = false`), bandwidth | 0 |
 | **Total** | **about 0.155** (about $104 a month always on, about $6 at 40 hours a month) |
 
-The first build run kept the cluster for about 58 minutes (13:39 to 14:37 UTC), the load
-balancer for about 45 minutes and the second batch node for about 15: **about $0.15 in total.**
+The two build runs kept a cluster for about 58 minutes (13:39 to 14:37 UTC) and 38 minutes
+(14:43 to 15:21): **about $0.25 in total** (run 1 about $0.15, run 2 about $0.10, including the
+load balancer, the second batch node during `pi-indexed` and the volumes).
 The real risk to the bill is a forgotten cluster or an orphaned volume; `demo down` and
 `demo verify` cover both.
 
@@ -256,12 +259,13 @@ The real risk to the bill is a forgotten cluster or an orphaned volume; `demo do
   not the LimitRange, is what rejects it.
 - **Only `pi-indexed` and `pg-backup` target the batch pool.** The other batch Jobs have no node
   selector and run on the workers.
-- **Not exercised**: scaling `valkey` to 4 to see the Pending pod (it would drift from the YAML),
+- **Not exercised**: the Retain PV showing as Released (the workloads destroy deletes the claim
+  and the cluster destroy follows within a minute, so it was never observed), scaling `valkey` to 4 to see the Pending pod (it would drift from the YAML),
   turning `enable_chaos` and `enable_metrics_server` off, and re-validating spike 4 against this
   cluster.
 - **`DIGITALOCEAN_TOKEN` is not in the Windows environment** on the build machine, despite the
   brief; `demo` reads it, with the Spaces pair, from `$DEMO_ENV_FILE`.
-- **ingress-nginx is retired upstream** (no more releases since March 2026). It still works and
-  is fine for a disposable demo, but a replacement (Gateway API, or another controller) is worth
-  a look before this cluster lives longer.
+- **ingress-nginx**: as far as I know the upstream project announced its retirement (best-effort
+  maintenance ending in 2026); I did not re-check its status for this build. Chart 4.15.1 works
+  and is fine for a disposable demo, but check before relying on it longer term.
 

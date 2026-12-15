@@ -1,0 +1,252 @@
+# (condensed: per-resource attribute diffs removed; actions, summaries and errors kept)
+# run 2: uv run demo down, start 2026-12-15T15:15:59Z
+$ terraform -chdir=workloads init -input=false -no-color
+$ terraform -chdir=workloads destroy -auto-approve -input=false -no-color
+data.digitalocean_kubernetes_cluster.demo: Reading...
+data.digitalocean_kubernetes_cluster.demo: Read complete after 0s [id=cb27004f-46a3-4238-a628-9b9f4ff227fd]
+  # helm_release.online_boutique will be destroyed
+  # helm_release.podinfo will be destroyed
+  # kubernetes_ingress_v1.shop will be destroyed
+  # kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/bad-image"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/best-effort"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/crashloop"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/flaky"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/log-spammer"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/missing-config"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/missing-secret"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/never-ready"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/oom-hog"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"] will be destroyed
+  # kubernetes_manifest.chaos["Deployment/chaos/unschedulable"] will be destroyed
+  # kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"] will be destroyed
+  # kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"] will be destroyed
+  # kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"] will be destroyed
+  # kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"] will be destroyed
+  # kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"] will be destroyed
+  # kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"] will be destroyed
+  # kubernetes_manifest.chaos["Service/chaos/never-ready"] will be destroyed
+  # kubernetes_manifest.chaos["Service/chaos/orphan-svc"] will be destroyed
+  # kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"] will be destroyed
+  # kubernetes_manifest.healthy["ConfigMap/batch/report-config"] will be destroyed
+  # kubernetes_manifest.healthy["CronJob/batch/failing-cron"] will be destroyed
+  # kubernetes_manifest.healthy["CronJob/batch/pg-backup"] will be destroyed
+  # kubernetes_manifest.healthy["CronJob/batch/report"] will be destroyed
+  # kubernetes_manifest.healthy["CronJob/batch/suspended-cron"] will be destroyed
+  # kubernetes_manifest.healthy["CronJob/shop/traffic-burst"] will be destroyed
+  # kubernetes_manifest.healthy["DaemonSet/platform/node-probe"] will be destroyed
+  # kubernetes_manifest.healthy["Deployment/batch/quota-blocked"] will be destroyed
+  # kubernetes_manifest.healthy["Deployment/restricted/vault-ish"] will be destroyed
+  # kubernetes_manifest.healthy["Deployment/shop/pinned-load"] will be destroyed
+  # kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"] will be destroyed
+  # kubernetes_manifest.healthy["Deployment/shop/uploads"] will be destroyed
+  # kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"] will be destroyed
+  # kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"] will be destroyed
+  # kubernetes_manifest.healthy["Job/batch/db-migrate"] will be destroyed
+  # kubernetes_manifest.healthy["Job/batch/flaky-job"] will be destroyed
+  # kubernetes_manifest.healthy["Job/batch/pi-indexed"] will be destroyed
+  # kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"] will be destroyed
+  # kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"] will be destroyed
+  # kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"] will be destroyed
+  # kubernetes_manifest.healthy["Secret/batch/postgres-credentials"] will be destroyed
+  # kubernetes_manifest.healthy["Secret/data/postgres-credentials"] will be destroyed
+  # kubernetes_manifest.healthy["Secret/data/valkey-auth"] will be destroyed
+  # kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"] will be destroyed
+  # kubernetes_manifest.healthy["Service/data/postgres"] will be destroyed
+  # kubernetes_manifest.healthy["Service/data/valkey"] will be destroyed
+  # kubernetes_manifest.healthy["Service/shop/podinfo-pinned"] will be destroyed
+  # kubernetes_manifest.healthy["Service/shop/uploads"] will be destroyed
+  # kubernetes_manifest.healthy["StatefulSet/data/postgres"] will be destroyed
+  # kubernetes_manifest.healthy["StatefulSet/data/valkey"] will be destroyed
+Plan: 0 to add, 0 to change, 55 to destroy.
+kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"]: Destroying...
+kubernetes_manifest.chaos["ServiceAccount/chaos/stuck-rollout-trigger"]: Destruction complete after 0s
+kubernetes_ingress_v1.shop: Destroying... [id=shop/shop]
+kubernetes_ingress_v1.shop: Destruction complete after 0s
+kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"]: Destroying...
+kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"]: Destroying...
+kubernetes_manifest.chaos["Service/chaos/never-ready"]: Destroying...
+kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/best-effort"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/oom-hog"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/log-spammer"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/unschedulable"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/missing-secret"]: Destroying...
+kubernetes_manifest.chaos["PersistentVolumeClaim/chaos/pvc-pending"]: Destruction complete after 0s
+kubernetes_manifest.chaos["Service/chaos/orphan-svc"]: Destroying...
+kubernetes_manifest.chaos["Ingress/chaos/dead-ingress"]: Destruction complete after 0s
+kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"]: Destroying...
+kubernetes_manifest.chaos["Service/chaos/never-ready"]: Destruction complete after 1s
+kubernetes_manifest.chaos["Deployment/chaos/missing-config"]: Destroying...
+kubernetes_manifest.chaos["Role/chaos/stuck-rollout-trigger"]: Destruction complete after 1s
+kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/stuck-rollout"]: Destruction complete after 1s
+kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/best-effort"]: Destruction complete after 1s
+kubernetes_manifest.chaos["Deployment/chaos/flaky"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/oom-hog"]: Destruction complete after 1s
+kubernetes_manifest.chaos["Deployment/chaos/never-ready"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/log-spammer"]: Destruction complete after 2s
+kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/unschedulable"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/crashloop"]: Destroying...
+kubernetes_manifest.chaos["Deployment/chaos/missing-secret"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/bad-image"]: Destroying...
+kubernetes_manifest.chaos["Service/chaos/orphan-svc"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"]: Destroying...
+kubernetes_manifest.chaos["RoleBinding/chaos/stuck-rollout-trigger"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/missing-config"]: Destruction complete after 4s
+kubernetes_manifest.chaos["PodDisruptionBudget/chaos/strict-pdb"]: Destruction complete after 4s
+kubernetes_manifest.chaos["ConfigMap/chaos/missing-config"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/flaky"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/never-ready"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Job/chaos/stuck-rollout-trigger"]: Destruction complete after 4s
+kubernetes_manifest.chaos["Deployment/chaos/crashloop"]: Destruction complete after 2s
+kubernetes_manifest.chaos["Deployment/chaos/bad-image"]: Destruction complete after 3s
+kubernetes_manifest.chaos["Deployment/chaos/pvc-pending"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Service/shop/uploads"]: Destroying...
+kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"]: Destroying...
+kubernetes_manifest.healthy["Secret/data/postgres-credentials"]: Destroying...
+kubernetes_manifest.healthy["ConfigMap/batch/report-config"]: Destroying...
+kubernetes_manifest.healthy["Service/data/postgres"]: Destroying...
+kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"]: Destroying...
+kubernetes_manifest.healthy["DaemonSet/platform/node-probe"]: Destroying...
+kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"]: Destroying...
+kubernetes_manifest.healthy["Job/batch/flaky-job"]: Destroying...
+kubernetes_manifest.healthy["StatefulSet/data/valkey"]: Destroying...
+kubernetes_manifest.healthy["Service/shop/uploads"]: Destruction complete after 2s
+kubernetes_manifest.healthy["Job/batch/db-migrate"]: Destroying...
+kubernetes_manifest.healthy["Secret/data/postgres-credentials"]: Destruction complete after 2s
+kubernetes_manifest.healthy["StatefulSet/data/postgres"]: Destroying...
+kubernetes_manifest.healthy["ConfigMap/batch/report-config"]: Destruction complete after 3s
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"]: Destroying...
+kubernetes_manifest.healthy["Service/data/postgres"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Service/data/valkey"]: Destroying...
+kubernetes_manifest.healthy["DaemonSet/platform/node-probe"]: Destruction complete after 3s
+kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"]: Destroying...
+kubernetes_manifest.healthy["Job/batch/flaky-job"]: Destruction complete after 3s
+kubernetes_manifest.healthy["CronJob/shop/traffic-burst"]: Destroying...
+kubernetes_manifest.healthy["Deployment/shop/podinfo-pinned"]: Destruction complete after 4s
+kubernetes_manifest.healthy["CronJob/batch/failing-cron"]: Destroying...
+kubernetes_manifest.healthy["StatefulSet/data/valkey"]: Destruction complete after 4s
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"]: Destroying...
+kubernetes_manifest.healthy["Job/batch/db-migrate"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Deployment/batch/quota-blocked"]: Destroying...
+kubernetes_manifest.healthy["StatefulSet/data/postgres"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Service/shop/podinfo-pinned"]: Destroying...
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/pinned-hpa"]: Destruction complete after 3s
+kubernetes_manifest.healthy["CronJob/batch/report"]: Destroying...
+kubernetes_manifest.healthy["Service/data/valkey"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Secret/batch/postgres-credentials"]: Destroying...
+kubernetes_manifest.healthy["PodDisruptionBudget/data/valkey"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Deployment/restricted/vault-ish"]: Destroying...
+kubernetes_manifest.healthy["CronJob/shop/traffic-burst"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Deployment/shop/pinned-load"]: Destroying...
+kubernetes_manifest.healthy["CronJob/batch/failing-cron"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Secret/data/valkey-auth"]: Destroying...
+kubernetes_manifest.healthy["HorizontalPodAutoscaler/shop/frontend"]: Destruction complete after 3s
+kubernetes_manifest.healthy["CronJob/batch/pg-backup"]: Destroying...
+kubernetes_manifest.healthy["Deployment/batch/quota-blocked"]: Destruction complete after 4s
+kubernetes_manifest.healthy["CronJob/batch/suspended-cron"]: Destroying...
+kubernetes_manifest.healthy["Service/shop/podinfo-pinned"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Deployment/shop/uploads"]: Destroying...
+kubernetes_manifest.healthy["CronJob/batch/report"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"]: Destroying...
+kubernetes_manifest.healthy["Secret/batch/postgres-credentials"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Job/batch/pi-indexed"]: Destroying...
+kubernetes_manifest.healthy["Deployment/restricted/vault-ish"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Deployment/shop/pinned-load"]: Destruction complete after 4s
+kubernetes_manifest.healthy["Secret/data/valkey-auth"]: Destruction complete after 4s
+kubernetes_manifest.healthy["CronJob/batch/pg-backup"]: Destruction complete after 4s
+kubernetes_manifest.healthy["PersistentVolumeClaim/batch/backups"]: Destruction complete after 11s
+kubernetes_manifest.healthy["CronJob/batch/suspended-cron"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Deployment/shop/uploads"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Secret/restricted/vault-ish-root"]: Destruction complete after 3s
+kubernetes_manifest.healthy["Job/batch/pi-indexed"]: Destruction complete after 3s
+kubernetes_manifest.healthy["PersistentVolumeClaim/shop/uploads-data"]: Destruction complete after 13s
+helm_release.online_boutique: Destroying... [id=onlineboutique]
+helm_release.podinfo: Destroying... [id=podinfo]
+helm_release.podinfo: Destruction complete after 2s
+helm_release.online_boutique: Destruction complete after 6s
+Destroy complete! Resources: 55 destroyed.
+$ terraform -chdir=platform init -input=false -no-color
+$ terraform -chdir=platform destroy -auto-approve -input=false -no-color
+data.digitalocean_kubernetes_cluster.demo: Reading...
+data.digitalocean_kubernetes_cluster.demo: Read complete after 0s [id=cb27004f-46a3-4238-a628-9b9f4ff227fd]
+  # helm_release.fluent_bit will be destroyed
+  # helm_release.ingress_nginx will be destroyed
+  # helm_release.metrics_server[0] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//batch"] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//chaos"] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//data"] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//platform"] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//restricted"] will be destroyed
+  # kubernetes_manifest.namespace["Namespace//shop"] will be destroyed
+  # kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"] will be destroyed
+  # kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"] will be destroyed
+  # kubernetes_manifest.quota["LimitRange/batch/batch-defaults"] will be destroyed
+  # kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"] will be destroyed
+  # kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"] will be destroyed
+  # kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"] will be destroyed
+  # kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"] will be destroyed
+  # kubernetes_manifest.storage["PriorityClass//demo-critical"] will be destroyed
+  # kubernetes_secret_v1.readonly_token will be destroyed
+  # local_sensitive_file.readonly_kubeconfig will be destroyed
+Plan: 0 to add, 0 to change, 28 to destroy.
+local_sensitive_file.readonly_kubeconfig: Destroying... [id=5cad760179631f316faeee13f411db02886c0d5c]
+local_sensitive_file.readonly_kubeconfig: Destruction complete after 0s
+kubernetes_secret_v1.readonly_token: Destroying... [id=platform/kubescryer-readonly-token]
+helm_release.ingress_nginx: Destroying... [id=ingress-nginx]
+helm_release.fluent_bit: Destroying... [id=fluent-bit]
+helm_release.metrics_server[0]: Destroying... [id=metrics-server]
+kubernetes_secret_v1.readonly_token: Destruction complete after 0s
+kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"]: Destroying...
+kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"]: Destroying...
+kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"]: Destroying...
+kubernetes_manifest.storage["PriorityClass//demo-critical"]: Destroying...
+kubernetes_manifest.quota["LimitRange/batch/batch-defaults"]: Destroying...
+kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"]: Destroying...
+kubernetes_manifest.quota["ResourceQuota/batch/batch-quota"]: Destruction complete after 0s
+kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.rbac["RoleBinding/batch/kubescryer-readonly"]: Destruction complete after 0s
+kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.network["NetworkPolicy/data/allow-from-shop-batch-data"]: Destruction complete after 0s
+kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"]: Destroying...
+helm_release.fluent_bit: Destruction complete after 1s
+kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.quota["LimitRange/batch/batch-defaults"]: Destruction complete after 0s
+kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"]: Destroying...
+kubernetes_manifest.quota["ResourceQuota/shop/shop-quota"]: Destruction complete after 0s
+kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.network["NetworkPolicy/data/default-deny-ingress"]: Destruction complete after 1s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"]: Destroying...
+kubernetes_manifest.storage["PriorityClass//demo-critical"]: Destruction complete after 1s
+kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"]: Destroying...
+kubernetes_manifest.rbac["RoleBinding/chaos/kubescryer-readonly"]: Destruction complete after 3s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"]: Destroying...
+kubernetes_manifest.rbac["RoleBinding/default/kubescryer-readonly"]: Destruction complete after 3s
+kubernetes_manifest.rbac["ServiceAccount/platform/kubescryer-readonly"]: Destruction complete after 3s
+helm_release.ingress_nginx: Destruction complete after 4s
+kubernetes_manifest.rbac["RoleBinding/shop/kubescryer-readonly"]: Destruction complete after 3s
+kubernetes_manifest.rbac["RoleBinding/kube-system/kubescryer-readonly"]: Destruction complete after 4s
+kubernetes_manifest.rbac["ClusterRoleBinding//kubescryer-readonly-cluster"]: Destruction complete after 4s
+kubernetes_manifest.rbac["RoleBinding/data/kubescryer-readonly"]: Destruction complete after 4s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"]: Destruction complete after 3s
+kubernetes_manifest.rbac["RoleBinding/platform/kubescryer-readonly"]: Destruction complete after 3s
+kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly-cluster"]: Destruction complete after 2s
+Error: Error uninstalling release
+demo: command failed (1): terraform -chdir=platform destroy -auto-approve -input=false -no-color
+# end 2026-12-15T15:17:06Z, demo rc=1

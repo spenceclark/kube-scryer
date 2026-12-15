@@ -164,4 +164,4 @@ urls = {
   "podinfo" = "http://podinfo.129.212.214.208.nip.io"
   "shop" = "http://shop.129.212.214.208.nip.io"
 }
-# end 2026-12-15T14:12:41Z, rc=0
+# end 2026-12-15T14:12:41Z, rc=0 (exit code of `date`, not of terraform; the apply succeeded, see above)

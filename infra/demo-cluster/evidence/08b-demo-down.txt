@@ -93,4 +93,4 @@ helm_release.metrics_server[0]: Destroying... [id=metrics-server]
 │ metrics-server
 ╵
 demo: command failed (1): terraform -chdir=platform destroy -auto-approve -input=false
-# end 2026-12-15T14:34:09Z, rc=0
+# end 2026-12-15T14:34:09Z, rc=0 (exit code of `date`, not of demo; this run FAILED, see the error above)

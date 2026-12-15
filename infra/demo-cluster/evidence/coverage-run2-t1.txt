@@ -1,0 +1,693 @@
+# Coverage snapshot (run2-t1), 2026-12-15T15:15:29Z
+
+$ kubectl get nodes -L pool,node.kubernetes.io/instance-type -o wide
+NAME             STATUS   ROLES    AGE   VERSION   INTERNAL-IP   EXTERNAL-IP       OS-IMAGE                       KERNEL-VERSION                 CONTAINER-RUNTIME    POOL      INSTANCE-TYPE
+batch-3tkn79     Ready    <none>   23m   v1.37.2   10.110.0.12   161.35.154.255    Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6   batch     s-2vcpu-2gb
+workers-3t59l0   Ready    <none>   26m   v1.37.2   10.110.0.10   188.166.122.128   Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6   workers   s-2vcpu-4gb
+workers-3t59l1   Ready    <none>   26m   v1.37.2   10.110.0.11   104.248.94.89     Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6   workers   s-2vcpu-4gb
+workers-3t59lz   Ready    <none>   26m   v1.37.2   10.110.0.9    159.223.0.53      Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6   workers   s-2vcpu-4gb
+
+$ kubectl get ns
+NAME              STATUS   AGE
+batch             Active   22m
+chaos             Active   22m
+data              Active   22m
+default           Active   31m
+kube-node-lease   Active   31m
+kube-public       Active   31m
+kube-system       Active   31m
+platform          Active   22m
+restricted        Active   22m
+shop              Active   22m
+
+$ kubectl get deploy,rs,sts,ds -A
+NAMESPACE     NAME                                       READY   UP-TO-DATE   AVAILABLE   AGE
+batch         deployment.apps/quota-blocked              0/1     0            0           20m
+chaos         deployment.apps/bad-image                  0/1     1            0           20m
+chaos         deployment.apps/best-effort                1/1     1            1           20m
+chaos         deployment.apps/crashloop                  0/1     1            0           20m
+chaos         deployment.apps/flaky                      1/1     1            1           20m
+chaos         deployment.apps/log-spammer                2/2     2            2           20m
+chaos         deployment.apps/missing-config             0/1     1            0           20m
+chaos         deployment.apps/missing-secret             0/1     1            0           20m
+chaos         deployment.apps/never-ready                0/2     2            0           20m
+chaos         deployment.apps/oom-hog                    0/1     1            0           20m
+chaos         deployment.apps/pvc-pending                0/1     1            0           20m
+chaos         deployment.apps/stuck-rollout              2/2     1            2           20m
+chaos         deployment.apps/unschedulable              0/1     1            0           20m
+kube-system   deployment.apps/coredns                    2/2     2            2           25m
+kube-system   deployment.apps/hubble-relay               1/1     1            1           30m
+kube-system   deployment.apps/hubble-ui                  1/1     1            1           30m
+kube-system   deployment.apps/konnectivity-agent         2/2     2            2           29m
+platform      deployment.apps/ingress-nginx-controller   1/1     1            1           22m
+platform      deployment.apps/metrics-server             1/1     1            1           22m
+restricted    deployment.apps/vault-ish                  1/1     1            1           20m
+shop          deployment.apps/adservice                  1/1     1            1           21m
+shop          deployment.apps/cartservice                1/1     1            1           21m
+shop          deployment.apps/checkoutservice            1/1     1            1           21m
+shop          deployment.apps/currencyservice            1/1     1            1           21m
+shop          deployment.apps/emailservice               1/1     1            1           21m
+shop          deployment.apps/frontend                   1/1     1            1           21m
+shop          deployment.apps/loadgenerator              1/1     1            1           21m
+shop          deployment.apps/paymentservice             1/1     1            1           21m
+shop          deployment.apps/pinned-load                1/1     1            1           20m
+shop          deployment.apps/podinfo                    5/5     5            5           21m
+shop          deployment.apps/podinfo-pinned             2/2     2            2           20m
+shop          deployment.apps/productcatalogservice      1/1     1            1           21m
+shop          deployment.apps/recommendationservice      1/1     1            1           21m
+shop          deployment.apps/redis-cart                 1/1     1            1           21m
+shop          deployment.apps/shippingservice            1/1     1            1           21m
+shop          deployment.apps/uploads                    1/1     1            1           20m
+
+NAMESPACE     NAME                                                  DESIRED   CURRENT   READY   AGE
+batch         replicaset.apps/quota-blocked-7dc74f8b                1         0         0       20m
+chaos         replicaset.apps/bad-image-6ffc47466d                  1         1         0       20m
+chaos         replicaset.apps/best-effort-74f885696c                1         1         1       20m
+chaos         replicaset.apps/crashloop-b587455b6                   1         1         0       20m
+chaos         replicaset.apps/flaky-57bc5ccfb8                      1         1         1       20m
+chaos         replicaset.apps/log-spammer-c8567ffb5                 2         2         2       20m
+chaos         replicaset.apps/missing-config-6d488cbc44             1         1         0       20m
+chaos         replicaset.apps/missing-secret-577fcddcb              1         1         0       20m
+chaos         replicaset.apps/never-ready-6db8575f8f                2         2         0       20m
+chaos         replicaset.apps/oom-hog-7b6c8fd88c                    1         1         0       20m
+chaos         replicaset.apps/pvc-pending-665676c67c                1         1         0       20m
+chaos         replicaset.apps/stuck-rollout-68ff44596c              1         1         0       20m
+chaos         replicaset.apps/stuck-rollout-7645dbd65b              2         2         2       20m
+chaos         replicaset.apps/unschedulable-775db48f7               1         1         0       20m
+kube-system   replicaset.apps/coredns-69d4d7b45f                    2         2         2       25m
+kube-system   replicaset.apps/hubble-relay-657b6f4f95               1         1         1       30m
+kube-system   replicaset.apps/hubble-ui-6847f97485                  1         1         1       30m
+kube-system   replicaset.apps/konnectivity-agent-7b4bf577b9         2         2         2       29m
+platform      replicaset.apps/ingress-nginx-controller-758757b449   1         1         1       22m
+platform      replicaset.apps/metrics-server-86d9bbb68b             1         1         1       22m
+restricted    replicaset.apps/vault-ish-7d4986c4fd                  1         1         1       20m
+shop          replicaset.apps/adservice-84b79f4569                  1         1         1       21m
+shop          replicaset.apps/cartservice-7c787f6ff5                1         1         1       21m
+shop          replicaset.apps/checkoutservice-7ddc4696cf            1         1         1       21m
+shop          replicaset.apps/currencyservice-56cdd6d6c6            1         1         1       21m
+shop          replicaset.apps/emailservice-5574968566               1         1         1       21m
+shop          replicaset.apps/frontend-64cbfd999b                   1         1         1       21m
+shop          replicaset.apps/loadgenerator-6fc6c9d59c              1         1         1       21m
+shop          replicaset.apps/paymentservice-86b76b6f56             1         1         1       21m
+shop          replicaset.apps/pinned-load-84474ddd68                1         1         1       20m
+shop          replicaset.apps/podinfo-5b6474cb96                    5         5         5       21m
+shop          replicaset.apps/podinfo-pinned-646547f664             2         2         2       20m
+shop          replicaset.apps/productcatalogservice-59ccf94445      1         1         1       21m
+shop          replicaset.apps/recommendationservice-8568b67596      1         1         1       21m
+shop          replicaset.apps/redis-cart-5fbcd4f94f                 1         1         1       21m
+shop          replicaset.apps/shippingservice-57457d4b97            1         1         1       21m
+shop          replicaset.apps/uploads-67b8857f5f                    1         1         1       20m
+
+NAMESPACE   NAME                        READY   AGE
+data        statefulset.apps/postgres   1/1     20m
+data        statefulset.apps/valkey     3/3     20m
+
+NAMESPACE     NAME                                                       DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/cilium                                      4         4         4       4            4           kubernetes.io/os=linux   30m
+kube-system   daemonset.apps/csi-do-node                                 4         4         4       4            4           kubernetes.io/os=linux   24m
+kube-system   daemonset.apps/do-node-agent                               4         4         4       4            4           kubernetes.io/os=linux   24m
+kube-system   daemonset.apps/do-node-agent-amd-device-metrics-exporter   0         0         0       0            0           kubernetes.io/os=linux   24m
+kube-system   daemonset.apps/do-node-agent-nvidia-dcgm-exporter          0         0         0       0            0           kubernetes.io/os=linux   24m
+kube-system   daemonset.apps/doks-telemetry-config-reloader              4         4         4       4            4           kubernetes.io/os=linux   30m
+platform      daemonset.apps/fluent-bit                                  3         3         3       3            3           pool=workers             22m
+platform      daemonset.apps/node-probe                                  4         4         4       4            4           <none>                   20m
+
+$ kubectl get jobs,cronjobs -A
+NAMESPACE   NAME                               STATUS     COMPLETIONS   DURATION   AGE
+batch       job.batch/db-migrate               Complete   1/1           62s        20m
+batch       job.batch/failing-cron-29955775    Failed     0/1           20m        20m
+batch       job.batch/failing-cron-29955780    Failed     0/1           15m        15m
+batch       job.batch/failing-cron-29955785    Failed     0/1           10m        10m
+batch       job.batch/failing-cron-29955790    Failed     0/1           5m33s      5m33s
+batch       job.batch/failing-cron-29955795    Failed     0/1           33s        33s
+batch       job.batch/flaky-job                Failed     1/3           20m        20m
+batch       job.batch/pg-backup-29955780       Complete   1/1           43s        15m
+batch       job.batch/pg-backup-29955795       Complete   1/1           14s        33s
+batch       job.batch/pi-indexed               Complete   6/6           7m44s      20m
+batch       job.batch/report-29955785          Complete   1/1           6s         10m
+batch       job.batch/report-29955790          Complete   1/1           7s         5m33s
+batch       job.batch/report-29955795          Complete   1/1           5s         33s
+chaos       job.batch/stuck-rollout-trigger    Complete   1/1           15s        20m
+shop        job.batch/traffic-burst-29955780   Complete   1/1           3m4s       15m
+shop        job.batch/traffic-burst-29955790   Complete   1/1           3m4s       5m33s
+
+NAMESPACE   NAME                           SCHEDULE       TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+batch       cronjob.batch/failing-cron     */5 * * * *    <none>     False     0        33s             20m
+batch       cronjob.batch/pg-backup        */15 * * * *   <none>     False     0        33s             20m
+batch       cronjob.batch/report           */5 * * * *    <none>     False     0        33s             20m
+batch       cronjob.batch/suspended-cron   0 3 * * *      <none>     True      0        <none>          20m
+shop        cronjob.batch/traffic-burst    */10 * * * *   <none>     False     0        5m33s           20m
+
+$ kubectl get pods -A -o wide
+NAMESPACE     NAME                                        READY   STATUS                       RESTARTS        AGE     IP             NODE             NOMINATED NODE   READINESS GATES
+batch         db-migrate-5x26g                            0/1     Completed                    3 (20m ago)     20m     10.111.1.111   workers-3t59l0   <none>           <none>
+batch         failing-cron-29955775-4lbfr                 0/1     Error                        0               20m     10.111.0.87    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955775-x4pqt                 0/1     Error                        0               20m     10.111.1.73    workers-3t59l0   <none>           <none>
+batch         failing-cron-29955780-jjgr6                 0/1     Error                        0               15m     10.111.0.79    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955780-pmghl                 0/1     Error                        0               15m     10.111.0.92    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955785-9szk7                 0/1     Error                        0               10m     10.111.0.91    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955785-fvxq8                 0/1     Error                        0               10m     10.111.1.117   workers-3t59l0   <none>           <none>
+batch         failing-cron-29955790-7sfng                 0/1     Error                        0               5m34s   10.111.0.69    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955790-tlthd                 0/1     Error                        0               5m19s   10.111.0.5     workers-3t59lz   <none>           <none>
+batch         failing-cron-29955795-mnbfb                 0/1     Error                        0               34s     10.111.0.34    workers-3t59lz   <none>           <none>
+batch         failing-cron-29955795-ng4ft                 0/1     Error                        0               21s     10.111.0.22    workers-3t59lz   <none>           <none>
+batch         flaky-job-8hn9r                             0/1     Error                        0               20m     10.111.0.57    workers-3t59lz   <none>           <none>
+batch         flaky-job-blhxr                             0/1     Error                        0               19m     10.111.0.117   workers-3t59lz   <none>           <none>
+batch         flaky-job-gzctn                             0/1     Error                        0               20m     10.111.0.248   workers-3t59l1   <none>           <none>
+batch         flaky-job-mwgsz                             0/1     Error                        0               19m     10.111.0.74    workers-3t59lz   <none>           <none>
+batch         flaky-job-wvcjk                             0/1     Completed                    0               19m     10.111.0.3     workers-3t59lz   <none>           <none>
+batch         pg-backup-29955780-kj4w8                    0/1     Completed                    0               15m     10.111.1.236   batch-3tkn79     <none>           <none>
+batch         pg-backup-29955795-lw9x4                    0/1     Completed                    0               34s     10.111.1.197   batch-3tkn79     <none>           <none>
+batch         pi-indexed-0-6gmz5                          0/1     Completed                    0               20m     10.111.1.211   batch-3tkn79     <none>           <none>
+batch         pi-indexed-2-cd9z5                          0/1     Completed                    0               20m     10.111.1.245   batch-3tkn79     <none>           <none>
+batch         pi-indexed-4-9j9xh                          0/1     Completed                    0               17m     10.111.1.250   batch-3tkn79     <none>           <none>
+batch         report-29955785-pzjj9                       0/1     Completed                    0               10m     10.111.0.45    workers-3t59lz   <none>           <none>
+batch         report-29955790-fg7l7                       0/1     Completed                    0               5m34s   10.111.0.103   workers-3t59lz   <none>           <none>
+batch         report-29955795-wql2x                       0/1     Completed                    0               34s     10.111.1.53    workers-3t59l0   <none>           <none>
+chaos         bad-image-6ffc47466d-cczgr                  0/1     ImagePullBackOff             0               20m     10.111.0.107   workers-3t59lz   <none>           <none>
+chaos         best-effort-74f885696c-qx4xs                1/1     Running                      0               20m     10.111.1.7     workers-3t59l0   <none>           <none>
+chaos         crashloop-b587455b6-2v5lf                   0/1     CrashLoopBackOff             8 (94s ago)     20m     10.111.0.102   workers-3t59lz   <none>           <none>
+chaos         flaky-57bc5ccfb8-b9c2d                      1/1     Running                      0               20m     10.111.0.106   workers-3t59lz   <none>           <none>
+chaos         log-spammer-c8567ffb5-lw5mm                 1/1     Running                      0               20m     10.111.1.5     workers-3t59l0   <none>           <none>
+chaos         log-spammer-c8567ffb5-vkqjp                 1/1     Running                      0               20m     10.111.0.10    workers-3t59lz   <none>           <none>
+chaos         missing-config-6d488cbc44-nlswt             0/1     CreateContainerConfigError   0               20m     10.111.0.63    workers-3t59lz   <none>           <none>
+chaos         missing-secret-577fcddcb-c7vks              0/1     CreateContainerConfigError   0               20m     10.111.1.6     workers-3t59l0   <none>           <none>
+chaos         never-ready-6db8575f8f-8bs5f                0/1     Running                      0               20m     10.111.1.62    workers-3t59l0   <none>           <none>
+chaos         never-ready-6db8575f8f-zhxlt                0/1     Running                      0               20m     10.111.0.23    workers-3t59lz   <none>           <none>
+chaos         oom-hog-7b6c8fd88c-9dnjz                    0/1     CrashLoopBackOff             8 (4m17s ago)   20m     10.111.0.100   workers-3t59lz   <none>           <none>
+chaos         pvc-pending-665676c67c-dkq8v                0/1     Pending                      0               20m     <none>         <none>           <none>           <none>
+chaos         stuck-rollout-68ff44596c-55ns5              0/1     ImagePullBackOff             0               20m     10.111.0.39    workers-3t59lz   <none>           <none>
+chaos         stuck-rollout-7645dbd65b-7w5j4              1/1     Running                      0               20m     10.111.0.21    workers-3t59lz   <none>           <none>
+chaos         stuck-rollout-7645dbd65b-9hwxz              1/1     Running                      0               20m     10.111.1.52    workers-3t59l0   <none>           <none>
+chaos         stuck-rollout-trigger-j26pb                 0/1     Completed                    0               20m     10.111.0.78    workers-3t59lz   <none>           <none>
+chaos         unschedulable-775db48f7-cvq65               0/1     Pending                      0               20m     <none>         <none>           <none>           <none>
+data          postgres-0                                  1/1     Running                      0               20m     10.111.0.191   workers-3t59l1   <none>           <none>
+data          valkey-0                                    1/1     Running                      0               20m     10.111.0.4     workers-3t59lz   <none>           <none>
+data          valkey-1                                    1/1     Running                      0               20m     10.111.0.250   workers-3t59l1   <none>           <none>
+data          valkey-2                                    1/1     Running                      0               20m     10.111.1.67    workers-3t59l0   <none>           <none>
+kube-system   cilium-9ql4l                                2/2     Running                      0               23m     10.110.0.12    batch-3tkn79     <none>           <none>
+kube-system   cilium-cctmk                                2/2     Running                      0               26m     10.110.0.10    workers-3t59l0   <none>           <none>
+kube-system   cilium-ktrn6                                2/2     Running                      0               26m     10.110.0.9     workers-3t59lz   <none>           <none>
+kube-system   cilium-lpglp                                2/2     Running                      0               26m     10.110.0.11    workers-3t59l1   <none>           <none>
+kube-system   coredns-69d4d7b45f-56cnm                    1/1     Running                      0               25m     10.111.0.183   workers-3t59l1   <none>           <none>
+kube-system   coredns-69d4d7b45f-hgps4                    1/1     Running                      0               25m     10.111.1.19    workers-3t59l0   <none>           <none>
+kube-system   csi-do-node-d4wg6                           2/2     Running                      0               24m     10.110.0.11    workers-3t59l1   <none>           <none>
+kube-system   csi-do-node-fk5qb                           2/2     Running                      0               24m     10.110.0.10    workers-3t59l0   <none>           <none>
+kube-system   csi-do-node-pv42m                           2/2     Running                      0               24m     10.110.0.9     workers-3t59lz   <none>           <none>
+kube-system   csi-do-node-wfhv6                           2/2     Running                      0               23m     10.110.0.12    batch-3tkn79     <none>           <none>
+kube-system   do-node-agent-5qtsg                         1/1     Running                      0               24m     10.110.0.9     workers-3t59lz   <none>           <none>
+kube-system   do-node-agent-8j9q2                         1/1     Running                      0               24m     10.110.0.10    workers-3t59l0   <none>           <none>
+kube-system   do-node-agent-dx7zg                         1/1     Running                      0               23m     10.110.0.12    batch-3tkn79     <none>           <none>
+kube-system   do-node-agent-hdmnk                         1/1     Running                      0               24m     10.110.0.11    workers-3t59l1   <none>           <none>
+kube-system   doks-telemetry-config-reloader-4w9m2        1/1     Running                      0               23m     10.110.0.12    batch-3tkn79     <none>           <none>
+kube-system   doks-telemetry-config-reloader-8wjlx        1/1     Running                      0               26m     10.110.0.11    workers-3t59l1   <none>           <none>
+kube-system   doks-telemetry-config-reloader-rlr5n        1/1     Running                      0               26m     10.110.0.9     workers-3t59lz   <none>           <none>
+kube-system   doks-telemetry-config-reloader-s7hv2        1/1     Running                      0               26m     10.110.0.10    workers-3t59l0   <none>           <none>
+kube-system   hubble-relay-657b6f4f95-fdjrt               1/1     Running                      0               30m     10.111.0.104   workers-3t59lz   <none>           <none>
+kube-system   hubble-ui-6847f97485-xgsgb                  2/2     Running                      0               30m     10.111.0.40    workers-3t59lz   <none>           <none>
+kube-system   konnectivity-agent-7b4bf577b9-l8g4d         1/1     Running                      0               29m     10.111.0.112   workers-3t59lz   <none>           <none>
+kube-system   konnectivity-agent-7b4bf577b9-vfsqn         1/1     Running                      0               29m     10.111.0.121   workers-3t59lz   <none>           <none>
+platform      fluent-bit-57v7j                            1/1     Running                      0               22m     10.111.0.17    workers-3t59lz   <none>           <none>
+platform      fluent-bit-bd4gj                            1/1     Running                      0               22m     10.111.1.15    workers-3t59l0   <none>           <none>
+platform      fluent-bit-x8s2t                            1/1     Running                      0               22m     10.111.0.179   workers-3t59l1   <none>           <none>
+platform      ingress-nginx-controller-758757b449-7c9s9   1/1     Running                      0               22m     10.111.1.123   workers-3t59l0   <none>           <none>
+platform      metrics-server-86d9bbb68b-l4bhq             1/1     Running                      0               22m     10.111.0.162   workers-3t59l1   <none>           <none>
+platform      node-probe-6pjpw                            1/1     Running                      0               20m     10.111.0.251   workers-3t59l1   <none>           <none>
+platform      node-probe-9ppwk                            1/1     Running                      0               20m     10.111.1.102   workers-3t59l0   <none>           <none>
+platform      node-probe-j8kdb                            1/1     Running                      0               20m     10.111.0.7     workers-3t59lz   <none>           <none>
+platform      node-probe-vzmfd                            1/1     Running                      0               20m     10.111.1.138   batch-3tkn79     <none>           <none>
+restricted    vault-ish-7d4986c4fd-57bhc                  1/1     Running                      0               20m     10.111.0.218   workers-3t59l1   <none>           <none>
+shop          adservice-84b79f4569-m84wh                  1/1     Running                      0               21m     10.111.1.84    workers-3t59l0   <none>           <none>
+shop          cartservice-7c787f6ff5-8gx8b                1/1     Running                      0               21m     10.111.0.241   workers-3t59l1   <none>           <none>
+shop          checkoutservice-7ddc4696cf-kdqjj            1/1     Running                      0               21m     10.111.1.116   workers-3t59l0   <none>           <none>
+shop          currencyservice-56cdd6d6c6-d6p52            1/1     Running                      0               21m     10.111.0.108   workers-3t59lz   <none>           <none>
+shop          emailservice-5574968566-z9hfg               1/1     Running                      0               21m     10.111.1.72    workers-3t59l0   <none>           <none>
+shop          frontend-64cbfd999b-sfnlc                   1/1     Running                      0               21m     10.111.0.239   workers-3t59l1   <none>           <none>
+shop          loadgenerator-6fc6c9d59c-5qmbl              1/1     Running                      0               21m     10.111.1.20    workers-3t59l0   <none>           <none>
+shop          paymentservice-86b76b6f56-dhs29             1/1     Running                      0               21m     10.111.0.247   workers-3t59l1   <none>           <none>
+shop          pinned-load-84474ddd68-xhc8z                1/1     Running                      0               20m     10.111.0.195   workers-3t59l1   <none>           <none>
+shop          podinfo-5b6474cb96-4jl2d                    1/1     Running                      0               4m56s   10.111.0.20    workers-3t59lz   <none>           <none>
+shop          podinfo-5b6474cb96-54dps                    1/1     Running                      0               4m56s   10.111.1.31    workers-3t59l0   <none>           <none>
+shop          podinfo-5b6474cb96-5frbf                    1/1     Running                      0               4m41s   10.111.0.19    workers-3t59lz   <none>           <none>
+shop          podinfo-5b6474cb96-k79wh                    1/1     Running                      0               21m     10.111.1.114   workers-3t59l0   <none>           <none>
+shop          podinfo-5b6474cb96-wxkp7                    1/1     Running                      0               14m     10.111.0.142   workers-3t59l1   <none>           <none>
+shop          podinfo-pinned-646547f664-bvx26             1/1     Running                      0               20m     10.111.0.156   workers-3t59l1   <none>           <none>
+shop          podinfo-pinned-646547f664-slr2v             1/1     Running                      0               20m     10.111.0.64    workers-3t59lz   <none>           <none>
+shop          productcatalogservice-59ccf94445-r4nb2      1/1     Running                      0               21m     10.111.0.228   workers-3t59l1   <none>           <none>
+shop          recommendationservice-8568b67596-xkjbz      1/1     Running                      0               21m     10.111.0.35    workers-3t59lz   <none>           <none>
+shop          redis-cart-5fbcd4f94f-ztmqm                 1/1     Running                      0               21m     10.111.0.180   workers-3t59l1   <none>           <none>
+shop          shippingservice-57457d4b97-mwq8s            1/1     Running                      0               21m     10.111.0.208   workers-3t59l1   <none>           <none>
+shop          traffic-burst-29955780-cdrfc                0/1     Completed                    0               15m     10.111.0.3     workers-3t59lz   <none>           <none>
+shop          traffic-burst-29955790-9wqdl                0/1     Completed                    0               5m34s   10.111.0.36    workers-3t59lz   <none>           <none>
+shop          uploads-67b8857f5f-55fmw                    1/1     Running                      0               20m     10.111.0.212   workers-3t59l1   <none>           <none>
+
+$ kubectl get cm -A
+NAMESPACE         NAME                                                     DATA   AGE
+batch             kube-root-ca.crt                                         1      22m
+batch             report-config                                            2      20m
+chaos             kube-root-ca.crt                                         1      22m
+chaos             missing-config                                           1      20m
+data              kube-root-ca.crt                                         1      22m
+default           kube-root-ca.crt                                         1      31m
+kube-node-lease   kube-root-ca.crt                                         1      31m
+kube-public       kube-root-ca.crt                                         1      31m
+kube-system       cilium-config                                            194    30m
+kube-system       cluster-autoscaler-status                                1      30m
+kube-system       cluster-proportional-autoscaler                          1      23m
+kube-system       coredns                                                  1      25m
+kube-system       data-plane-operator-status                               1      30m
+kube-system       do-node-agent-device-metrics-exporter-charts-configmap   1      24m
+kube-system       do-node-agent-nvidia-dcgm-exporter-metrics-config-map    1      24m
+kube-system       extension-apiserver-authentication                       6      31m
+kube-system       hubble-relay-config                                      1      30m
+kube-system       hubble-ui-nginx                                          1      30m
+kube-system       ip-masq-agent                                            1      30m
+kube-system       kube-apiserver-legacy-service-account-token-tracking     1      31m
+kube-system       kube-proxy                                               1      30m
+kube-system       kube-root-ca.crt                                         1      31m
+platform          fluent-bit                                               2      22m
+platform          ingress-nginx-controller                                 0      22m
+platform          kube-root-ca.crt                                         1      22m
+restricted        kube-root-ca.crt                                         1      22m
+shop              kube-root-ca.crt                                         1      22m
+
+$ kubectl get secrets -A
+NAMESPACE     NAME                                          TYPE                                  DATA   AGE
+batch         postgres-credentials                          Opaque                                4      20m
+data          postgres-credentials                          Opaque                                3      20m
+data          valkey-auth                                   Opaque                                1      20m
+kube-system   cloud-controller-manager-token                kubernetes.io/service-account-token   3      31m
+kube-system   cluster-autoscaler-token                      kubernetes.io/service-account-token   3      30m
+kube-system   cluster-proportional-autoscaler-token         kubernetes.io/service-account-token   3      24m
+kube-system   csi-do-controller-sa-token                    kubernetes.io/service-account-token   3      31m
+kube-system   dataplane-operator-controller-manager-token   kubernetes.io/service-account-token   3      30m
+kube-system   do-agent-token                                kubernetes.io/service-account-token   3      24m
+kube-system   doks-csr-validator-token                      kubernetes.io/service-account-token   3      30m
+kube-system   doks-fluentbit-token                          kubernetes.io/service-account-token   3      29m
+kube-system   doks-otel-manager-token                       kubernetes.io/service-account-token   3      30m
+kube-system   dosecret-operator-token                       kubernetes.io/service-account-token   3      30m
+kube-system   hubble-ca-secret                              Opaque                                2      30m
+kube-system   hubble-relay-client-certs                     Opaque                                3      30m
+kube-system   hubble-server-certs                           Opaque                                3      30m
+kube-system   kube-proxy                                    Opaque                                1      30m
+kube-system   kubelet-rubber-stamp-token                    kubernetes.io/service-account-token   3      30m
+kube-system   snapshot-controller-token                     kubernetes.io/service-account-token   3      31m
+kube-system   worker-observability-refresh-token            Opaque                                1      30m
+platform      ingress-nginx-admission                       Opaque                                3      22m
+platform      kubescryer-readonly-token                     kubernetes.io/service-account-token   3      22m
+platform      sh.helm.release.v1.fluent-bit.v1              helm.sh/release.v1                    1      22m
+platform      sh.helm.release.v1.ingress-nginx.v1           helm.sh/release.v1                    1      22m
+platform      sh.helm.release.v1.metrics-server.v1          helm.sh/release.v1                    1      22m
+restricted    vault-ish-root                                Opaque                                1      20m
+shop          sh.helm.release.v1.onlineboutique.v1          helm.sh/release.v1                    1      21m
+shop          sh.helm.release.v1.podinfo.v1                 helm.sh/release.v1                    1      21m
+
+$ kubectl get sc,pv,pvc -A
+NAME                                                      PROVISIONER                 RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+storageclass.storage.k8s.io/do-block-storage (default)    dobs.csi.digitalocean.com   Delete          Immediate           true                   31m
+storageclass.storage.k8s.io/do-block-storage-retain       dobs.csi.digitalocean.com   Retain          Immediate           true                   31m
+storageclass.storage.k8s.io/do-block-storage-xfs          dobs.csi.digitalocean.com   Delete          Immediate           true                   31m
+storageclass.storage.k8s.io/do-block-storage-xfs-retain   dobs.csi.digitalocean.com   Retain          Immediate           true                   31m
+
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                  STORAGECLASS              VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-12645efe-62aa-46ce-8a5e-ec7e55edff83   1Gi        RWO            Delete           Bound    data/data-valkey-1     do-block-storage          <unset>                          20m
+persistentvolume/pvc-2d4937a4-84a3-4fd2-9f9d-d4060a24fb69   1Gi        RWO            Delete           Bound    data/data-valkey-0     do-block-storage          <unset>                          20m
+persistentvolume/pvc-3569516b-1802-40ac-be11-df3ff8aebf87   5Gi        RWO            Delete           Bound    shop/uploads-data      do-block-storage          <unset>                          20m
+persistentvolume/pvc-68f0d3ca-0050-4003-96a4-cbb7ff1abfaf   1Gi        RWO            Delete           Bound    data/data-valkey-2     do-block-storage          <unset>                          20m
+persistentvolume/pvc-76b9cee2-ead6-4b8a-93c6-f767d82dea64   5Gi        RWO            Retain           Bound    batch/backups          do-block-storage-retain   <unset>                          20m
+persistentvolume/pvc-dfebe09c-0f09-43ba-a349-0cc80eea0a11   10Gi       RWO            Delete           Bound    data/data-postgres-0   do-block-storage          <unset>                          20m
+
+NAMESPACE   NAME                                    STATUS    VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS              VOLUMEATTRIBUTESCLASS   AGE
+batch       persistentvolumeclaim/backups           Bound     pvc-76b9cee2-ead6-4b8a-93c6-f767d82dea64   5Gi        RWO            do-block-storage-retain   <unset>                 20m
+chaos       persistentvolumeclaim/pvc-pending       Pending                                                                        gold                      <unset>                 20m
+data        persistentvolumeclaim/data-postgres-0   Bound     pvc-dfebe09c-0f09-43ba-a349-0cc80eea0a11   10Gi       RWO            do-block-storage          <unset>                 20m
+data        persistentvolumeclaim/data-valkey-0     Bound     pvc-2d4937a4-84a3-4fd2-9f9d-d4060a24fb69   1Gi        RWO            do-block-storage          <unset>                 20m
+data        persistentvolumeclaim/data-valkey-1     Bound     pvc-12645efe-62aa-46ce-8a5e-ec7e55edff83   1Gi        RWO            do-block-storage          <unset>                 20m
+data        persistentvolumeclaim/data-valkey-2     Bound     pvc-68f0d3ca-0050-4003-96a4-cbb7ff1abfaf   1Gi        RWO            do-block-storage          <unset>                 20m
+shop        persistentvolumeclaim/uploads-data      Bound     pvc-3569516b-1802-40ac-be11-df3ff8aebf87   5Gi        RWO            do-block-storage          <unset>                 20m
+
+$ kubectl get svc,endpointslices -A
+NAMESPACE     NAME                                         TYPE           CLUSTER-IP      EXTERNAL-IP      PORT(S)                      AGE
+chaos         service/never-ready                          ClusterIP      10.110.39.137   <none>           9898/TCP                     20m
+chaos         service/orphan-svc                           ClusterIP      10.110.44.193   <none>           80/TCP                       20m
+data          service/postgres                             ClusterIP      None            <none>           5432/TCP                     20m
+data          service/valkey                               ClusterIP      None            <none>           6379/TCP                     20m
+default       service/kubernetes                           ClusterIP      10.110.32.1     <none>           443/TCP                      31m
+kube-system   service/cilium-agent                         ClusterIP      None            <none>           9964/TCP                     30m
+kube-system   service/hubble-metrics                       ClusterIP      None            <none>           9965/TCP                     30m
+kube-system   service/hubble-peer                          ClusterIP      10.110.62.77    <none>           443/TCP                      30m
+kube-system   service/hubble-relay                         ClusterIP      10.110.57.251   <none>           80/TCP                       30m
+kube-system   service/hubble-ui                            ClusterIP      10.110.39.107   <none>           80/TCP                       30m
+kube-system   service/kube-dns                             ClusterIP      10.110.32.10    <none>           53/UDP,53/TCP,9153/TCP       25m
+platform      service/fluent-bit                           ClusterIP      10.110.33.188   <none>           2020/TCP                     22m
+platform      service/ingress-nginx-controller             LoadBalancer   10.110.58.226   168.144.200.75   80:31346/TCP,443:30502/TCP   22m
+platform      service/ingress-nginx-controller-admission   ClusterIP      10.110.36.113   <none>           443/TCP                      22m
+platform      service/metrics-server                       ClusterIP      10.110.46.252   <none>           443/TCP                      22m
+shop          service/adservice                            ClusterIP      10.110.63.104   <none>           9555/TCP                     21m
+shop          service/cartservice                          ClusterIP      10.110.59.242   <none>           7070/TCP                     21m
+shop          service/checkoutservice                      ClusterIP      10.110.60.103   <none>           5050/TCP                     21m
+shop          service/currencyservice                      ClusterIP      10.110.56.219   <none>           7000/TCP                     21m
+shop          service/emailservice                         ClusterIP      10.110.33.14    <none>           5000/TCP                     21m
+shop          service/frontend                             ClusterIP      10.110.38.209   <none>           80/TCP                       21m
+shop          service/paymentservice                       ClusterIP      10.110.61.11    <none>           50051/TCP                    21m
+shop          service/podinfo                              ClusterIP      10.110.39.246   <none>           9898/TCP,9999/TCP            21m
+shop          service/podinfo-pinned                       ClusterIP      10.110.62.212   <none>           9898/TCP                     20m
+shop          service/productcatalogservice                ClusterIP      10.110.61.247   <none>           3550/TCP                     21m
+shop          service/recommendationservice                ClusterIP      10.110.59.168   <none>           8080/TCP                     21m
+shop          service/redis-cart                           ClusterIP      10.110.56.204   <none>           6379/TCP                     21m
+shop          service/shippingservice                      ClusterIP      10.110.53.144   <none>           50051/TCP                    21m
+shop          service/uploads                              ClusterIP      10.110.33.83    <none>           80/TCP                       20m
+
+NAMESPACE     NAME                                                                      ADDRESSTYPE   PORTS        ENDPOINTS                                           AGE
+chaos         endpointslice.discovery.k8s.io/never-ready-hfc9b                          IPv4          9898         10.111.1.62,10.111.0.23                             20m
+chaos         endpointslice.discovery.k8s.io/orphan-svc-7rhrt                           IPv4          <unset>      <unset>                                             20m
+data          endpointslice.discovery.k8s.io/postgres-mkw9b                             IPv4          5432         10.111.0.191                                        20m
+data          endpointslice.discovery.k8s.io/valkey-cg7kg                               IPv4          6379         10.111.0.4,10.111.0.250,10.111.1.67                 20m
+default       endpointslice.discovery.k8s.io/kubernetes                                 IPv4          443          10.110.0.8                                          31m
+kube-system   endpointslice.discovery.k8s.io/cilium-agent-cc996                         IPv4          9964         10.110.0.9,10.110.0.11,10.110.0.10 + 1 more...      30m
+kube-system   endpointslice.discovery.k8s.io/hubble-metrics-z96wp                       IPv4          9965         10.110.0.9,10.110.0.11,10.110.0.10 + 1 more...      30m
+kube-system   endpointslice.discovery.k8s.io/hubble-peer-qzvz2                          IPv4          4244         10.110.0.9,10.110.0.11,10.110.0.10 + 1 more...      30m
+kube-system   endpointslice.discovery.k8s.io/hubble-relay-jg6rp                         IPv4          4245         10.111.0.104                                        30m
+kube-system   endpointslice.discovery.k8s.io/hubble-ui-ktt6b                            IPv4          8081         10.111.0.40                                         30m
+kube-system   endpointslice.discovery.k8s.io/kube-dns-hmf77                             IPv4          53,53,9153   10.111.0.183,10.111.1.19                            25m
+platform      endpointslice.discovery.k8s.io/fluent-bit-6lmtk                           IPv4          2020         10.111.0.17,10.111.0.179,10.111.1.15                22m
+platform      endpointslice.discovery.k8s.io/ingress-nginx-controller-admission-rlwv2   IPv4          8443         10.111.1.123                                        22m
+platform      endpointslice.discovery.k8s.io/ingress-nginx-controller-pfx6w             IPv4          443,80       10.111.1.123                                        22m
+platform      endpointslice.discovery.k8s.io/metrics-server-2r9sn                       IPv4          10250        10.111.0.162                                        22m
+shop          endpointslice.discovery.k8s.io/adservice-lkmnx                            IPv4          9555         10.111.1.84                                         21m
+shop          endpointslice.discovery.k8s.io/cartservice-nlmqn                          IPv4          7070         10.111.0.241                                        21m
+shop          endpointslice.discovery.k8s.io/checkoutservice-dw574                      IPv4          5050         10.111.1.116                                        21m
+shop          endpointslice.discovery.k8s.io/currencyservice-rsjv7                      IPv4          7000         10.111.0.108                                        21m
+shop          endpointslice.discovery.k8s.io/emailservice-cjqwj                         IPv4          8080         10.111.1.72                                         21m
+shop          endpointslice.discovery.k8s.io/frontend-6n52p                             IPv4          8080         10.111.0.239                                        21m
+shop          endpointslice.discovery.k8s.io/paymentservice-nhtsl                       IPv4          50051        10.111.0.247                                        21m
+shop          endpointslice.discovery.k8s.io/podinfo-lxbr4                              IPv4          9999,9898    10.111.1.114,10.111.0.142,10.111.1.31 + 2 more...   21m
+shop          endpointslice.discovery.k8s.io/podinfo-pinned-96jnr                       IPv4          9898         10.111.0.156,10.111.0.64                            20m
+shop          endpointslice.discovery.k8s.io/productcatalogservice-xkx89                IPv4          3550         10.111.0.228                                        21m
+shop          endpointslice.discovery.k8s.io/recommendationservice-wztfg                IPv4          8080         10.111.0.35                                         21m
+shop          endpointslice.discovery.k8s.io/redis-cart-pk8h5                           IPv4          6379         10.111.0.180                                        21m
+shop          endpointslice.discovery.k8s.io/shippingservice-v9lx2                      IPv4          50051        10.111.0.208                                        21m
+shop          endpointslice.discovery.k8s.io/uploads-j28np                              IPv4          80           10.111.0.212                                        20m
+
+$ kubectl get ingress,ingressclass -A
+NAMESPACE   NAME                                     CLASS   HOSTS                           ADDRESS          PORTS   AGE
+chaos       ingress.networking.k8s.io/dead-ingress   nginx   dead.scryer-demo.invalid        168.144.200.75   80      20m
+shop        ingress.networking.k8s.io/podinfo        nginx   podinfo.168.144.200.75.nip.io   168.144.200.75   80      21m
+shop        ingress.networking.k8s.io/shop           nginx   shop.168.144.200.75.nip.io      168.144.200.75   80      20m
+
+NAMESPACE   NAME                                             CONTROLLER             PARAMETERS   AGE
+            ingressclass.networking.k8s.io/nginx (default)   k8s.io/ingress-nginx   <none>       22m
+
+$ kubectl get hpa -A
+NAMESPACE   NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+shop        frontend     Deployment/frontend         cpu: 46%/70%    1         4         1          20m
+shop        pinned-hpa   Deployment/podinfo-pinned   cpu: 230%/10%   1         2         2          20m
+shop        podinfo      Deployment/podinfo          cpu: 14%/50%    1         5         5          21m
+
+$ kubectl get pdb -A
+NAMESPACE     NAME                 MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+chaos         strict-pdb           N/A             0                 0                     20m
+data          valkey               2               N/A               1                     20m
+kube-system   cilium-operator      N/A             1                 0                     30m
+kube-system   konnectivity-agent   N/A             1                 1                     25m
+kube-system   kube-dns             N/A             1                 1                     24m
+
+$ kubectl get resourcequota,limitrange -A
+NAMESPACE   NAME                        REQUEST                                                                                        LIMIT                                   AGE
+batch       resourcequota/batch-quota   pods: 0/30, requests.cpu: 0/3, requests.memory: 0/3Gi                                          limits.cpu: 0/6, limits.memory: 0/6Gi   22m
+shop        resourcequota/shop-quota    pods: 21/60, requests.cpu: 1850m/4, requests.memory: 1800Mi/6Gi, services.loadbalancers: 0/0                                           22m
+
+NAMESPACE   NAME                        CREATED AT
+batch       limitrange/batch-defaults   2026-12-15T14:52:45Z
+
+$ kubectl get sa,clusterrole/kubescryer-readonly,clusterrole/kubescryer-readonly-cluster,clusterrolebinding/kubescryer-readonly-cluster,rolebinding -A
+error: arguments in resource/name form may not have more than one slash
+
+$ kubectl get networkpolicy -A
+NAMESPACE   NAME                         POD-SELECTOR   AGE
+data        allow-from-shop-batch-data   <none>         22m
+data        default-deny-ingress         <none>         22m
+
+$ kubectl get priorityclass
+NAME                      VALUE        GLOBAL-DEFAULT   AGE   PREEMPTIONPOLICY
+demo-critical             100000       false            23m   PreemptLowerPriority
+system-cluster-critical   2000000000   false            31m   PreemptLowerPriority
+system-node-critical      2000001000   false            31m   PreemptLowerPriority
+
+$ kubectl get apiservice v1beta1.metrics.k8s.io
+NAME                     SERVICE                   AVAILABLE   AGE
+v1beta1.metrics.k8s.io   platform/metrics-server   True        22m
+
+$ kubectl top nodes
+NAME             CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+batch-3tkn79     143m         7%       1029Mi          70%         
+workers-3t59l0   283m         14%      1662Mi          55%         
+workers-3t59l1   460m         24%      1614Mi          53%         
+workers-3t59lz   307m         16%      1278Mi          42%         
+
+$ kubectl top pods -A --sort-by=cpu
+NAMESPACE     NAME                                        CPU(cores)   MEMORY(bytes)   
+kube-system   cilium-lpglp                                151m         393Mi           
+shop          pinned-load-84474ddd68-xhc8z                101m         0Mi             
+kube-system   cilium-ktrn6                                94m          407Mi           
+kube-system   cilium-cctmk                                80m          388Mi           
+kube-system   cilium-9ql4l                                68m          389Mi           
+shop          frontend-64cbfd999b-sfnlc                   28m          15Mi            
+data          postgres-0                                  25m          41Mi            
+chaos         log-spammer-c8567ffb5-vkqjp                 24m          0Mi             
+chaos         log-spammer-c8567ffb5-lw5mm                 23m          0Mi             
+shop          currencyservice-56cdd6d6c6-d6p52            21m          34Mi            
+platform      fluent-bit-x8s2t                            14m          28Mi            
+shop          productcatalogservice-59ccf94445-r4nb2      13m          12Mi            
+kube-system   coredns-69d4d7b45f-56cnm                    12m          24Mi            
+shop          podinfo-pinned-646547f664-slr2v             12m          13Mi            
+shop          cartservice-7c787f6ff5-8gx8b                12m          43Mi            
+platform      fluent-bit-57v7j                            12m          31Mi            
+shop          recommendationservice-8568b67596-xkjbz      12m          32Mi            
+kube-system   coredns-69d4d7b45f-hgps4                    11m          25Mi            
+shop          podinfo-pinned-646547f664-bvx26             11m          14Mi            
+shop          podinfo-5b6474cb96-wxkp7                    10m          27Mi            
+shop          loadgenerator-6fc6c9d59c-5qmbl              9m           50Mi            
+platform      metrics-server-86d9bbb68b-l4bhq             7m           25Mi            
+platform      fluent-bit-bd4gj                            7m           24Mi            
+shop          podinfo-5b6474cb96-5frbf                    7m           9Mi             
+shop          podinfo-5b6474cb96-54dps                    7m           11Mi            
+shop          podinfo-5b6474cb96-4jl2d                    6m           11Mi            
+shop          adservice-84b79f4569-m84wh                  5m           103Mi           
+kube-system   do-node-agent-dx7zg                         5m           12Mi            
+kube-system   do-node-agent-hdmnk                         5m           14Mi            
+shop          redis-cart-5fbcd4f94f-ztmqm                 5m           10Mi            
+shop          emailservice-5574968566-z9hfg               4m           55Mi            
+shop          podinfo-5b6474cb96-k79wh                    4m           12Mi            
+data          valkey-1                                    4m           8Mi             
+data          valkey-0                                    3m           9Mi             
+data          valkey-2                                    3m           8Mi             
+shop          paymentservice-86b76b6f56-dhs29             2m           26Mi            
+kube-system   konnectivity-agent-7b4bf577b9-l8g4d         2m           14Mi            
+kube-system   doks-telemetry-config-reloader-s7hv2        2m           5Mi             
+platform      ingress-nginx-controller-758757b449-7c9s9   2m           45Mi            
+shop          shippingservice-57457d4b97-mwq8s            2m           10Mi            
+platform      node-probe-6pjpw                            1m           0Mi             
+kube-system   doks-telemetry-config-reloader-rlr5n        1m           5Mi             
+kube-system   csi-do-node-d4wg6                           1m           15Mi            
+kube-system   csi-do-node-fk5qb                           1m           19Mi            
+chaos         flaky-57bc5ccfb8-b9c2d                      1m           12Mi            
+chaos         stuck-rollout-7645dbd65b-9hwxz              1m           8Mi             
+shop          checkoutservice-7ddc4696cf-kdqjj            1m           12Mi            
+chaos         stuck-rollout-7645dbd65b-7w5j4              1m           10Mi            
+kube-system   konnectivity-agent-7b4bf577b9-vfsqn         1m           14Mi            
+chaos         never-ready-6db8575f8f-zhxlt                1m           9Mi             
+kube-system   hubble-ui-6847f97485-xgsgb                  1m           17Mi            
+kube-system   hubble-relay-657b6f4f95-fdjrt               1m           22Mi            
+chaos         never-ready-6db8575f8f-8bs5f                1m           11Mi            
+kube-system   csi-do-node-pv42m                           1m           15Mi            
+kube-system   csi-do-node-wfhv6                           1m           17Mi            
+kube-system   do-node-agent-5qtsg                         1m           12Mi            
+kube-system   do-node-agent-8j9q2                         0m           12Mi            
+kube-system   doks-telemetry-config-reloader-4w9m2        0m           5Mi             
+kube-system   doks-telemetry-config-reloader-8wjlx        0m           5Mi             
+platform      node-probe-j8kdb                            0m           0Mi             
+platform      node-probe-9ppwk                            0m           0Mi             
+restricted    vault-ish-7d4986c4fd-57bhc                  0m           0Mi             
+platform      node-probe-vzmfd                            0m           0Mi             
+chaos         best-effort-74f885696c-qx4xs                0m           0Mi             
+shop          uploads-67b8857f5f-55fmw                    0m           3Mi             
+
+$ kubectl describe resourcequota -n batch
+Name:            batch-quota
+Namespace:       batch
+Resource         Used  Hard
+--------         ----  ----
+limits.cpu       0     6
+limits.memory    0     6Gi
+pods             0     30
+requests.cpu     0     3
+requests.memory  0     3Gi
+
+$ kubectl describe resourcequota -n shop
+Name:                   shop-quota
+Namespace:              shop
+Resource                Used    Hard
+--------                ----    ----
+pods                    21      60
+requests.cpu            1850m   4
+requests.memory         1800Mi  6Gi
+services.loadbalancers  0       0
+
+$ kubectl describe hpa -A
+Name:                                                  frontend
+Namespace:                                             shop
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  46% (46m) / 70%
+Min replicas:                                          1
+Max replicas:                                          4
+Deployment pods:                                       1 current / 1 desired
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Name:                                                  pinned-hpa
+Namespace:                                             shop
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  230% (11m) / 10%
+Min replicas:                                          1
+Max replicas:                                          2
+Deployment pods:                                       2 current / 2 desired
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas      the desired replica count is more than the maximum replica count
+Name:                                                  podinfo
+Namespace:                                             shop
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  14% (7m) / 50%
+Min replicas:                                          1
+Max replicas:                                          5
+Deployment pods:                                       5 current / 5 desired
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas      the desired replica count is more than the maximum replica count
+
+$ kubectl get events -A --field-selector type=Warning (reason counts)
+     10 batch         FailedCreate                   quota-blocked-7dc74f8b
+      5 chaos         FailedScheduling               unschedulable-775db48f7-cvq65
+      4 platform      SyncLoadBalancerFailed         ingress-nginx-controller
+      4 chaos         Unhealthy                      flaky-57bc5ccfb8-b9c2d
+      3 chaos         FailedScheduling               pvc-pending-665676c67c-dkq8v
+      3 chaos         Failed                         stuck-rollout-68ff44596c-55ns5
+      3 chaos         Failed                         bad-image-6ffc47466d-cczgr
+      3 batch         FailedScheduling               pi-indexed-1-5jq48
+      2 shop          Unhealthy                      recommendationservice-8568b67596-xkjbz
+      2 shop          Unhealthy                      emailservice-5574968566-z9hfg
+      2 shop          FailedGetResourceMetric        podinfo
+      2 shop          FailedGetResourceMetric        pinned-hpa
+      2 shop          FailedComputeMetricsReplicas   podinfo
+      2 shop          FailedComputeMetricsReplicas   pinned-hpa
+      2 kube-system   Unhealthy                      coredns-69d4d7b45f-hgps4
+      2 kube-system   Unhealthy                      coredns-69d4d7b45f-56cnm
+      2 kube-system   FailedScheduling               konnectivity-agent-7b4bf577b9-vfsqn
+      2 kube-system   FailedScheduling               konnectivity-agent-7b4bf577b9-l8g4d
+      2 kube-system   FailedScheduling               hubble-ui-6847f97485-xgsgb
+      2 kube-system   FailedScheduling               hubble-relay-657b6f4f95-fdjrt
+      2 data          FailedScheduling               valkey-2
+      2 data          FailedScheduling               valkey-1
+      2 data          FailedScheduling               valkey-0
+      2 data          FailedScheduling               postgres-0
+      2 chaos         Unhealthy                      never-ready-6db8575f8f-zhxlt
+      2 chaos         Unhealthy                      never-ready-6db8575f8f-8bs5f
+      1 shop          Unhealthy                      shippingservice-57457d4b97-mwq8s
+      1 shop          Unhealthy                      redis-cart-5fbcd4f94f-ztmqm
+      1 shop          Unhealthy                      podinfo-5b6474cb96-m9gt5
+      1 shop          Unhealthy                      paymentservice-86b76b6f56-dhs29
+      1 shop          Unhealthy                      currencyservice-56cdd6d6c6-d6p52
+      1 shop          Unhealthy                      cartservice-7c787f6ff5-8gx8b
+      1 shop          Unhealthy                      adservice-84b79f4569-m84wh
+      1 platform      UpdateLoadBalancerFailed       ingress-nginx-controller
+      1 platform      Unhealthy                      fluent-bit-x8s2t
+      1 platform      Unhealthy                      fluent-bit-57v7j
+      1 platform      ExceededGracePeriod            node-probe-gn224
+      1 kube-system   Unhealthy                      hubble-relay-657b6f4f95-fdjrt
+      1 kube-system   Unhealthy                      cilium-9ql4l
+      1 kube-system   FailedPreStopHook              csi-do-node-7csr9
+      1 default       InvalidDiskCapacity            workers-3t59l1
+      1 default       InvalidDiskCapacity            workers-3t59l0
+      1 default       InvalidDiskCapacity            batch-3tkntf
+      1 default       InvalidDiskCapacity            batch-3tkn79
+      1 data          Unhealthy                      valkey-2
+      1 data          Unhealthy                      valkey-0
+      1 data          Unhealthy                      postgres-0
+      1 chaos         Unhealthy                      stuck-rollout-7645dbd65b-9hwxz
+      1 chaos         Unhealthy                      stuck-rollout-7645dbd65b-7w5j4
+      1 chaos         ProvisioningFailed             pvc-pending
+      1 chaos         Failed                         missing-secret-577fcddcb-c7vks
+      1 chaos         Failed                         missing-config-6d488cbc44-nlswt
+      1 chaos         BackOff                        oom-hog-7b6c8fd88c-9dnjz
+      1 chaos         BackOff                        crashloop-b587455b6-2v5lf
+      1 batch         BackoffLimitExceeded           flaky-job
+      1 batch         BackoffLimitExceeded           failing-cron-29955795
+      1 batch         BackoffLimitExceeded           failing-cron-29955790
+      1 batch         BackoffLimitExceeded           failing-cron-29955785
+      1 batch         BackoffLimitExceeded           failing-cron-29955780
+      1 batch         BackoffLimitExceeded           failing-cron-29955775
+      1 batch         BackOff                        db-migrate-5x26g
+
+$ kubectl get events -A (reason counts, all types)
+    159 Normal    Pulled
+    156 Normal    Created
+    151 Normal    Started
+    133 Normal    SuccessfulCreate
+    113 Normal    Scheduled
+     88 Normal    Pulling
+     43 Normal    ScalingReplicaSet
+     41 Normal    TaintAdopted
+     32 Warning   Unhealthy
+     27 Warning   FailedScheduling
+     14 Normal    SawCompletedJob
+     14 Normal    Completed
+     10 Warning   FailedCreate
+     10 Normal    NotTriggerScaleUp
+     10 Normal    Killing
+      9 Normal    LeaderElection
+      8 Warning   Failed
+      7 Normal    SuccessfulAttachVolume
+      6 Warning   BackoffLimitExceeded
+      6 Normal    SuccessfulRescale
+      6 Normal    ProvisioningSucceeded
+      6 Normal    Provisioning
+      6 Normal    NodeHasSufficientPID
+      6 Normal    NodeHasSufficientMemory
+      6 Normal    NodeHasNoDiskPressure
+      6 Normal    ExternalProvisioning
+      5 Normal    TaintRemoved
+      5 Normal    TaintAdded
+      5 Normal    Synced
+      5 Normal    SuccessfulDelete
+      5 Normal    RegisteredNode
+      5 Normal    NodeReady
+      4 Warning   SyncLoadBalancerFailed
+      4 Warning   InvalidDiskCapacity
+      4 Warning   FailedGetResourceMetric
+      4 Warning   FailedComputeMetricsReplicas
+      4 Normal    Starting
+      4 Normal    NodeAllocatableEnforced
+      3 Warning   BackOff
+      3 Normal    Sync
+      2 Normal    ScaledUpGroup
+      2 Normal    ScaleDownEmpty
+      2 Normal    NoPods
+      2 Normal    BackOff
+      1 Warning   UpdateLoadBalancerFailed
+      1 Warning   ProvisioningFailed
+      1 Warning   FailedPreStopHook
+      1 Warning   ExceededGracePeriod
+      1 Normal    UpdatedLoadBalancer
+      1 Normal    TriggeredScaleUp
+      1 Normal    Shutdown
+      1 Normal    ScaleDown
+      1 Normal    RemovingNode
+      1 Normal    RELOAD
+      1 Normal    NodeSchedulable
+      1 Normal    NodeNotSchedulable
+      1 Normal    NodeNotReady
+      1 Normal    EnsuringLoadBalancer
+      1 Normal    EnsuredLoadBalancer
+      1 Normal    DeletingNode
+      1 Normal    CREATE

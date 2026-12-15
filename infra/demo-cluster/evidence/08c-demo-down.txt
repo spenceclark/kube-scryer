@@ -175,5 +175,5 @@ Timings:
 ## snapshots: 0 in account, 0 from scryer-demo
 ## kube contexts: do-ams3-tally
 RESULT: 4 LEFTOVER(S)
-# end 2026-12-15T14:36:14Z, rc=0
+# end 2026-12-15T14:36:14Z, rc=0 (exit code of `date`; demo itself exited 1 because the check ran before DigitalOcean deleted the droplets, see LEFTOVER lines)
 deleted volume 2c8b8e94 (batch/backups, Retain, 5 GiB) at 2026-12-15T14:36:35Z

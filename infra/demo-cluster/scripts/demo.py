@@ -186,25 +186,25 @@ def cmd_down(env: dict[str, str], fast: bool, keep_volumes: bool) -> int:
     cluster_id = known_cluster_id(env)
     timings = Timings()
     if fast:
-        # The cluster destroy removes everything the upper stacks made in it (and, with
-        # destroy_all_associated_resources, the load balancer and volumes), so only the cluster
-        # goes through Terraform and the two upper states are emptied.
-        run(*tf_args("cluster", "init", "-input=false"), env=env)
-        timings.run("destroy cluster", *tf_args("cluster", "destroy", "-auto-approve"), env=env)
-        for stack in ("workloads", "platform"):
-            run(*tf_args(stack, "init", "-input=false"), env=env)
-            addresses = capture(*tf_args(stack, "state", "list"), env=env).split()
-            if addresses:
-                run(*tf_args(stack, "state", "rm", *addresses), env=env)
-        READONLY_KUBECONFIG.unlink(missing_ok=True)
+        destroy_cluster_only(env, timings)
     else:
         for stack in reversed(STACKS):
             run(*tf_args(stack, "init", "-input=false"), env=env)
-            timings.run(
-                f"destroy {stack}",
-                *tf_args(stack, "destroy", "-auto-approve", "-input=false"),
-                env=env,
-            )
+            try:
+                timings.run(
+                    f"destroy {stack}",
+                    *tf_args(stack, "destroy", "-auto-approve", "-input=false"),
+                    env=env,
+                )
+            except DemoError as exc:
+                if stack == "cluster":
+                    raise
+                # Seen twice: the metrics-server release fails to uninstall ("failed to delete
+                # release") after all its objects are gone. Deleting the cluster removes
+                # everything the upper stacks made, so finish that way instead of stopping.
+                print(f"\nwarning: {exc}\nfalling back to destroying the cluster directly")
+                destroy_cluster_only(env, timings)
+                break
 
     remove_context(env)
     if cluster_id:
@@ -213,6 +213,24 @@ def cmd_down(env: dict[str, str], fast: bool, keep_volumes: bool) -> int:
             delete_orphan_volumes(env, cluster_id)
     print("\nTimings:\n" + timings.report())
     return cmd_verify(env, cluster_id)
+
+
+def destroy_cluster_only(env: dict[str, str], timings: Timings) -> None:
+    """Destroy the cluster stack, then forget what the two upper stacks still list.
+
+    The cluster takes everything inside it along, and destroy_all_associated_resources removes
+    the load balancer and attached volumes, so nothing the upper states list survives.
+    """
+    run(*tf_args("cluster", "init", "-input=false"), env=env)
+    timings.run(
+        "destroy cluster", *tf_args("cluster", "destroy", "-auto-approve", "-input=false"), env=env
+    )
+    for stack in ("workloads", "platform"):
+        run(*tf_args(stack, "init", "-input=false"), env=env)
+        addresses = capture(*tf_args(stack, "state", "list"), env=env).split()
+        if addresses:
+            run(*tf_args(stack, "state", "rm", *addresses), env=env)
+    READONLY_KUBECONFIG.unlink(missing_ok=True)
 
 
 def wait_for_droplets(env: dict[str, str], cluster_id: str, timeout: float = 600) -> None:
@@ -230,17 +248,31 @@ def wait_for_droplets(env: dict[str, str], cluster_id: str, timeout: float = 600
         time.sleep(15)
 
 
-def delete_orphan_volumes(env: dict[str, str], cluster_id: str) -> None:
+def delete_orphan_volumes(env: dict[str, str], cluster_id: str, timeout: float = 300) -> None:
     """Delete unattached volumes the cluster's CSI driver made (tag k8s:<cluster id>).
 
-    destroy_all_associated_resources does not take a Retain-class volume whose claim was
-    deleted first (pg-backup's `backups`), so it survives the cluster unless removed here.
+    destroy_all_associated_resources does not reliably take them: on the first build run the
+    Retain-class `backups` volume survived, on the second all five PVC volumes did. Waits until
+    they are gone, because DigitalOcean strips a volume's tags while deleting it and the check
+    could no longer tell it apart.
     """
+    doomed: set[str] = set()
     for volume in doctl_json("compute", "volume", "list", env=env):
         tags = cast(list[str], volume.get("tags") or [])
         if f"k8s:{cluster_id}" in tags and not volume.get("droplet_ids"):
             print(f"deleting orphaned volume {volume['name']} ({volume['size_gigabytes']} GiB)")
-            run("doctl", "compute", "volume", "delete", str(volume["id"]), "--force", env=env)
+            run(
+                "doctl", "compute", "volume", "delete", str(volume["id"]), "--force",
+                env=env, check=False,
+            )  # fmt: skip
+            doomed.add(str(volume["id"]))
+    deadline = time.monotonic() + timeout
+    while doomed and time.monotonic() < deadline:
+        listed = {str(v["id"]) for v in doctl_json("compute", "volume", "list", env=env)}
+        doomed &= listed
+        if doomed:
+            print(f"waiting for DigitalOcean to delete {len(doomed)} volume(s)...", flush=True)
+            time.sleep(10)
 
 
 def known_cluster_id(env: dict[str, str]) -> str | None:

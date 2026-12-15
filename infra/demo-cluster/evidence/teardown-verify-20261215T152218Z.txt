@@ -1,0 +1,30 @@
+# Teardown check, 2026-12-15T15:22:13Z
+cluster name scryer-demo, cluster id cb27004f-46a3-4238-a628-9b9f4ff227fd
+
+## clusters: 0 in account, 0 from scryer-demo
+## droplets: 0 in account, 0 from scryer-demo
+## volumes: 0 in account, 0 from scryer-demo
+   unattached volumes (any owner): 0
+## load balancers: 0 in account, 0 from scryer-demo
+## snapshots: 0 in account, 0 from scryer-demo
+## kube contexts: do-ams3-tally
+
+RESULT: CLEAN
+cluster state: 0 resources
+platform state: 0 resources
+workloads state: 0 resources
+kube current-context: do-ams3-tally
+kubeconfig vs before run 2 (tokens redacted):
+  identical
+$ doctl compute reserved-ip list
+IP    Region    Droplet ID    Droplet Name    Project ID
+$ doctl compute firewall list --format ID,Name
+ID    Name
+$ doctl vpcs list --format ID,Name,Region,Default
+ID                                      Name            Region    Default
+78aa7c22-d0fc-487b-b750-e175051c35ef    default-ams3    ams3      true
+bf711d70-89e5-4aac-af1a-707149bf9c16    default-lon1    lon1      true
+$ doctl compute snapshot list
+ID    Name    Created at    Regions    Resource ID    Resource Type    Min Disk Size    Size    Tags
+$ doctl compute load-balancer list
+ID    IP    IPv6    Name    Status    Created At    Region    Size    Size Unit    VPC UUID    Subnet UUID    Tag    Droplet IDs    SSL    Sticky Sessions    Health Check    Forwarding Rules    Firewall Rules    Disable Lets Encrypt DNS Records

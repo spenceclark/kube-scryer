@@ -2250,4 +2250,4 @@ kubernetes_manifest.rbac["ClusterRole//kubescryer-readonly"]: Destruction comple
 │ metrics-server
 ╵
 demo: command failed (1): terraform -chdir=platform destroy -auto-approve -input=false
-# end 2026-12-15T14:33:19Z, rc=0
+# end 2026-12-15T14:33:19Z, rc=0 (exit code of `date`, not of demo; this run FAILED, see the error above)
