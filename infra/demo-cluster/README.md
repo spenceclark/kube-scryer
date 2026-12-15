@@ -54,7 +54,7 @@ stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the
 `enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself).
 
 Use the admin context with an explicit `--context do-ams3-scryer-demo`: the current context is
-left as it was (`do-ams3-tally` on Spencer's machine). The platform stack writes three
+left as it was. The platform stack writes three
 kubeconfigs (gitignored). The first two are read-only and cannot read Secrets:
 
 - `scryer-readonly.kubeconfig`: reads every namespace, `get pods -A` works. KubeScryer's default.
