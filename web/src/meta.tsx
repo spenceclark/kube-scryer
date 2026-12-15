@@ -69,13 +69,16 @@ export function MetaProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Reload metadata whenever a run ends or the thread list changes. Must sit inside the chat. */
+/**
+ * Reload metadata whenever a run starts or ends, or the thread list changes: a new chat must show
+ * its project and scope while it is still answering. Must sit inside the chat.
+ */
 export function MetaRefresher() {
   const { reload } = useMeta();
   const isRunning = useThread((s) => s.isRunning);
   const threadCount = useThreadList((s) => s.threads.length);
   useEffect(() => {
-    if (!isRunning) void reload();
+    void reload();
   }, [isRunning, threadCount, reload]);
   return null;
 }
