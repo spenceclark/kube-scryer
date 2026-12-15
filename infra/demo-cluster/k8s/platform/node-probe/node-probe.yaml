@@ -1,0 +1,20 @@
+# A DaemonSet that tolerates the batch taint, so it covers every node (fluent-bit does not).
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: node-probe, namespace: platform}
+spec:
+  selector: {matchLabels: {app: node-probe}}
+  template:
+    metadata: {labels: {app: node-probe}}
+    spec:
+      tolerations: [{key: workload, operator: Equal, value: batch, effect: NoSchedule}]
+      containers:
+        - name: probe
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sh, -c, 'while true; do echo "node=$NODE_NAME load=$(cut -d" " -f1-3 /proc/loadavg)"; sleep 60; done']
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {cpu: 50m, memory: 16Mi}

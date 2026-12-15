@@ -1,0 +1,7 @@
+# maxUnavailable 0 over log-spammer: allows zero disruptions, so it blocks node drains.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: strict-pdb, namespace: chaos}
+spec:
+  maxUnavailable: 0
+  selector: {matchLabels: {app: log-spammer}}

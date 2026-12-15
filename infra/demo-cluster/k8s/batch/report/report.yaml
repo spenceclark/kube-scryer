@@ -1,0 +1,29 @@
+# A frequent, short CronJob that reads a ConfigMap and logs a readable summary.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: report-config, namespace: batch}
+data:
+  REPORT_NAME: hourly-sales
+  REPORT_REGIONS: "ams3,lon1,fra1"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: report, namespace: batch}
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: report
+              image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+              envFrom: [{configMapRef: {name: report-config}}]
+              command: [sh, -c, 'echo "report=$REPORT_NAME regions=$REPORT_REGIONS at $(date -u +%FT%TZ)"; for r in $(echo $REPORT_REGIONS | tr , " "); do echo "region=$r orders=$((RANDOM % 500))"; done']
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {cpu: 100m, memory: 32Mi}

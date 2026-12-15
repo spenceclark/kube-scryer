@@ -1,0 +1,19 @@
+# Each attempt fails about half the time (backoffLimit 3): mixed failed and succeeded pods.
+# Part of the chaos set.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: flaky-job, namespace: batch}
+spec:
+  backoffLimit: 3
+  completions: 3
+  parallelism: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sh, -c, 'sleep 5; r=$((RANDOM % 2)); echo "roll=$r"; [ "$r" -eq 0 ] || { echo "ERROR: upstream timeout" >&2; exit 1; }']
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}

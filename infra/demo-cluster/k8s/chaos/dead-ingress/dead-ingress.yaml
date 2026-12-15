@@ -1,0 +1,13 @@
+# Routes to a Service that does not exist: an Ingress pointing nowhere.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: dead-ingress, namespace: chaos}
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: dead.scryer-demo.invalid
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: checkout-legacy, port: {number: 80}}}

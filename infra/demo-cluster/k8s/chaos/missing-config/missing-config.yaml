@@ -1,0 +1,26 @@
+# The ConfigMap exists but the referenced key does not: CreateContainerConfigError.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: missing-config, namespace: chaos}
+data: {LOG_LEVEL: info}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: missing-config, namespace: chaos, labels: {app: missing-config}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: missing-config}}
+  template:
+    metadata: {labels: {app: missing-config}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sleep, infinity]
+          env:
+            - name: FEATURE_FLAGS
+              valueFrom: {configMapKeyRef: {name: missing-config, key: FEATURE_FLAGS}}
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}

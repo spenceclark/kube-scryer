@@ -1,0 +1,23 @@
+# A one-off Job that runs at install and stays Completed. Retries until postgres is up.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: db-migrate, namespace: batch}
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+          envFrom: [{secretRef: {name: postgres-credentials}}]
+          command:
+            - sh
+            - -c
+            - |
+              psql -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS orders (id serial PRIMARY KEY, sku text, qty int, created timestamptz DEFAULT now());" \
+                && psql -c "INSERT INTO orders (sku, qty) SELECT 'SKU-' || g, g % 5 + 1 FROM generate_series(1, 200) g;" \
+                && echo "migration done"
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}

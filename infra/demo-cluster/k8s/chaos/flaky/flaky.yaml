@@ -1,0 +1,25 @@
+# podinfo with random errors and delays. The delay and errors apply to / but not /healthz, so the
+# liveness probe hits /: frequent Unhealthy events, a restart every few minutes, noisy logs.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: flaky, namespace: chaos, labels: {app: flaky}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: flaky}}
+  template:
+    metadata: {labels: {app: flaky}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf
+          command: [./podinfo, --port=9898, --random-error, --random-delay, --random-delay-max=3]
+          ports: [{containerPort: 9898}]
+          livenessProbe:
+            httpGet: {path: /, port: 9898}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}

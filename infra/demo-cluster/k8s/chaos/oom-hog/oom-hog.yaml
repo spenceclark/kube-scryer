@@ -1,0 +1,18 @@
+# Limit 64 MiB, allocates 200 MiB: OOMKilled last state and restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: oom-hog, namespace: chaos, labels: {app: oom-hog}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: oom-hog}}
+  template:
+    metadata: {labels: {app: oom-hog}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sh, -c, 'echo "loading cache"; exec dd if=/dev/zero of=/dev/null bs=200M count=1']
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}

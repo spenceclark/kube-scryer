@@ -1,0 +1,21 @@
+# Fails every run (backoffLimit 1): Failed Jobs pile up. Part of the chaos set.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: failing-cron, namespace: batch}
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: task
+              image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+              command: [sh, -c, 'echo "connecting to warehouse-db..."; sleep 3; echo "ERROR: connection refused" >&2; exit 1']
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {cpu: 100m, memory: 32Mi}

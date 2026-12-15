@@ -1,0 +1,37 @@
+# pg_dump every 15 minutes onto a PVC of the Retain class: the volume outlives the claim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: backups, namespace: batch}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: do-block-storage-retain
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: pg-backup, namespace: batch}
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector: {pool: batch}
+          tolerations: [{key: workload, operator: Equal, value: batch, effect: NoSchedule}]
+          containers:
+            - name: dump
+              image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+              envFrom: [{secretRef: {name: postgres-credentials}}]
+              command: [sh, -c, 'f=/backups/shop-$(date +%Y%m%dT%H%M).sql.gz; pg_dump | gzip > "$f" && ls -l /backups']
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 300m, memory: 256Mi}
+              volumeMounts: [{name: backups, mountPath: /backups}]
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: backups}

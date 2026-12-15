@@ -1,0 +1,7 @@
+# DOKS already ships do-block-storage-retain (pg-backup's class); on kind it comes from
+# k8s/_kind/storage.yaml.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: demo-critical}
+value: 100000
+description: Stateful demo workloads (postgres) that should be scheduled first.

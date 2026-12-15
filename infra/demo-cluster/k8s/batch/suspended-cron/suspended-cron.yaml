@@ -1,0 +1,16 @@
+# A suspended CronJob: never runs.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: suspended-cron, namespace: batch}
+spec:
+  schedule: "0 3 * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: task
+              image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+              command: [sh, -c, 'echo nightly cleanup']

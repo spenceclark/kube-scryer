@@ -1,0 +1,30 @@
+# A mixed INFO/WARN/ERROR line every 200 ms: large logs for truncation tests.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: log-spammer, namespace: chaos, labels: {app: log-spammer}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: log-spammer}}
+  template:
+    metadata: {labels: {app: log-spammer}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - |
+              n=0
+              while true; do
+                n=$((n + 1)); r=$((RANDOM % 10))
+                if [ $r -lt 6 ]; then l=INFO; m="request served path=/api/cart status=200 ms=$((RANDOM % 90))"
+                elif [ $r -lt 9 ]; then l=WARN; m="slow upstream catalog ms=$((900 + RANDOM % 900))"
+                else l=ERROR; m="payment declined order=$n code=card_declined"; fi
+                echo "$(date -u +%FT%TZ) $l seq=$n $m"
+                usleep 200000
+              done
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}

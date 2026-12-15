@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars (gitignored). scripts/demo.py passes it to all three stacks; each stack
+# reads the variables it declares and Terraform warns about the rest.
+
+# cluster/
+region             = "ams3"
+kubernetes_version = "1.37.2-do.2" # exact slug: doctl kubernetes options versions
+workers_size       = "s-2vcpu-4gb" # roomy variant: "s-4vcpu-8gb"
+workers_count      = 3             # lean variant: 2, with enable_batch_pool = false
+enable_batch_pool  = true
+batch_size         = "s-2vcpu-2gb"
+batch_max_nodes    = 2
+
+# platform/
+enable_metrics_server = true # false to test "metrics unavailable"
+
+# workloads/
+enable_chaos = true # false switches every deliberate fault off

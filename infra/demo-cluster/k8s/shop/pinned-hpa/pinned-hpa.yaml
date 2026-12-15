@@ -1,0 +1,55 @@
+# An HPA that sits at maxReplicas: target CPU 10% of a tiny request under steady load, max 2.
+# Signal: ScalingLimited condition. Part of the chaos set (enable_chaos).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: podinfo-pinned, namespace: shop, labels: {app: podinfo-pinned}}
+spec:
+  selector: {matchLabels: {app: podinfo-pinned}}
+  template:
+    metadata: {labels: {app: podinfo-pinned}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf
+          command: [./podinfo, --port=9898, --level=warn]
+          ports: [{containerPort: 9898}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: podinfo-pinned, namespace: shop}
+spec:
+  selector: {app: podinfo-pinned}
+  ports: [{port: 9898, targetPort: 9898}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: pinned-hpa, namespace: shop}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: podinfo-pinned}
+  minReplicas: 1
+  maxReplicas: 2
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 10}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pinned-load, namespace: shop, labels: {app: pinned-load}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pinned-load}}
+  template:
+    metadata: {labels: {app: pinned-load}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: load
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sh, -c, 'while true; do wget -q -O /dev/null http://podinfo-pinned:9898/ || sleep 1; done']
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}

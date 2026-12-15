@@ -1,0 +1,18 @@
+# Requests 32 CPU: Pending forever, FailedScheduling events.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: unschedulable, namespace: chaos, labels: {app: unschedulable}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: unschedulable}}
+  template:
+    metadata: {labels: {app: unschedulable}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sleep, infinity]
+          resources:
+            requests: {cpu: "32", memory: 16Mi}
+            limits: {cpu: "32", memory: 32Mi}

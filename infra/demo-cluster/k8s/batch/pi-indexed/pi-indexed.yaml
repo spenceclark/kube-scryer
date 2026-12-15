@@ -1,0 +1,29 @@
+# A parallel Job with indexed completions on the tainted batch pool. Three 600m pods do not fit
+# on one s-2vcpu-2gb node, so the batch pool's autoscaler adds a node while it runs.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: pi-indexed, namespace: batch}
+spec:
+  completionMode: Indexed
+  completions: 6
+  parallelism: 3
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector: {pool: batch}
+      tolerations: [{key: workload, operator: Equal, value: batch, effect: NoSchedule}]
+      containers:
+        - name: pi
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - |
+              echo "index $JOB_COMPLETION_INDEX starting"
+              awk 'BEGIN { s = 0; for (i = 0; i < 3000000; i++) s += (i % 2 ? -4 : 4) / (2 * i + 1); printf "pi ~ %.8f\n", s }'
+              sleep 150
+              echo "index $JOB_COMPLETION_INDEX done"
+          resources:
+            requests: {cpu: 600m, memory: 32Mi}
+            limits: {cpu: 600m, memory: 64Mi}

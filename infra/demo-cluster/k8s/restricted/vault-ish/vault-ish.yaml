@@ -1,0 +1,23 @@
+# One idle pod in the namespace the read-only identity may not see.
+apiVersion: v1
+kind: Secret
+metadata: {name: vault-ish-root, namespace: restricted}
+type: Opaque
+stringData: {token: demo-not-a-secret}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: vault-ish, namespace: restricted, labels: {app: vault-ish}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: vault-ish}}
+  template:
+    metadata: {labels: {app: vault-ish}}
+    spec:
+      containers:
+        - name: vault
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sleep, infinity]
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {cpu: 50m, memory: 16Mi}

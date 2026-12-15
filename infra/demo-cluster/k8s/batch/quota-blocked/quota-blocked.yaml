@@ -1,0 +1,18 @@
+# Requests more CPU than batch-quota allows: the ReplicaSet gets FailedCreate events and the
+# Deployment has 0 pods. Part of the chaos set.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: quota-blocked, namespace: batch, labels: {app: quota-blocked}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: quota-blocked}}
+  template:
+    metadata: {labels: {app: quota-blocked}}
+    spec:
+      containers:
+        - name: big
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sleep, infinity]
+          resources:
+            requests: {cpu: 3500m, memory: 64Mi}
+            limits: {cpu: 3500m, memory: 64Mi}

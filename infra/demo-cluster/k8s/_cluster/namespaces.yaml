@@ -1,0 +1,24 @@
+# Apply first on kind: kubectl apply -f k8s/_cluster/namespaces.yaml
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop, labels: {kubescryer.dev/demo: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: data, labels: {kubescryer.dev/demo: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: batch, labels: {kubescryer.dev/demo: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: platform, labels: {kubescryer.dev/demo: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: chaos, labels: {kubescryer.dev/demo: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: restricted, labels: {kubescryer.dev/demo: "true"}}

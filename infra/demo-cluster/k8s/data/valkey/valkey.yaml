@@ -1,0 +1,60 @@
+# Three ordinal pods, one per worker node (required anti-affinity): a fourth replica stays
+# Pending because the batch pool is tainted. PDB minAvailable 2. Dummy password.
+apiVersion: v1
+kind: Secret
+metadata: {name: valkey-auth, namespace: data}
+type: Opaque
+stringData: {password: demo-not-a-secret}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: valkey, namespace: data}
+spec:
+  clusterIP: None
+  selector: {app: valkey}
+  ports: [{port: 6379, targetPort: 6379}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: valkey, namespace: data}
+spec:
+  serviceName: valkey
+  replicas: 3
+  selector: {matchLabels: {app: valkey}}
+  template:
+    metadata: {labels: {app: valkey}}
+    spec:
+      nodeSelector: {pool: workers}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: valkey}}
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: valkey
+          image: valkey/valkey:8.1@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
+          command: [sh, -c, 'exec valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --dir /data']
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom: {secretKeyRef: {name: valkey-auth, key: password}}
+          ports: [{containerPort: 6379}]
+          readinessProbe:
+            tcpSocket: {port: 6379}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          volumeMounts: [{name: data, mountPath: /data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: do-block-storage
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: valkey, namespace: data}
+spec:
+  minAvailable: 2
+  selector: {matchLabels: {app: valkey}}

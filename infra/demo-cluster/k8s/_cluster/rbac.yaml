@@ -1,0 +1,119 @@
+# kubescryer-readonly: the least-privilege identity KubeScryer uses instead of the admin context.
+#
+# RBAC has no deny rule, so "everything except restricted" means: the namespaced read role is
+# bound per namespace with RoleBindings (never in restricted), and only the cluster-scoped role is
+# bound cluster-wide. Secrets are left out by listing resources explicitly instead of "*".
+# Side effect: `kubectl get pods -A` is forbidden; list per namespace instead.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: kubescryer-readonly, namespace: platform}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubescryer-readonly}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, services, endpoints, configmaps, persistentvolumeclaims, events,
+                serviceaccounts, replicationcontrollers, resourcequotas, limitranges, podtemplates]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets, controllerrevisions]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch]
+  - apiGroups: [policy]
+    resources: [poddisruptionbudgets]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [events.k8s.io]
+    resources: [events]
+    verbs: [get, list, watch]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubescryer-readonly-cluster}
+rules:
+  - apiGroups: [""]
+    resources: [nodes, namespaces, persistentvolumes]
+    verbs: [get, list, watch]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses, csidrivers, csinodes, volumeattachments]
+    verbs: [get, list, watch]
+  - apiGroups: [scheduling.k8s.io]
+    resources: [priorityclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingressclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [apiregistration.k8s.io]
+    resources: [apiservices]
+    verbs: [get, list, watch]
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [nodes]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubescryer-readonly-cluster}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly-cluster}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: shop}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: batch}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: platform}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: chaos}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: default}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-readonly, namespace: kube-system}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]

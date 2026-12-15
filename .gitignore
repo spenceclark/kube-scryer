@@ -62,3 +62,11 @@ spikes/04-k8s-mcp/bin/*
 !spikes/04-k8s-mcp/bin/README.md
 *.token
 **/.sandbox-home/
+
+# Demo cluster (infra/demo-cluster): Terraform working dirs, local state, plans, generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/demo-cluster/terraform.tfvars
+infra/demo-cluster/.cluster-id

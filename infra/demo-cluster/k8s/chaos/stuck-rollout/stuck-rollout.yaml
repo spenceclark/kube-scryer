@@ -1,0 +1,81 @@
+# v1 is healthy; once it is available, the stuck-rollout-trigger Job sets a v2 image that does
+# not exist. maxUnavailable 0 keeps the v1 pods serving: two ReplicaSets side by side and
+# ProgressDeadlineExceeded. Works the same with Terraform and with kubectl apply on kind.
+#
+# The annotation tells the workloads stack to ignore the image after creation, so a re-apply
+# does not roll the Deployment back to v1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stuck-rollout
+  namespace: chaos
+  labels: {app: stuck-rollout}
+  annotations: {kubescryer.dev/tf-computed-fields: "spec.template.spec.containers[0].image"}
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 120
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: stuck-rollout}}
+  template:
+    metadata: {labels: {app: stuck-rollout}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf
+          ports: [{containerPort: 9898}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: 9898}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 64Mi}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: stuck-rollout-trigger, namespace: chaos}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: stuck-rollout-trigger, namespace: chaos}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [stuck-rollout]
+    verbs: [get, list, watch, patch]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: stuck-rollout-trigger, namespace: chaos}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: stuck-rollout-trigger}
+subjects: [{kind: ServiceAccount, name: stuck-rollout-trigger, namespace: chaos}]
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: stuck-rollout-trigger, namespace: chaos}
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      serviceAccountName: stuck-rollout-trigger
+      restartPolicy: OnFailure
+      nodeSelector: {pool: workers}
+      initContainers:
+        - name: wait-for-v1
+          image: registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc
+          args: [-n, chaos, rollout, status, deployment/stuck-rollout, --timeout=600s]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+      containers:
+        - name: start-v2
+          image: registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc
+          args: [-n, chaos, set, image, deployment/stuck-rollout, podinfo=ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}

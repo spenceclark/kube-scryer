@@ -1,0 +1,6 @@
+# Credentials for the batch Jobs that talk to postgres (dummy values, same as data/postgres).
+apiVersion: v1
+kind: Secret
+metadata: {name: postgres-credentials, namespace: batch}
+type: Opaque
+stringData: {PGUSER: demo, PGPASSWORD: demo-not-a-secret, PGDATABASE: shop, PGHOST: postgres.data.svc.cluster.local}

@@ -1,0 +1,28 @@
+# Asks for StorageClass gold, which does not exist: PVC Pending and its pod Pending.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: pvc-pending, namespace: chaos}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: gold
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pvc-pending, namespace: chaos, labels: {app: pvc-pending}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pvc-pending}}
+  template:
+    metadata: {labels: {app: pvc-pending}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command: [sleep, infinity]
+          volumeMounts: [{name: data, mountPath: /data}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}
+      volumes: [{name: data, persistentVolumeClaim: {claimName: pvc-pending}}]
