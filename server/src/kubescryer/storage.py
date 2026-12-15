@@ -317,12 +317,17 @@ class Store:
 
     # Data-sharing acknowledgements ---------------------------------------------------------
 
+    # What people agreed to. Change it whenever the consent text covers more, so that everyone is
+    # asked again.
+    CONSENT = "v2: ConfigMaps and Secret names"
+
     def acknowledge(self, context: str, model: str) -> None:
         self._execute(
             "INSERT OR REPLACE INTO acknowledgements VALUES (?, ?, ?)",
-            (context, model, time.time()),
+            (context, f"{model} {self.CONSENT}", time.time()),
         )
 
     def acknowledged(self, model: str) -> set[str]:
-        rows = self._rows("SELECT context FROM acknowledgements WHERE model = ?", (model,))
+        agreed = f"{model} {self.CONSENT}"
+        rows = self._rows("SELECT context FROM acknowledgements WHERE model = ?", (agreed,))
         return {r["context"] for r in rows}

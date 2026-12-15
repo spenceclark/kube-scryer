@@ -92,7 +92,7 @@ class Access:
         )
 
     async def excess_permissions(self) -> list[str]:
-        """What this identity could do beyond reading. Must be empty before the app uses it."""
+        """What this identity could do beyond reading, and whether it can read Secret values."""
         names, _ = await self.namespaces()
 
         async def rules(namespace: str) -> tuple[str, Json]:
@@ -125,7 +125,9 @@ def _excess(rules: list[Json]) -> Iterable[str]:
         verbs, resources = _strings(rule.get("verbs")), _strings(rule.get("resources"))
         if groups and groups <= REVIEW_GROUPS:
             continue
-        if writes := verbs - READ_VERBS:
+        if "*" in verbs and "*" in resources and "*" in groups:
+            yield "do anything in the cluster"
+        elif writes := verbs - READ_VERBS:
             yield f"{'/'.join(sorted(writes))} {', '.join(sorted(resources))}"
         if groups & {"", "*"} and resources & CORE_SECRETS:
             yield "read Secrets"

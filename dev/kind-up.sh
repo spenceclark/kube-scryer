@@ -36,11 +36,13 @@ k -n kube-system patch deployment metrics-server --type=json \
 server=$(k config view --minify -o jsonpath='{.clusters[0].cluster.server}')
 ca=$(k config view --minify --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}')
 umask 077
-for identity in readonly scoped; do
+for identity in readonly scoped admin; do
+  file=$identity
+  if [ "$identity" = admin ]; then file=full-access; fi # admin.kubeconfig is kind's own
   k -n platform wait --for=jsonpath='{.data.token}' "secret/kubescryer-$identity-token" --timeout=60s
   token=$(k -n platform get secret "kubescryer-$identity-token" -o jsonpath='{.data.token}' | base64 -d)
   # The default namespace is what makes the MCP server's all-namespace lists silently partial.
-  cat > "$out/$identity.kubeconfig" <<KC
+  cat > "$out/$file.kubeconfig" <<KC
 apiVersion: v1
 kind: Config
 clusters:
@@ -58,3 +60,4 @@ done
 echo "Cluster up. Register with:"
 echo "  uv run kubescryer clusters add ../dev/.local/readonly.kubeconfig"
 echo "  uv run kubescryer clusters add ../dev/.local/scoped.kubeconfig"
+echo "  uv run kubescryer clusters add ../dev/.local/full-access.kubeconfig"

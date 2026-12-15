@@ -1,7 +1,9 @@
-# Two read-only identities, neither able to read Secrets (k8s/_cluster/rbac.yaml):
+# Two read-only identities, neither able to read Secrets, and one with full access
+# (k8s/_cluster/rbac.yaml):
 #   kubescryer-readonly  read everything cluster-wide, so `get pods -A` works. KubeScryer's default.
 #   kubescryer-scoped    read role bound per namespace, never in restricted; for forbidden-namespace
 #                        and partial-access tests (RBAC has no deny rule, so this is the only way).
+#   kubescryer-admin     cluster-admin, to see how KubeScryer handles more access than it needs.
 resource "kubernetes_manifest" "rbac" {
   for_each   = local.cluster_docs["rbac.yaml"]
   manifest   = each.value
@@ -12,6 +14,7 @@ locals {
   identities = {
     readonly = { account = "kubescryer-readonly", path = var.readonly_kubeconfig_path }
     scoped   = { account = "kubescryer-scoped", path = var.scoped_kubeconfig_path }
+    admin    = { account = "kubescryer-admin", path = var.admin_kubeconfig_path }
   }
 }
 

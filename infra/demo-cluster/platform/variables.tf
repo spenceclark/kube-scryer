@@ -10,7 +10,7 @@ variable "enable_metrics_server" {
   default = true
 }
 
-# Where `demo up` and KubeScryer find the two read-only identities. Gitignored (*.kubeconfig).
+# Where `demo up` and KubeScryer find the identities. Gitignored (*.kubeconfig).
 variable "readonly_kubeconfig_path" {
   type    = string
   default = "../scryer-readonly.kubeconfig"
@@ -19,4 +19,9 @@ variable "readonly_kubeconfig_path" {
 variable "scoped_kubeconfig_path" {
   type    = string
   default = "../scryer-scoped.kubeconfig"
+}
+
+variable "admin_kubeconfig_path" {
+  type    = string
+  default = "../scryer-admin.kubeconfig"
 }

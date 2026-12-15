@@ -266,6 +266,19 @@ def service_rows(services: Iterable[Json], slices: Iterable[Json]) -> list[Json]
     return rows
 
 
+def secret_row(secret: Json) -> Json:
+    """The only view of a Secret that leaves this process. Built up from named fields, because
+    values also hide in annotations (kubectl's last-applied copy)."""
+    about = meta(secret)
+    return {
+        "namespace": about.get("namespace"),
+        "name": about.get("name"),
+        "type": secret.get("type"),
+        "keys": sorted({*sub(secret, "data"), *sub(secret, "stringData")}),
+        "created": about.get("creationTimestamp"),
+    }
+
+
 def event_rows(events: Iterable[Json]) -> list[Json]:
     """Events merged by object and reason, newest first."""
     merged: dict[tuple[str, ...], Json] = {}

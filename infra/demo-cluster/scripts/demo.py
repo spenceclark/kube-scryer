@@ -36,6 +36,7 @@ CONTEXT = f"do-ams3-{CLUSTER_NAME}"
 TAG = "kubescryer"
 READONLY_KUBECONFIG = ROOT / "scryer-readonly.kubeconfig"
 SCOPED_KUBECONFIG = ROOT / "scryer-scoped.kubeconfig"
+ADMIN_KUBECONFIG = ROOT / "scryer-admin.kubeconfig"
 CLUSTER_ID_FILE = ROOT / ".cluster-id"
 FILE_KEYS = ("DIGITALOCEAN_TOKEN", "SPACES_ACCESS_KEY_ID", "SPACES_SECRET_ACCESS_KEY")
 
@@ -181,6 +182,11 @@ def cmd_up(env: dict[str, str], start_at: str) -> None:
     print(f"\nAdmin context: {CONTEXT} (not current; pass --context)")
     print(f"KubeScryer should use: {READONLY_KUBECONFIG}")
     print(f"Namespace-scoped identity (no restricted, no -A): {SCOPED_KUBECONFIG}")
+    print(f"Full access (cluster-admin, shows the warning): {ADMIN_KUBECONFIG}")
+    print("\nAdd them to KubeScryer (from server/; tokens are new on every `demo up`):")
+    for path in (READONLY_KUBECONFIG, SCOPED_KUBECONFIG, ADMIN_KUBECONFIG):
+        name = path.stem.replace("scryer", "demo")
+        print(f"  uv run kubescryer clusters add {path} --name {name}")
 
 
 def cmd_down(env: dict[str, str], fast: bool, keep_volumes: bool) -> int:
@@ -234,6 +240,7 @@ def destroy_cluster_only(env: dict[str, str], timings: Timings) -> None:
             run(*tf_args(stack, "state", "rm", *addresses), env=env)
     READONLY_KUBECONFIG.unlink(missing_ok=True)
     SCOPED_KUBECONFIG.unlink(missing_ok=True)
+    ADMIN_KUBECONFIG.unlink(missing_ok=True)
 
 
 def wait_for_droplets(env: dict[str, str], cluster_id: str, timeout: float = 600) -> None:

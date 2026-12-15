@@ -17,3 +17,7 @@ output "readonly_kubeconfig" {
 output "scoped_kubeconfig" {
   value = abspath(local_sensitive_file.kubeconfig["scoped"].filename)
 }
+
+output "admin_kubeconfig" {
+  value = abspath(local_sensitive_file.kubeconfig["admin"].filename)
+}

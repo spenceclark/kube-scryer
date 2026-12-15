@@ -54,12 +54,14 @@ stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the
 `enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself).
 
 Use the admin context with an explicit `--context do-ams3-scryer-demo`: the current context is
-left as it was (`do-ams3-tally` on Spencer's machine). The platform stack writes two read-only
-kubeconfigs (gitignored), neither able to read Secrets:
+left as it was (`do-ams3-tally` on Spencer's machine). The platform stack writes three
+kubeconfigs (gitignored). The first two are read-only and cannot read Secrets:
 
 - `scryer-readonly.kubeconfig`: reads every namespace, `get pods -A` works. KubeScryer's default.
 - `scryer-scoped.kubeconfig`: reads every namespace except `restricted`, bound per namespace, so
   `get pods -A` is forbidden too. Use it for forbidden-namespace and partial-access tests.
+- `scryer-admin.kubeconfig`: cluster-admin, so every namespace, Secrets and writes. KubeScryer warns
+  about it, stays read-only and hides Secret values. Anyone with this file controls the cluster.
 
 Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that
 gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty
@@ -107,7 +109,7 @@ the later fixes from the DOKS run were not re-applied to kind.
 cluster/     digitalocean_kubernetes_cluster (workers pool) + batch node pool. ha = false.
 platform/    k8s/_cluster/*.yaml (namespaces, quotas, LimitRange, PriorityClass, RBAC,
              NetworkPolicies) + Helm: ingress-nginx, metrics-server, fluent-bit.
-             Writes scryer-readonly.kubeconfig and scryer-scoped.kubeconfig.
+             Writes scryer-readonly, scryer-scoped and scryer-admin.kubeconfig.
 workloads/   Helm: Online Boutique, podinfo; the shop Ingress; every k8s/<ns>/<app>/*.yaml
              through kubernetes_manifest (manifests.tf healthy, chaos.tf faults).
 k8s/         Plain YAML, one folder per app. Images pinned by digest.

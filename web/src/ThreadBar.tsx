@@ -67,6 +67,19 @@ export function ScopeControl() {
           ⚠ {problem}
         </span>
       )}
+      {info && info.excess.length > 0 && (
+        <details className="ks-warnings ks-excess">
+          <summary>⚠ More access than needed</summary>
+          <ul>
+            <li>This identity can also: {info.excess.slice(0, 8).join("; ")}.</li>
+            <li>
+              KubeScryer changes nothing and never shows Secret values, but a read-only identity is
+              safer. See{" "}
+              <code>kubescryer identity create</code>.
+            </li>
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

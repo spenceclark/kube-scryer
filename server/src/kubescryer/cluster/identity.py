@@ -1,7 +1,8 @@
 """Create the dedicated read-only identity, through the user's own kubectl.
 
 Resources are listed one by one instead of "*", because RBAC has no deny rule and a wildcard
-would include Secrets.
+would include Secrets. Those are added only on request: KubeScryer hides their values, but whoever
+holds the token could read them.
 """
 
 import json
@@ -20,6 +21,7 @@ NAMESPACED: dict[str, list[str]] = {
         "pods/log",
         "services",
         "endpoints",
+        "configmaps",
         "persistentvolumeclaims",
         "events",
         "serviceaccounts",
@@ -50,8 +52,9 @@ CLUSTER_SCOPED: dict[str, list[str]] = {
 type Json = dict[str, Any]
 
 
-def manifests(namespaces: list[str]) -> list[Json]:
+def manifests(namespaces: list[str], *, secrets: bool = False) -> list[Json]:
     """Every object to apply. With `namespaces`, the namespaced role is bound only there."""
+    namespaced = {**NAMESPACED, "": [*NAMESPACED[""], *(["secrets"] if secrets else [])]}
     rbac = "rbac.authorization.k8s.io"
     subject = {"kind": "ServiceAccount", "name": NAME, "namespace": NAME}
 
@@ -93,17 +96,16 @@ def manifests(namespaces: list[str]) -> list[Json]:
                 "annotations": {"kubernetes.io/service-account.name": NAME},
             },
         },
-        role(f"{NAME}-read", NAMESPACED),
+        role(f"{NAME}-read", namespaced),
         role(f"{NAME}-read-cluster", CLUSTER_SCOPED),
         binding(f"{NAME}-read-cluster"),
         *([binding(f"{NAME}-read", n) for n in namespaces] or [binding(f"{NAME}-read")]),
     ]
 
 
-def manifests_text(namespaces: list[str]) -> str:
-    return json.dumps(
-        {"apiVersion": "v1", "kind": "List", "items": manifests(namespaces)}, indent=2
-    )
+def manifests_text(namespaces: list[str], *, secrets: bool = False) -> str:
+    items = manifests(namespaces, secrets=secrets)
+    return json.dumps({"apiVersion": "v1", "kind": "List", "items": items}, indent=2)
 
 
 def _kubectl(kubeconfig: Path, context: str, *args: str, stdin: str | None = None) -> str:
@@ -121,10 +123,12 @@ def _kubectl(kubeconfig: Path, context: str, *args: str, stdin: str | None = Non
     return done.stdout
 
 
-def create_identity(kubeconfig: Path, context: str, namespaces: list[str], directory: Path) -> Path:
+def create_identity(
+    kubeconfig: Path, context: str, namespaces: list[str], directory: Path, *, secrets: bool = False
+) -> Path:
     """Apply the manifests and write a kubeconfig that signs in as the new identity."""
     kubectl = (kubeconfig, context)
-    _kubectl(*kubectl, "apply", "-f", "-", stdin=manifests_text(namespaces))
+    _kubectl(*kubectl, "apply", "-f", "-", stdin=manifests_text(namespaces, secrets=secrets))
     secret = f"secret/{NAME}-token"
     wait = ("wait", secret, "-n", NAME, "--for=jsonpath={.data.token}", "--timeout=60s")
     _kubectl(*kubectl, *wait)

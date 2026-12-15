@@ -66,6 +66,8 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-warnings { position: relative; color: var(--ks-warning); }
 .ks-warnings summary { cursor: pointer; }
 .ks-warnings ul { position: absolute; z-index: 20; top: 22px; right: 0; width: 340px; margin: 0; padding: 12px 12px 12px 28px; white-space: normal; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); }
+.ks-excess { white-space: nowrap; }
+.ks-excess ul { right: auto; left: 0; }
 
 /* Answers */
 .ks-totals { display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; margin-top: 12px; font-size: var(--ks-text-xs); color: var(--ks-text-muted); font-variant-numeric: tabular-nums; }

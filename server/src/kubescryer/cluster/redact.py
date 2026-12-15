@@ -18,6 +18,7 @@ _PATTERNS = [
     (re.compile(r"(\b(?:Bearer|Basic)\s+)[\w.~+/=-]{8,}", re.I), r"\1"),
     (re.compile(r"(://[^/\s:@]*:)[^/\s@]+(?=@)"), r"\1"),
 ]
+_PEM = re.compile(r"(-----BEGIN [A-Z ]*PRIVATE KEY-----).*?(?:-----END|\Z)", re.S)
 _JWT = re.compile(r"\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]*")
 _NOISE = {"managedFields", "kubectl.kubernetes.io/last-applied-configuration"}
 
@@ -25,7 +26,7 @@ _NOISE = {"managedFields", "kubectl.kubernetes.io/last-applied-configuration"}
 def text(value: str) -> str:
     for pattern, keep in _PATTERNS:
         value = pattern.sub(keep + HIDDEN, value)
-    return _JWT.sub(HIDDEN, value)
+    return _JWT.sub(HIDDEN, _PEM.sub(rf"\1 {HIDDEN} -----END", value))
 
 
 def document(value: Any) -> Any:
@@ -34,6 +35,9 @@ def document(value: Any) -> Any:
         item = cast(Json, value)
         if _NAME.search(str(item.get("name", ""))) and isinstance(item.get("value"), str):
             item = {**item, "value": HIDDEN}
+        if item.get("kind") == "ConfigMap" and isinstance(item.get("data"), dict):
+            data = cast(Json, item["data"])
+            item = {**item, "data": {k: HIDDEN if _NAME.search(k) else v for k, v in data.items()}}
         return {k: document(v) for k, v in item.items() if k not in _NOISE}
     if isinstance(value, list):
         return [document(v) for v in cast(list[Any], value)]

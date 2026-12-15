@@ -43,10 +43,14 @@ export function ConsentDialog() {
       <h2>Send data from “{ask?.context}” to the model?</h2>
       <p>
         To answer, KubeScryer sends what it reads from this cluster to <code>{ask?.model}</code>:
-        resource names, labels, images, statuses, events and excerpts of pod logs. Secrets and
-        ConfigMaps are never read.
+        resource names, labels, images, statuses, events, ConfigMaps and excerpts of pod logs. The
+        cluster’s own permissions decide what it can read. Secret values are never sent, only
+        Secret names, types and keys.
       </p>
-      <p>Logs and events can contain anything your workloads print.</p>
+      <p>
+        Logs and ConfigMaps can contain anything. Values that look like credentials are hidden, but
+        some can be missed.
+      </p>
       <div className="ks-dialog-actions">
         <button className="ks-button" onClick={() => ask?.settle(false)}>
           Don’t send

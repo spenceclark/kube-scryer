@@ -101,6 +101,7 @@ class NamespaceInfo(BaseModel):
 
 class ClusterInfo(BaseModel):
     cluster_wide: bool
+    excess: list[str]
     namespaces: list[NamespaceInfo]
     namespaces_complete: bool
 
@@ -191,14 +192,11 @@ class Backend:
         return ClusterSession(cluster, self.settings.mcp_binary, self.settings.home / "mcp")
 
     async def session(self, name: str) -> ClusterSession:
-        """A checked connection. A re-registered cluster gets a new one."""
+        """A connection. A re-registered cluster gets a new one."""
         cluster = self.cluster(name)
         known = self._sessions.get(name)
         try:
             session = known[1] if known and known[0] == cluster else self._connect(cluster)
-            await session.check()
-        except ClusterError as e:
-            raise HTTPException(403, str(e)) from e
         except KubeError as e:
             raise HTTPException(502, f"{name}: {e}") from e
         self._sessions[name] = (cluster, session)
@@ -209,10 +207,12 @@ class Backend:
         try:
             names, complete = await session.access.namespaces()
             targets = await session.access.targets("", "pods", None)
+            excess = await session.excess()
         except KubeError as e:
             raise HTTPException(502, f"{name}: {e}") from e
         return ClusterInfo(
             cluster_wide=targets.cluster_wide,
+            excess=excess,
             namespaces=[NamespaceInfo(name=n, readable=n not in targets.unreadable) for n in names],
             namespaces_complete=complete,
         )

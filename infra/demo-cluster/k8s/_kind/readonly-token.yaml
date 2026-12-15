@@ -14,3 +14,11 @@ metadata:
   namespace: platform
   annotations: {kubernetes.io/service-account.name: kubescryer-scoped}
 type: kubernetes.io/service-account-token
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubescryer-admin-token
+  namespace: platform
+  annotations: {kubernetes.io/service-account.name: kubescryer-admin}
+type: kubernetes.io/service-account-token

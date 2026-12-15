@@ -10,11 +10,10 @@ import pytest
 from kubescryer.agent import USAGE_LIMITS, build_agent
 from kubescryer.cluster import views
 from kubescryer.cluster.client import KubeError
-from kubescryer.cluster.identity import manifests
+from kubescryer.cluster.identity import manifests, manifests_text
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse
 from kubescryer.cluster.redact import document, text
-from kubescryer.cluster.registry import ClusterError
-from kubescryer.cluster.session import ClusterSession
+from kubescryer.cluster.session import MCP_CONFIG, ClusterSession
 from kubescryer.tools import LOOKUP_BUDGET, RunDeps, build_toolset
 from pydantic_ai import RunContext
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
@@ -76,13 +75,59 @@ async def test_unreadable_selected_namespace_is_not_reported_as_empty() -> None:
     assert result["coverage"]["unreadable_namespaces"] == ["restricted"]
 
 
-@pytest.mark.parametrize("kind", ["Secret", "secrets", "ConfigMap", "configmaps"])
-async def test_secrets_and_configmaps_are_refused(kind: str) -> None:
-    deps = RunDeps(FakeCluster(None).session(), None)
-    assert (await call(deps, "list_resources", kind=kind))["status"] == 403
-    assert (await call(deps, "get_resource", kind=kind, name="x", namespace="shop"))[
-        "status"
-    ] == 403
+SECRET: dict[str, Any] = {
+    "kind": "Secret",
+    "type": "Opaque",
+    "metadata": {
+        "name": "db",
+        "namespace": "shop",
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": '{"data":{"pw":"aHVudGVyMg=="}}',
+            "note": "hunter2",
+        },
+    },
+    "data": {"pw": "aHVudGVyMg=="},
+    "stringData": {"user": "hunter2"},
+}
+
+
+@pytest.mark.parametrize("kind", ["Secret", "secrets"])
+async def test_secret_values_never_leave_even_when_rbac_allows_them(kind: str) -> None:
+    cluster = FakeCluster(None)
+    cluster.reads_secrets = True
+    cluster.objects["secrets"] = [SECRET]
+    deps = RunDeps(cluster.session(), None)
+    listed = await call(deps, "list_resources", kind=kind)
+    one = await call(deps, "get_resource", kind=kind, name="db", namespace="shop")
+    for row in (listed["rows"][0], one["object"]):
+        assert (row["name"], row["type"], row["keys"]) == ("db", "Opaque", ["pw", "user"])
+    for result in (listed, one):
+        assert "hunter2" not in json.dumps(result)
+        assert "aHVudGVyMg" not in json.dumps(result)
+
+
+async def test_secrets_follow_rbac_when_it_forbids_them() -> None:
+    cluster = FakeCluster(None)
+    cluster.objects["secrets"] = [SECRET]
+    deps = RunDeps(cluster.session(), "shop")
+    listed = await call(deps, "list_resources", kind="Secret")
+    assert listed["total"] == 0
+    assert listed["coverage"]["unreadable_namespaces"] == ["shop"]
+    assert (await call(deps, "get_resource", kind="Secret", name="db"))["status"] == 403
+
+
+def test_the_mcp_server_still_may_not_return_secrets() -> None:
+    assert MCP_CONFIG.count("[[denied_resources]]") == 1
+    assert 'kind = "Secret"' in MCP_CONFIG
+
+
+def test_credentials_in_a_configmap_are_hidden() -> None:
+    key = "-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----"
+    data = {"DB_PASSWORD": "hunter2", "LOG_LEVEL": "debug", "app.yaml": "token: hunter2", "k": key}
+    shown = document({"kind": "ConfigMap", "data": data})["data"]
+    assert shown["LOG_LEVEL"] == "debug"
+    assert "hunter2" not in json.dumps(shown)
+    assert "MIIabc" not in json.dumps(shown)
 
 
 @pytest.mark.parametrize(
@@ -93,14 +138,13 @@ async def test_secrets_and_configmaps_are_refused(kind: str) -> None:
         {"apiGroups": ["*"], "resources": ["*"], "verbs": ["*"]},
     ],
 )
-async def test_identities_that_can_do_more_are_refused(rule: dict[str, Any]) -> None:
+async def test_identities_that_can_do_more_are_reported_not_refused(rule: dict[str, Any]) -> None:
     cluster = FakeCluster(None)
     cluster.rules.append(rule)
-    with pytest.raises(ClusterError, match="can do more"):
-        await cluster.session().check()
+    assert await cluster.session().excess()
 
 
-async def test_read_only_identity_is_accepted() -> None:
+async def test_read_only_identity_has_nothing_to_report() -> None:
     cluster = FakeCluster(SCOPED)
     cluster.rules.append(
         {
@@ -109,7 +153,7 @@ async def test_read_only_identity_is_accepted() -> None:
             "verbs": ["create"],
         }
     )
-    await cluster.session().check()
+    assert await cluster.session().excess() == []
 
 
 async def test_missing_metrics_is_null_not_zero() -> None:
@@ -277,13 +321,15 @@ def test_credentials_are_redacted() -> None:
     assert text("GET /healthz 200") == "GET /healthz 200"
 
 
-def test_created_identity_is_read_only_and_never_touches_secrets() -> None:
+def test_created_identity_is_read_only_and_gets_secrets_only_on_request() -> None:
     for item in manifests(["shop"]):
         for rule in item.get("rules", []):
             assert set(rule["verbs"]) == set(READ)
-            assert not {"*", "secrets", "configmaps"} & set(rule["resources"])
+            assert not {"*", "secrets"} & set(rule["resources"])
             assert "*" not in rule["apiGroups"]
     kinds = [m["kind"] for m in manifests(["shop", "data"])]
     assert kinds.count("RoleBinding") == 2
     assert kinds.count("ClusterRoleBinding") == 1  # only nodes, namespaces and the like
     assert [m["kind"] for m in manifests([])].count("ClusterRoleBinding") == 2
+    assert '"secrets"' in manifests_text(["shop"], secrets=True)
+    assert '"secrets"' not in manifests_text(["shop"])

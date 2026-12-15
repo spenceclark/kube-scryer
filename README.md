@@ -49,9 +49,10 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 ## What it can and cannot see
 
 - **Only the clusters you add.** `~/.kube/config` is never read.
-- **Read-only, checked.** KubeScryer refuses an identity that can write anything or read Secrets. Secrets and ConfigMaps are refused in code as well.
+- **RBAC decides what it can read**, ConfigMaps and Secrets included. KubeScryer has no tool that changes anything. If the identity could do more than read, the header says so.
+- **Secret values are the one exception.** KubeScryer shows a Secret's name, type and keys, and drops the values before anything reaches the model or the disk. `identity create` leaves Secrets out unless you add `--include-secrets`.
 - **Gaps are shown.** Access is checked before every list. Where the identity has no cluster-wide access, each namespace is read separately, and the ones it cannot read are named in the answer and under "Incomplete" in the header.
-- **Data goes to the model provider.** Names, statuses, events, object specs and log lines that a question needs are sent to the configured model. You confirm this once per cluster and model. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
+- **Data goes to the model provider.** Names, statuses, events, object specs, ConfigMaps and log lines that a question needs are sent to the configured model. You confirm this once per cluster and model. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
 - **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens are stored next to it.
 
 ## Develop

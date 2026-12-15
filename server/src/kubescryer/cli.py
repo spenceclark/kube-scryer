@@ -48,17 +48,24 @@ def _clusters_remove(args: argparse.Namespace, settings: Settings) -> None:
 
 def _identity_create(args: argparse.Namespace, _settings: Settings) -> None:
     if args.dry_run:
-        print(manifests_text(args.namespace))
+        print(manifests_text(args.namespace, secrets=args.include_secrets))
         return
     scope = ", ".join(args.namespace) if args.namespace else "every namespace"
     print(
         f"This creates the read-only identity `kubescryer` in context {args.context} "
-        f"({scope}). It can read neither Secrets nor ConfigMaps."
+        f"({scope}). "
+        + (
+            "It can read Secrets. KubeScryer hides their values, but its token does not."
+            if args.include_secrets
+            else "It can read ConfigMaps but not Secrets."
+        )
     )
     if not args.yes and input("Create it? [y/N] ").strip().lower() != "y":
         sys.exit("Nothing was changed.")
     source = Path(args.kubeconfig).expanduser().resolve()
-    written = create_identity(source, args.context, args.namespace, Path.cwd())
+    written = create_identity(
+        source, args.context, args.namespace, Path.cwd(), secrets=args.include_secrets
+    )
     print(f"Wrote {written.name}. It holds a token, so keep it out of git. Next:")
     print(f"  kubescryer clusters add {written.name}")
 
@@ -91,6 +98,11 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--context", required=True)
     create.add_argument(
         "--namespace", action="append", default=[], help="repeat to allow only these namespaces"
+    )
+    create.add_argument(
+        "--include-secrets",
+        action="store_true",
+        help="also allow reading Secrets, so KubeScryer can show their names, types and keys",
     )
     create.add_argument("--dry-run", action="store_true", help="print the manifests and stop")
     create.add_argument("--yes", action="store_true", help="do not ask for confirmation")

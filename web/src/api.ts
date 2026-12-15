@@ -37,6 +37,7 @@ export type Meta = {
 };
 export type ClusterInfo = {
   cluster_wide: boolean;
+  excess: string[];
   namespaces: { name: string; readable: boolean }[];
 };
 

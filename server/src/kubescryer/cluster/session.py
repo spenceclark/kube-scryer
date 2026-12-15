@@ -12,11 +12,10 @@ from pydantic_ai.mcp import MCPToolset
 
 from kubescryer.cluster.access import Access, Targets
 from kubescryer.cluster.client import Json, KubeApi, KubeError, Listing, collection
-from kubescryer.cluster.registry import Cluster, ClusterError
+from kubescryer.cluster.registry import Cluster
 
-# Refused by kind in our own code and again in the MCP server's configuration. ConfigMaps are
-# refused because real ones hold credentials, whatever the convention says.
-DENIED_KINDS = {"secret", "configmap"}
+# RBAC decides what can be read. Secrets are the one exception: KubeScryer reads them itself and
+# drops the values (views.secret_row), so the MCP server, which would return them, never may.
 MCP_CONFIG = """\
 kubeconfig = {kubeconfig}
 read_only = true
@@ -27,11 +26,6 @@ list_output = "table"
 group = ""
 version = "v1"
 kind = "Secret"
-
-[[denied_resources]]
-group = ""
-version = "v1"
-kind = "ConfigMap"
 """
 
 
@@ -42,6 +36,10 @@ class ResourceType:
     kind: str
     plural: str
     namespaced: bool
+
+    @property
+    def is_secret(self) -> bool:
+        return not self.group and self.kind == "Secret"
 
     @property
     def api_version(self) -> str:
@@ -68,18 +66,13 @@ class ClusterSession:
         self._mcp_binary = mcp_binary
         self._work_dir = work_dir
         self._types: list[ResourceType] = []
-        self._checked = False
+        self._excess: list[str] | None = None
 
-    async def check(self) -> None:
-        """Refuse to work with an identity that can do more than read, or can read Secrets."""
-        if self._checked:
-            return
-        if excess := await self.access.excess_permissions():
-            raise ClusterError(
-                f"The identity for {self.cluster.name} can do more than KubeScryer allows: "
-                f"{'; '.join(excess[:5])}. Make a read-only one with `kubescryer identity create`."
-            )
-        self._checked = True
+    async def excess(self) -> list[str]:
+        """What the identity can do beyond what KubeScryer needs. Shown to the user, not refused."""
+        if self._excess is None:
+            self._excess = await self.access.excess_permissions()
+        return self._excess
 
     async def gather(
         self, group: str, version: str, resource: str, namespace: str | None
@@ -97,8 +90,6 @@ class ClusterSession:
     async def resource_type(self, kind: str, api_version: str | None) -> ResourceType:
         """Find a kind by name. Built-in groups win over custom ones when the name is shared."""
         wanted = kind.strip().lower()
-        if wanted in DENIED_KINDS or wanted.removesuffix("s") in DENIED_KINDS:
-            raise KubeError(403, f"KubeScryer never reads {kind} objects")
         if not self._types:
             self._types = await self._discover()
         for found in self._types:

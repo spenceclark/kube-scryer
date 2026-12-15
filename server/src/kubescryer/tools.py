@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Literal, cast
+from urllib.parse import quote
 
 from pydantic_ai import FunctionToolset, RunContext
 from pydantic_ai.exceptions import ModelRetry, ToolFailed, ToolRetryError
@@ -18,7 +19,7 @@ from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset, ToolsetTool, WrapperToolset
 
 from kubescryer.cluster import views
-from kubescryer.cluster.client import Json, KubeError, sub
+from kubescryer.cluster.client import Json, KubeError, collection, sub
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
 from kubescryer.cluster.redact import document, text
 from kubescryer.cluster.session import ClusterSession, Gathered
@@ -27,6 +28,7 @@ from kubescryer.log import log
 MAX_ROWS = 150
 MAX_DOCUMENT = 12_000
 MAX_LOG = 8_000
+SECRET_NOTE = "KubeScryer never shows Secret values"
 BAD_REQUEST = 400
 NOT_FOUND = 404
 # Sent with every result. Instructions alone rarely stop the model from gathering everything first;
@@ -527,8 +529,9 @@ async def list_resources(
     ctx: Ctx, kind: str, api_version: str | None = None, namespace: str | None = None
 ) -> Json:
     """List objects of any other kind as a table (Ingress, HorizontalPodAutoscaler, CronJob,
-    PersistentVolumeClaim, ResourceQuota, NetworkPolicy, StorageClass, Namespace, custom
-    resources, ...). Prefer the specific tools for pods, workloads, services, events and nodes.
+    PersistentVolumeClaim, ConfigMap, Secret, ResourceQuota, NetworkPolicy, Namespace, custom
+    resources, ...). Secrets come with their type and keys, never values. Prefer the specific tools
+    for pods, workloads, services, events and nodes.
 
     Args:
         kind: The singular kind, for example Ingress.
@@ -537,6 +540,11 @@ async def list_resources(
     """
     session = ctx.deps.session
     found = await session.resource_type(kind, api_version)
+    if found.is_secret:
+        secrets = await ctx.deps.gather("", "v1", "secrets", namespace)
+        shown = [views.secret_row(s) for s in secrets.items]
+        about: Json = {"kind": "Secret", "note": SECRET_NOTE, "coverage": coverage(secrets)}
+        return about | {"total": len(shown), **capped(ctx, shown, "secrets")}
     arguments: Json = {"apiVersion": found.api_version, "kind": found.kind}
     places: list[Json] = [arguments]
     result: Json = {"kind": found.kind, "apiVersion": found.api_version}
@@ -570,7 +578,8 @@ async def get_resource(
     namespace: str | None = None,
     api_version: str | None = None,
 ) -> Json:
-    """One object in full: its spec and status. Values that look like credentials are redacted.
+    """One object in full: its spec and status, or a ConfigMap's data. Values that look like
+    credentials are redacted. A Secret comes with its type and keys, never values.
 
     Args:
         kind: The singular kind, for example Deployment.
@@ -582,6 +591,10 @@ async def get_resource(
     arguments: Json = {"apiVersion": found.api_version, "kind": found.kind, "name": name}
     if found.namespaced:
         arguments["namespace"] = ctx.deps.require(namespace)
+    if found.is_secret:
+        path = f"{collection('', 'v1', 'secrets', arguments['namespace'])}/{quote(name, safe='')}"
+        secret = await ctx.deps.session.api.get(path)
+        return {"object": views.secret_row(secret), "note": SECRET_NOTE}
     async with ctx.deps.session.mcp() as mcp:
         raw = await _mcp_call(mcp, "resources_get", arguments)
     body = document(raw)
