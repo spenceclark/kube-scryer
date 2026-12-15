@@ -8,3 +8,4 @@ A local, read-only Kubernetes explorer: ask a natural-language question about a 
 
 - Design and spike plan: [kubescryer-design-and-spikes.md](kubescryer-design-and-spikes.md)
 - Spikes: [spikes/](spikes/), one folder per spike, each with its own README and verdict.
+- Style guide and design tokens: [docs/style-guide.md](docs/style-guide.md)

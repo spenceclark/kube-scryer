@@ -1,0 +1,43 @@
+/* KubeScryer design tokens. Source of truth: docs/style-guide.md and design/tokens.json. */
+:root {
+  /* Palette */
+  --ks-midnight: #081633;
+  --ks-indigo: #2b2e83;
+  --ks-azure: #2f7bf6;
+  --ks-cyan-glow: #72e8ff;
+  --ks-mist: #eef4ff;
+  --ks-slate: #5b6480;
+  --ks-success: #2bcb84;
+  --ks-warning: #f5b942;
+  --ks-danger: #f25f5c;
+
+  /* Roles (dark-first) */
+  --ks-bg: var(--ks-midnight);
+  --ks-surface: color-mix(in srgb, var(--ks-midnight) 88%, var(--ks-mist));
+  --ks-surface-raised: color-mix(in srgb, var(--ks-midnight) 80%, var(--ks-indigo));
+  --ks-border: color-mix(in srgb, var(--ks-azure) 22%, transparent);
+  --ks-text: var(--ks-mist);
+  --ks-text-muted: color-mix(in srgb, var(--ks-mist) 60%, var(--ks-slate));
+  --ks-accent: var(--ks-azure);
+  --ks-accent-strong: var(--ks-cyan-glow);
+  --ks-glow: 0 0 0 1px color-mix(in srgb, var(--ks-cyan-glow) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--ks-cyan-glow) 35%, transparent);
+
+  /* Charts: blue/cyan primary series, warm colours only for alerts */
+  --ks-chart-1: var(--ks-azure);
+  --ks-chart-2: var(--ks-cyan-glow);
+  --ks-chart-3: #6d70d8; /* lighter indigo, readable on midnight */
+  --ks-chart-4: var(--ks-slate);
+  --ks-chart-ok: var(--ks-success);
+  --ks-chart-warn: var(--ks-warning);
+  --ks-chart-alert: var(--ks-danger);
+
+  /* Type */
+  --ks-font-heading: "Sora", "Inter", system-ui, sans-serif;
+  --ks-font-body: "Inter", system-ui, sans-serif;
+  --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shape */
+  --ks-radius: 12px;
+  --ks-radius-sm: 8px;
+}
