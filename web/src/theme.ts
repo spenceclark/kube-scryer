@@ -1,4 +1,4 @@
-import type { ThemeProps } from "@openuidev/react-ui";
+import { defaultDarkTheme, type ThemeProps } from "@openuidev/react-ui";
 
 /** The KubeScryer palette (design/tokens.css) mapped onto OpenUI's theme tokens. Dark only. */
 const mix = (color: string, percent: number, other = "transparent") =>
@@ -8,9 +8,25 @@ const mist = "#eef4ff";
 const azure = "#2f7bf6";
 const series = [azure, "#72e8ff", "#6d70d8", "#5b6480", "#a9c8ff", "#2b9fc4"];
 
+/**
+ * OpenUI writes its font families into every text style. Swap each for the brand font in
+ * design/tokens.css, so that one definition decides the fonts of the whole app.
+ */
+const fonts = Object.fromEntries(
+  Object.entries(defaultDarkTheme).flatMap(([token, value]) => {
+    if (typeof value !== "string") return [];
+    const role = /^(font|text)Heading/.test(token) ? "heading" : "body";
+    const branded = value
+      .replace('"Inter", sans-serif', `var(--ks-font-${role})`)
+      .replace('"SFMono-Regular", Menlo, monospace', "var(--ks-font-mono)");
+    return branded === value ? [] : [[token, branded]];
+  }),
+);
+
 export const theme: ThemeProps = {
   mode: "dark",
   darkTheme: {
+    ...fonts,
     background: "#081633",
     foreground: mix("#081633", 92, mist),
     popoverBackground: mix("#081633", 86, mist),

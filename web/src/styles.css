@@ -3,36 +3,61 @@ body { background: var(--ks-bg); color: var(--ks-text); font-family: var(--ks-fo
 h1, h2, h3 { font-family: var(--ks-font-heading); font-weight: 600; }
 code, pre { font-family: var(--ks-font-mono); }
 
-.ks-button, .ks-scope select, .ks-actions select, .ks-new-project input {
-  font: 500 12px var(--ks-font-body); color: var(--ks-text); background: var(--ks-surface-raised);
-  border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); padding: 5px 9px;
+.ks-button, .ks-scope select, .ks-actions select, .ks-field {
+  font: 500 var(--ks-text-sm) var(--ks-font-body); color: var(--ks-text); background: var(--ks-surface-raised);
+  border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); padding: 6px 10px;
 }
+.ks-field { width: 100%; box-sizing: border-box; font-weight: 400; }
 .ks-button { cursor: pointer; white-space: nowrap; }
 .ks-button:hover:enabled { border-color: var(--ks-accent); }
 .ks-button:disabled { opacity: 0.55; cursor: default; }
 .ks-primary { background: var(--ks-accent); border-color: var(--ks-accent); color: #fff; }
+.ks-destructive { border-color: var(--ks-danger); color: var(--ks-danger); }
+.ks-danger-text { color: var(--ks-danger); }
 .ks-link { background: none; border: none; padding: 0; color: var(--ks-accent-strong); cursor: pointer; font: inherit; }
-:is(.ks-button, .ks-link, .ks-remove, .ks-scope select, .ks-actions select, .ks-new-project input):focus-visible {
+:is(.ks-button, .ks-link, .ks-remove, .ks-more, .ks-menu button, .ks-scope select, .ks-actions select, .ks-field):focus-visible {
   outline: 2px solid var(--ks-accent-strong); outline-offset: 1px;
 }
 
 /* Sidebar */
-.ks-heading { display: flex; justify-content: space-between; margin: 16px 8px 4px; font: 600 11px var(--ks-font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ks-text-muted); }
+.openui-agent-sidebar-container { --openui-sunk-deep: var(--ks-indigo); } /* every selected row */
+.openui-agent-sidebar-header:not(.openui-agent-sidebar-header--collapsed) .openui-agent-sidebar-header__logo { display: block; width: 36px; height: 36px; border-radius: 0; }
+.openui-agent-sidebar-header:not(.openui-agent-sidebar-header--collapsed) .openui-agent-sidebar-header__agent-name { padding-left: 2px; font: 600 var(--ks-text-lg) var(--ks-font-heading); }
+.ks-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ks-border) transparent; }
+.ks-heading { display: flex; justify-content: space-between; align-items: center; margin: 20px 8px 6px; font: 600 var(--ks-text-xs) var(--ks-font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ks-text-muted); }
+.ks-heading:first-child { margin-top: 0; }
 .ks-heading .ks-link { text-transform: none; letter-spacing: 0; }
-.ks-row { position: relative; }
-.ks-remove { position: absolute; top: 3px; right: 4px; background: var(--ks-surface-raised); border: none; color: var(--ks-text-muted); cursor: pointer; font-size: 15px; padding: 2px 7px; opacity: 0; border-radius: 4px; }
+.ks-row { position: relative; margin-bottom: 2px; }
+.ks-list .openui-agent-sidebar-item { padding: 7px 8px; border-radius: var(--ks-radius-sm); font: 400 var(--ks-text-sm)/1.4 var(--ks-font-body); }
+.ks-list .openui-agent-sidebar-item:focus-visible { outline: 2px solid var(--ks-accent-strong); outline-offset: -2px; }
+.ks-row:hover > .openui-agent-sidebar-item:not(.openui-agent-sidebar-item--selected) { background: var(--openui-highlight); }
+.openui-agent-sidebar-item--selected .ks-chat-title { font-weight: 600; font-variation-settings: normal; }
+.ks-chat-title { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ks-chat-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; font-size: var(--ks-text-xs); color: var(--ks-text-muted); }
+.ks-scope-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border: 1px solid var(--ks-border); border-radius: 4px; }
+.ks-remove { position: absolute; top: 4px; right: 4px; background: var(--ks-surface-raised); border: none; color: var(--ks-text-muted); cursor: pointer; font-size: var(--ks-text-md); padding: 2px 7px; opacity: 0; border-radius: 4px; }
 .ks-row:hover > .ks-remove, .ks-remove:focus-visible { opacity: 1; }
-.ks-project { margin-left: 4px; }
-.ks-project summary { cursor: pointer; font-size: 13px; padding: 5px 32px 5px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ks-new-project { padding: 2px 8px; }
-.ks-new-project input { width: 100%; box-sizing: border-box; }
-.ks-scope-tag { font: 10px var(--ks-font-mono); color: var(--ks-text-muted); border: 1px solid var(--ks-border); border-radius: 4px; padding: 1px 5px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
-.ks-run { font-size: 11px; color: var(--ks-accent-strong); white-space: nowrap; }
+.ks-project { margin-bottom: 8px; }
+.ks-project summary { cursor: pointer; font-size: var(--ks-text-sm); font-weight: 500; padding: 6px 32px 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-project .ks-chat { margin-left: 12px; }
+.ks-new-project { padding: 2px 8px 8px; }
+.ks-run { color: var(--ks-accent-strong); white-space: nowrap; }
+
+/* Chat menu */
+.ks-more { flex: none; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; color: var(--ks-text); cursor: pointer; font: 600 var(--ks-text-md)/1 var(--ks-font-body); }
+.ks-more:hover { background: var(--openui-highlight-strong, var(--ks-border)); }
+.ks-chat .ks-more { position: absolute; top: 3px; right: 4px; opacity: 0; }
+.ks-chat:hover .ks-more, .ks-chat .ks-more:focus-visible, .ks-chat:has(:popover-open) .ks-more { opacity: 1; }
+.ks-chat:hover .ks-chat-title, .ks-chat:focus-within .ks-chat-title, .ks-chat:has(:popover-open) .ks-chat-title { padding-right: 26px; }
+.ks-menu { position: fixed; inset: auto; margin: 0; min-width: 140px; padding: 4px; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); box-shadow: 0 8px 24px rgb(2 6 16 / 50%); }
+.ks-menu button { display: block; width: 100%; padding: 7px 10px; border: none; border-radius: 5px; background: none; color: inherit; font: 400 var(--ks-text-sm) var(--ks-font-body); text-align: left; cursor: pointer; }
+.ks-menu button:hover { background: var(--ks-border); }
+.ks-menu .ks-danger-text { color: var(--ks-danger); }
 
 /* Header */
-.ks-scope, .ks-actions, .ks-provenance { display: flex; gap: 8px; align-items: center; font-size: 12px; min-width: 0; }
-.ks-scope select { font-family: var(--ks-font-mono); max-width: 180px; }
-.ks-actions select { max-width: 120px; }
+.ks-scope, .ks-actions, .ks-provenance { display: flex; gap: 8px; align-items: center; font-size: var(--ks-text-sm); min-width: 0; }
+.ks-scope select { max-width: 200px; }
+.ks-actions select { max-width: 140px; }
 .ks-provenance { color: var(--ks-text-muted); white-space: nowrap; }
 .ks-warn-text { color: var(--ks-warning); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-warnings { position: relative; color: var(--ks-warning); }
@@ -40,28 +65,41 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-warnings ul { position: absolute; z-index: 20; top: 22px; right: 0; width: 340px; margin: 0; padding: 12px 12px 12px 28px; white-space: normal; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); }
 
 /* Answers */
-.openui-shell-thread-message-user__content { background: var(--ks-indigo); color: var(--ks-text); }
+.openui-shell-thread-message-user__content { background: var(--ks-indigo); color: var(--ks-text); font-size: var(--ks-text-md); }
+/* Use a wide screen: tables and charts get the width, while prose keeps a readable line. */
+.openui-agent-container:not(.openui-agent-container--mobile) :is(.openui-agent-thread-messages, .openui-agent-thread-composer) { max-width: max(768px, min(62%, 1240px)); }
+.openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-composer-slot { padding-right: 6px; } /* the scrollbar beside the messages */
+:is(.openui-text-content, .openui-markdown-renderer) > :is(p, ul, ol), .openui-callout-description { max-width: 820px; }
+.openui-markdown-renderer strong { font-size: inherit; }
+.openui-markdown-renderer-code { font-family: var(--ks-font-mono); font-size: 0.875em; }
+.openui-code-block-wrapper { background: var(--ks-bg); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); }
+/* The highlighter sets these inline. */
+.openui-code-block-wrapper :is(.openui-code-block-syntax-highlighter, pre, code) { font-family: var(--ks-font-mono) !important; font-size: var(--ks-text-sm) !important; background: none !important; }
 .ks-sections { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
 
 /* Dialog, banner, first run */
-.ks-dialog { max-width: 460px; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 22px 24px; font-size: 14px; line-height: 1.5; }
+.ks-dialog { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; white-space: normal; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 22px 24px; font-size: var(--ks-text-sm); line-height: 1.5; }
 .ks-dialog::backdrop { background: rgb(2 6 16 / 65%); }
-.ks-dialog h2 { font-size: 17px; margin: 0 0 10px; }
+.ks-dialog h2 { font-size: var(--ks-text-lg); margin: 0 0 10px; }
 .ks-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-.ks-dialog-actions .ks-button { font-size: 13px; padding: 8px 14px; }
-.ks-problem { position: fixed; z-index: 30; bottom: 16px; left: 16px; display: flex; gap: 12px; padding: 10px 14px; font-size: 13px; background: var(--ks-surface-raised); border: 1px solid var(--ks-danger); border-radius: var(--ks-radius-sm); }
+.ks-dialog-actions .ks-button { padding: 8px 14px; }
+.ks-problem { position: fixed; z-index: 30; bottom: 16px; left: 16px; display: flex; gap: 12px; padding: 10px 14px; font-size: var(--ks-text-sm); background: var(--ks-surface-raised); border: 1px solid var(--ks-danger); border-radius: var(--ks-radius-sm); }
+.openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen--with-composer { max-width: 932px; }
+.openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen--with-composer :is(.openui-agent-welcome-screen__desktop-composer, .openui-agent-welcome-screen__desktop-starters) { max-width: 900px; }
+.openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen__desktop-starters .openui-agent-conversation-starter { max-width: none; padding-inline: 0; }
+.openui-agent-welcome-screen .openui-agent-welcome-screen__description { font: 400 var(--ks-text-md)/1.5 var(--ks-font-body); }
 .ks-welcome-mark { width: 72px; height: 72px; object-fit: contain; }
 .ks-setup { max-width: 620px; margin: 0 auto; line-height: 1.55; }
 .ks-setup img { width: 72px; }
-.ks-setup pre { padding: 12px 14px; overflow-x: auto; font-size: 12px; background: var(--ks-surface); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); }
+.ks-setup pre { padding: 12px 14px; overflow-x: auto; font-size: var(--ks-text-sm); background: var(--ks-surface); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); }
 
 /* Keep the header usable when the window is narrow. */
-.openui-agent-thread-header.openui-agent-thread-header { background: var(--ks-surface); }
-@media (max-width: 1100px) {
+.openui-agent-thread-header.openui-agent-thread-header { background: var(--openui-foreground); }
+@media (max-width: 1280px) {
   .openui-agent-thread-header.openui-agent-thread-header { display: flex; justify-content: space-between; }
   .openui-agent-thread-header__center { position: absolute; top: 44px; left: 10px; }
-  .ks-scope select { max-width: 112px; }
-  .ks-actions select { max-width: 96px; }
+  .ks-scope select { max-width: 148px; }
+  .ks-actions select { max-width: 116px; }
   .ks-scope, .ks-actions { gap: 4px; }
   .ks-provenance { padding: 3px 8px; background: var(--ks-surface); border-radius: var(--ks-radius-sm); }
   .ks-warnings ul { right: auto; left: 0; width: min(340px, 70vw); }

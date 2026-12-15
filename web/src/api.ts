@@ -17,6 +17,7 @@ export type Run = {
 export type Thread = {
   id: string;
   title: string;
+  created_at: number; // milliseconds, unlike the runs
   project_id: string | null;
   context: string;
   namespace: string;

@@ -74,6 +74,7 @@ function App() {
         start={<ScopeControl />}
         center={<Provenance />}
         end={<ThreadActions />}
+        showChatActions={false}
       />
       {/* Slots are found by element type, so Welcome cannot be wrapped in a component. */}
       {meta?.contexts.length === 0 ? setup : welcome}

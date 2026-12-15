@@ -10,10 +10,10 @@
   margin: 6px 0;
 }
 .ks-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
-.ks-panel-title { font-family: var(--ks-font-heading); font-weight: 600; font-size: 15px; }
-.ks-mono { font-family: var(--ks-font-mono); font-size: 12px; }
+.ks-panel-title { font-family: var(--ks-font-heading); font-weight: 600; font-size: var(--ks-text-md); }
+.ks-mono { font-family: var(--ks-font-mono); font-size: var(--ks-text-xs); }
 .ks-muted { color: var(--ks-text-muted); }
-.ks-empty { color: var(--ks-text-muted); font-size: 13px; padding: 6px 0; }
+.ks-empty { color: var(--ks-text-muted); font-size: var(--ks-text-sm); padding: 6px 0; }
 .ks-na { color: var(--ks-text-muted); font-style: italic; }
 .ks-invalid { color: var(--ks-warning); text-decoration: underline dotted; }
 
@@ -27,7 +27,7 @@
   background: var(--ks-surface-raised); border: 1px solid var(--ks-border);
 }
 .ks-tile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ks-tile-detail { grid-column: 2; font-size: 11px; color: var(--ks-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-tile-detail { grid-column: 2; font-size: var(--ks-text-xs); color: var(--ks-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ks-slate); }
 .ks-ok .ks-dot { background: var(--ks-success); }
 .ks-warn .ks-dot { background: var(--ks-warning); }
@@ -37,7 +37,7 @@
 .ks-bad { border-color: color-mix(in srgb, var(--ks-danger) 55%, transparent); }
 
 /* ResourceAllocation */
-.ks-legend { font-size: 11px; color: var(--ks-text-muted); display: flex; align-items: center; gap: 4px; }
+.ks-legend { font-size: var(--ks-text-xs); color: var(--ks-text-muted); display: flex; align-items: center; gap: 4px; }
 .ks-sw { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-left: 6px; }
 .ks-sw-req { background: var(--ks-chart-1); }
 .ks-sw-use { background: var(--ks-chart-2); }

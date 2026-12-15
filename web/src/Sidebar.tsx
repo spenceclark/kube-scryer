@@ -1,8 +1,27 @@
 import { useThreadList } from "@openuidev/react-headless";
 import { AgentInterface, SidebarItem } from "@openuidev/react-ui";
 import { useEffect, useState, type ReactNode } from "react";
+import { age } from "./age";
+import type { Meta } from "./api";
+import { ChatMenu } from "./ChatMenu";
 import { MetaRefresher, useAskInNewThread, useMeta } from "./meta";
-import { setScope } from "./scope";
+import { ALL, setScope } from "./scope";
+
+/** The current time, refreshed often enough for ages shown in minutes. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+/** When a chat was last asked something, in milliseconds. */
+function lastAsked({ thread, runs }: Meta["threads"][string]): number {
+  const run = runs.at(-1);
+  return run ? run.started_at * 1000 : thread.created_at;
+}
 
 type RemovableProps = { label: string; onRemove: () => void; children: ReactNode };
 
@@ -30,6 +49,7 @@ function NewProject({ onDone }: { onDone: () => void }) {
       }}
     >
       <input
+        className="ks-field"
         autoFocus
         value={name}
         maxLength={100}
@@ -51,6 +71,7 @@ export function Sidebar() {
   const loadThreads = useThreadList((s) => s.loadThreads);
   const ask = useAskInNewThread();
   const [adding, setAdding] = useState(false);
+  const now = useNow();
 
   // The stock sidebar loads the thread list on mount; a replacement has to do it too.
   useEffect(() => loadThreads(), [loadThreads]);
@@ -63,20 +84,44 @@ export function Sidebar() {
     selectThread(id);
   };
   const row = (t: { id: string; title: string }) => {
-    const info = infoOf(t.id);
+    const entry = meta?.threads[t.id];
+    const info = entry?.thread;
+    const title = info?.title ?? t.title;
+    const asked = entry && lastAsked(entry);
     return (
-      <SidebarItem
-        key={t.id}
-        selected={t.id === selected}
-        onClick={() => open(t.id)}
-        title={info ? `${t.title}\n${info.context} / ${info.namespace}` : t.title}
-        trailing={info && <span className="ks-scope-tag">{info.namespace}</span>}
-      >
-        {info?.rerun_of ? "↻ " : ""}
-        {t.title}
-      </SidebarItem>
+      <div key={t.id} className="ks-row ks-chat">
+        <SidebarItem
+          selected={t.id === selected}
+          onClick={() => open(t.id)}
+          title={
+            info && asked
+              ? `${title}\n${info.context} / ${info.namespace}\n${new Date(asked).toLocaleString()}`
+              : title
+          }
+        >
+          <span className="ks-chat-title">
+            {info?.rerun_of ? "↻ " : ""}
+            {title}
+          </span>
+          {info && asked && (
+            <span className="ks-chat-meta">
+              <span>{age(asked, now)}</span>
+              <span className="ks-scope-tag">
+                {info.namespace === ALL ? "All namespaces" : info.namespace}
+              </span>
+            </span>
+          )}
+        </SidebarItem>
+        <ChatMenu id={t.id} title={title} />
+      </div>
     );
   };
+  // Newest activity first, so the list is in the order of the ages it shows.
+  const order = (id: string) => {
+    const entry = meta?.threads[id];
+    return entry ? lastAsked(entry) : Number.MAX_VALUE; // just created: not in the metadata yet
+  };
+  const recent = [...threads].sort((a, b) => order(b.id) - order(a.id));
   const projects = meta?.projects ?? [];
   const pins = meta?.pins ?? [];
 
@@ -86,43 +131,45 @@ export function Sidebar() {
       <AgentInterface.SidebarHeader />
       <AgentInterface.NewChatButton />
       <AgentInterface.SidebarContent>
-        {pins.length > 0 && <div className="ks-heading">Pinned</div>}
-        {pins.map((p) => (
-          <Removable
-            key={p.id}
-            label={`Unpin ${p.title}`}
-            onRemove={() => void act("DELETE", `/api/pins/${p.id}`)}
-          >
-            <SidebarItem
-              title={`Run against the selected scope:\n${p.prompt}`}
-              onClick={() => void ask(p.prompt)}
-              trailing={<span className="ks-run">Run ▸</span>}
+        <div className="ks-list">
+          {pins.length > 0 && <div className="ks-heading">Pinned</div>}
+          {pins.map((p) => (
+            <Removable
+              key={p.id}
+              label={`Unpin ${p.title}`}
+              onRemove={() => void act("DELETE", `/api/pins/${p.id}`)}
             >
-              {p.title}
-            </SidebarItem>
-          </Removable>
-        ))}
-        <div className="ks-heading">
-          Projects
-          <button className="ks-link" onClick={() => setAdding(true)}>
-            + new
-          </button>
+              <SidebarItem
+                title={`Run against the selected scope:\n${p.prompt}`}
+                onClick={() => void ask(p.prompt)}
+                trailing={<span className="ks-run">Run ▸</span>}
+              >
+                {p.title}
+              </SidebarItem>
+            </Removable>
+          ))}
+          <div className="ks-heading">
+            Projects
+            <button className="ks-link" onClick={() => setAdding(true)}>
+              + new
+            </button>
+          </div>
+          {adding && <NewProject onDone={() => setAdding(false)} />}
+          {projects.map((p) => (
+            <Removable
+              key={p.id}
+              label={`Delete project ${p.name} (keeps its conversations)`}
+              onRemove={() => void act("DELETE", `/api/projects/${p.id}`)}
+            >
+              <details className="ks-project" open>
+                <summary>{p.name}</summary>
+                {recent.filter((t) => infoOf(t.id)?.project_id === p.id).map(row)}
+              </details>
+            </Removable>
+          ))}
+          <div className="ks-heading">Recent</div>
+          {recent.filter((t) => !infoOf(t.id)?.project_id).map(row)}
         </div>
-        {adding && <NewProject onDone={() => setAdding(false)} />}
-        {projects.map((p) => (
-          <Removable
-            key={p.id}
-            label={`Delete project ${p.name} (keeps its conversations)`}
-            onRemove={() => void act("DELETE", `/api/projects/${p.id}`)}
-          >
-            <details className="ks-project" open>
-              <summary>{p.name}</summary>
-              {threads.filter((t) => infoOf(t.id)?.project_id === p.id).map(row)}
-            </details>
-          </Removable>
-        ))}
-        <div className="ks-heading">Recent</div>
-        {threads.filter((t) => !infoOf(t.id)?.project_id).map(row)}
       </AgentInterface.SidebarContent>
     </>
   );

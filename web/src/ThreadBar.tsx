@@ -1,6 +1,7 @@
 import { useThread, useThreadList } from "@openuidev/react-headless";
 import { useEffect, useMemo, useState } from "react";
 import { request, type ClusterInfo, type Run } from "./api";
+import { ChatMenu } from "./ChatMenu";
 import { droppedParts } from "./dropped";
 import { useAskInNewThread, useMeta } from "./meta";
 import { ALL, setScope, useScope } from "./scope";
@@ -174,6 +175,7 @@ export function ThreadActions() {
       >
         Run again
       </button>
+      <ChatMenu id={id} title={info.title} />
     </div>
   );
 }

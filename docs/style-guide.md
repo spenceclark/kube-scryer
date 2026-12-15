@@ -29,7 +29,16 @@ Source image: [assets/style-guide.png](../assets/style-guide.png). Tokens: [desi
 |---|---|
 | Headings | Sora Semibold (600) |
 | UI and body | Inter |
-| Code and data (resource names, quantities, YAML) | JetBrains Mono |
+| Code and data in answers (resource names, quantities, YAML) | JetBrains Mono |
+
+App controls and lists use Inter, even when they show a cluster or namespace name.
+
+| Size | Token | Use |
+|---|---|---|
+| 12px | `--ks-text-xs` | Ages, tags, captions |
+| 14px | `--ks-text-sm` | Lists, controls, tables |
+| 16px | `--ks-text-md` | Answers |
+| 18px | `--ks-text-lg` | Titles |
 
 ## Style notes
 

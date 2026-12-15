@@ -33,9 +33,15 @@
   --ks-chart-alert: var(--ks-danger);
 
   /* Type */
-  --ks-font-heading: "Sora", "Inter", system-ui, sans-serif;
-  --ks-font-body: "Inter", system-ui, sans-serif;
+  --ks-font-heading: "Sora", "Inter Variable", "Inter", system-ui, sans-serif;
+  --ks-font-body: "Inter Variable", "Inter", system-ui, sans-serif;
   --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Text sizes: the only ones to use outside answers' own headings */
+  --ks-text-xs: 12px; /* ages, tags, captions */
+  --ks-text-sm: 14px; /* the UI: lists, controls, tables */
+  --ks-text-md: 16px; /* answers */
+  --ks-text-lg: 18px; /* titles */
 
   /* Shape */
   --ks-radius: 12px;
