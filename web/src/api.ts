@@ -1,0 +1,60 @@
+export type Usage = {
+  requests: number;
+  input_tokens: number;
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+  output_tokens: number;
+};
+export type Run = {
+  id: string;
+  status: "running" | "complete" | "partial" | "error";
+  started_at: number;
+  finished_at: number | null;
+  model: string;
+  usage: Usage | null;
+  warnings: string[];
+};
+export type Thread = {
+  id: string;
+  title: string;
+  project_id: string | null;
+  context: string;
+  namespace: string;
+  rerun_of: string | null;
+};
+export type Project = { id: string; name: string };
+export type Pin = { id: string; title: string; prompt: string; project_id: string | null };
+export type Meta = {
+  model: string;
+  contexts: string[];
+  acknowledged: string[];
+  projects: Project[];
+  pins: Pin[];
+  threads: Record<string, { thread: Thread; runs: Run[] }>;
+};
+export type ClusterInfo = {
+  cluster_wide: boolean;
+  namespaces: { name: string; readable: boolean }[];
+};
+
+export async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  if (!response.ok) throw new Error(await problem(response));
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** The server's own explanation of a refusal, which is always safe to show. */
+export async function problem(response: Response): Promise<string> {
+  try {
+    const { detail } = (await response.clone().json()) as { detail?: unknown };
+    if (typeof detail === "string") return detail;
+  } catch {
+    // Not JSON: fall through to the status.
+  }
+  return `Request failed (${response.status})`;
+}

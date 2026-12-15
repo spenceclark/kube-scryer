@@ -1,0 +1,56 @@
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--ks-bg); color: var(--ks-text); font-family: var(--ks-font-body); }
+h1, h2, h3 { font-family: var(--ks-font-heading); font-weight: 600; }
+code, pre { font-family: var(--ks-font-mono); }
+
+.ks-button, .ks-scope select, .ks-actions select, .ks-new-project input {
+  font: 500 12px var(--ks-font-body); color: var(--ks-text); background: var(--ks-surface-raised);
+  border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); padding: 5px 9px;
+}
+.ks-button { cursor: pointer; white-space: nowrap; }
+.ks-button:hover:enabled { border-color: var(--ks-accent); }
+.ks-button:disabled { opacity: 0.55; cursor: default; }
+.ks-primary { background: var(--ks-accent); border-color: var(--ks-accent); color: #fff; }
+.ks-link { background: none; border: none; padding: 0; color: var(--ks-accent-strong); cursor: pointer; font: inherit; }
+:is(.ks-button, .ks-link, .ks-remove, .ks-scope select, .ks-actions select, .ks-new-project input):focus-visible {
+  outline: 2px solid var(--ks-accent-strong); outline-offset: 1px;
+}
+
+/* Sidebar */
+.ks-heading { display: flex; justify-content: space-between; margin: 16px 8px 4px; font: 600 11px var(--ks-font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ks-text-muted); }
+.ks-heading .ks-link { text-transform: none; letter-spacing: 0; }
+.ks-row { position: relative; }
+.ks-remove { position: absolute; top: 3px; right: 4px; background: var(--ks-surface-raised); border: none; color: var(--ks-text-muted); cursor: pointer; font-size: 15px; padding: 2px 7px; opacity: 0; border-radius: 4px; }
+.ks-row:hover > .ks-remove, .ks-remove:focus-visible { opacity: 1; }
+.ks-project { margin-left: 4px; }
+.ks-project summary { cursor: pointer; font-size: 13px; padding: 5px 32px 5px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-new-project { padding: 2px 8px; }
+.ks-new-project input { width: 100%; box-sizing: border-box; }
+.ks-scope-tag { font: 10px var(--ks-font-mono); color: var(--ks-text-muted); border: 1px solid var(--ks-border); border-radius: 4px; padding: 1px 5px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.ks-run { font-size: 11px; color: var(--ks-accent-strong); white-space: nowrap; }
+
+/* Header */
+.ks-scope, .ks-actions, .ks-provenance { display: flex; gap: 8px; align-items: center; font-size: 12px; min-width: 0; }
+.ks-scope select { font-family: var(--ks-font-mono); max-width: 180px; }
+.ks-actions select { max-width: 120px; }
+.ks-provenance { color: var(--ks-text-muted); white-space: nowrap; }
+.ks-warn-text { color: var(--ks-warning); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-warnings { position: relative; color: var(--ks-warning); }
+.ks-warnings summary { cursor: pointer; }
+.ks-warnings ul { position: absolute; z-index: 20; top: 22px; right: 0; width: 340px; margin: 0; padding: 12px 12px 12px 28px; white-space: normal; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); }
+
+/* Answers */
+.openui-shell-thread-message-user__content { background: var(--ks-indigo); color: var(--ks-text); }
+.ks-sections { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+
+/* Dialog, banner, first run */
+.ks-dialog { max-width: 460px; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 22px 24px; font-size: 14px; line-height: 1.5; }
+.ks-dialog::backdrop { background: rgb(2 6 16 / 65%); }
+.ks-dialog h2 { font-size: 17px; margin: 0 0 10px; }
+.ks-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.ks-dialog-actions .ks-button { font-size: 13px; padding: 8px 14px; }
+.ks-problem { position: fixed; z-index: 30; bottom: 16px; left: 16px; display: flex; gap: 12px; padding: 10px 14px; font-size: 13px; background: var(--ks-surface-raised); border: 1px solid var(--ks-danger); border-radius: var(--ks-radius-sm); }
+.ks-welcome-mark { width: 72px; height: 72px; object-fit: contain; }
+.ks-setup { max-width: 620px; margin: 0 auto; line-height: 1.55; }
+.ks-setup img { width: 72px; }
+.ks-setup pre { padding: 12px 14px; overflow-x: auto; font-size: 12px; background: var(--ks-surface); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); }

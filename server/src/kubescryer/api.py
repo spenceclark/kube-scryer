@@ -1,0 +1,340 @@
+"""HTTP API: the OpenUI thread contract, app metadata, and the AG-UI chat endpoint."""
+
+import time
+from collections.abc import AsyncIterator, Callable
+from typing import Annotated, Any
+
+from ag_ui.core import BaseEvent, UserMessage
+from ag_ui.core import Message as AGUIMessage
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, TypeAdapter
+from pydantic_ai import AgentRunResult
+from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
+from pydantic_ai.models import Model
+from pydantic_ai.ui.ag_ui import AGUIAdapter
+
+from kubescryer.agent import (
+    RUN_TIMEOUT_SECONDS,
+    USAGE_LIMITS,
+    SafeAdapter,
+    build_agent,
+    model_settings,
+)
+from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
+from kubescryer.config import Settings
+from kubescryer.log import log
+from kubescryer.security import LocalOnlyMiddleware
+from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
+from kubescryer.turns import TurnRecorder
+
+ALL_NAMESPACES = "All"  # cannot clash: real namespace names are lower case
+MAX_QUESTION = 8_000
+
+type ModelSource = Callable[[], str | Model]
+
+
+class ThreadOut(BaseModel):
+    """The Thread shape AgentInterface expects."""
+
+    id: str
+    title: str
+    createdAt: float
+
+    @classmethod
+    def of(cls, thread: Thread) -> ThreadOut:
+        return cls(id=thread.id, title=thread.title, createdAt=thread.created_at)
+
+
+class ThreadList(BaseModel):
+    threads: list[ThreadOut]
+
+
+class NewThread(BaseModel):
+    messages: list[dict[str, Any]] = Field(min_length=1)
+
+
+class Title(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class Name(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class Move(BaseModel):
+    project_id: str | None
+
+
+class NewPin(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    prompt: str = Field(min_length=1, max_length=MAX_QUESTION)
+    project_id: str | None = None
+
+
+class ThreadMeta(BaseModel):
+    thread: Thread
+    runs: list[Run]
+
+
+class Meta(BaseModel):
+    model: str
+    contexts: list[str]
+    acknowledged: list[str]
+    projects: list[Project]
+    pins: list[Pin]
+    threads: dict[str, ThreadMeta]
+
+
+class ScopeHeaders(BaseModel):
+    context: str
+    namespace: str
+
+
+def _scope_headers(
+    x_ks_context: Annotated[str, Header()] = "", x_ks_namespace: Annotated[str, Header()] = ""
+) -> ScopeHeaders:
+    if not x_ks_context or not x_ks_namespace:
+        raise HTTPException(400, "Choose a cluster context and namespace first")
+    return ScopeHeaders(context=x_ks_context, namespace=x_ks_namespace)
+
+
+type SelectedScope = Annotated[ScopeHeaders, Depends(_scope_headers)]
+
+
+def _title_of(messages: list[dict[str, Any]]) -> str:
+    content = messages[0].get("content")
+    text = content.strip() if isinstance(content, str) else ""
+    return text[:80] or "New question"
+
+
+def _history(stored: str | None) -> list[ModelMessage]:
+    return ModelMessagesTypeAdapter.validate_json(stored) if stored else []
+
+
+def _rebuilt_history(history: list[ModelMessage], seen: list[Message]) -> str:
+    parsed = TypeAdapter(list[AGUIMessage]).validate_python(seen)
+    return ModelMessagesTypeAdapter.dump_json(
+        [*history, *AGUIAdapter[None, str].load_messages(parsed)]
+    ).decode()
+
+
+def scoped_question(question: str, thread: Thread, now: float) -> str:
+    """The user turn as the model sees it. Scope and time live here, not in the cached prompt."""
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+    return (
+        f'<scope context="{thread.context}" namespace="{thread.namespace}" now="{stamp}"/>\n'
+        f"{question}"
+    )
+
+
+class Backend:
+    """Shared state behind the routes."""
+
+    def __init__(self, settings: Settings, model: str | Model | None = None) -> None:
+        self.settings = settings
+        self.model = model or settings.model
+        self.store = Store(settings.database)
+        self.clusters = ClusterRegistry(settings.clusters_dir)
+        self.active: set[str] = set()  # threads with a run in progress
+
+    def thread(self, thread_id: str) -> Thread:
+        thread = self.store.get_thread(thread_id)
+        if thread is None:
+            raise HTTPException(404, "Unknown conversation")
+        return thread
+
+    def cluster(self, name: str) -> Cluster:
+        try:
+            cluster = self.clusters.get(name)
+        except ClusterError as e:
+            raise HTTPException(400, str(e)) from e
+        if cluster is None:
+            raise HTTPException(400, f"Cluster {name!r} is not registered with KubeScryer")
+        return cluster
+
+    async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
+        adapter = await SafeAdapter[None, str].from_request(
+            request,
+            agent=build_agent(self.model, model_settings(self.settings.model)),
+            manage_message_history="server",
+        )
+        thread = self.thread(adapter.run_input.thread_id)
+        if (thread.context, thread.namespace) != (scope.context, scope.namespace):
+            # The scope is bound to the thread: a different selection must start a new one.
+            raise HTTPException(
+                409, f"This conversation is bound to {thread.context} / {thread.namespace}"
+            )
+        self.cluster(thread.context)
+        if thread.context not in self.store.acknowledged(self.settings.model):
+            raise HTTPException(403, "Confirm sending this cluster's data to the model first")
+        if thread.id in self.active:
+            raise HTTPException(409, "This conversation is still answering")
+        last = adapter.run_input.messages[-1] if adapter.run_input.messages else None
+        if not isinstance(last, UserMessage) or not isinstance(last.content, str):
+            raise HTTPException(400, "Expected a question")
+        if len(last.content) > MAX_QUESTION:
+            raise HTTPException(400, "The question is too long")
+
+        earlier = self.store.get_messages(thread.id)
+        history = _history(self.store.get_model_history(thread.id))
+        asked: Message = {"id": last.id, "role": "user", "content": last.content}
+        run = self.store.start_run(thread.id, self.settings.model)
+        last.content = scoped_question(last.content, thread, run.started_at)
+        adapter.run_input.messages = [last]
+        return adapter.streaming_response(self._stream(adapter, run, earlier, asked, history))
+
+    async def _stream(
+        self,
+        adapter: AGUIAdapter[None, str],
+        run: Run,
+        earlier: list[Message],
+        asked: Message,
+        history: list[ModelMessage],
+    ) -> AsyncIterator[BaseEvent]:
+        """Run the agent, and store the turn however it ends: complete, failed or cancelled."""
+        recorder = TurnRecorder()
+        new_history: str | None = None
+        status: RunStatus = "partial"
+
+        def on_complete(result: AgentRunResult[Any]) -> None:
+            nonlocal new_history
+            new_history = ModelMessagesTypeAdapter.dump_json(result.all_messages()).decode()
+            u = result.usage
+            run.usage = Usage(
+                requests=u.requests,
+                input_tokens=u.input_tokens,
+                cache_read_tokens=u.cache_read_tokens,
+                cache_write_tokens=u.cache_write_tokens,
+                output_tokens=u.output_tokens,
+            )
+
+        self.active.add(run.thread_id)
+        log("run.start", run=run.id)
+        try:
+            async for event in adapter.run_stream(
+                message_history=history,
+                usage_limits=USAGE_LIMITS,
+                timeout=RUN_TIMEOUT_SECONDS,
+                on_complete=on_complete,
+            ):
+                recorder.record(event)
+                yield event
+            status = "error" if recorder.failed or new_history is None else "complete"
+        finally:
+            self.active.discard(run.thread_id)
+            turn = recorder.finish()
+            if new_history is None:
+                # No final result to store, so continue from what the user saw.
+                new_history = _rebuilt_history(history, [asked, *turn])
+            run.status = status
+            run.finished_at = time.time()
+            self.store.save_turn(run, [*earlier, asked, *turn], new_history)
+            log("run.end", run=run.id, status=status, usage=run.usage and run.usage.model_dump())
+
+
+def create_app(settings: Settings, model: str | Model | None = None) -> FastAPI:
+    backend = Backend(settings, model)
+    store = backend.store
+    app = FastAPI(title="KubeScryer", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(LocalOnlyMiddleware, port=settings.port)
+    app.state.backend = backend
+
+    # The restStorage contract ------------------------------------------------------------
+
+    @app.get("/api/threads/get")
+    def list_threads() -> ThreadList:
+        return ThreadList(threads=[ThreadOut.of(t) for t in store.list_threads()])
+
+    @app.post("/api/threads/create")
+    def create_thread(
+        body: NewThread, scope: SelectedScope, x_ks_rerun_of: Annotated[str | None, Header()] = None
+    ) -> ThreadOut:
+        backend.cluster(scope.context)
+        original = store.get_thread(x_ks_rerun_of) if x_ks_rerun_of else None
+        thread = store.create_thread(
+            _title_of(body.messages),
+            scope.context,
+            scope.namespace,
+            original.id if original else None,
+        )
+        if original and original.project_id:
+            store.move_thread(thread.id, original.project_id)
+        return ThreadOut.of(thread)
+
+    @app.get("/api/threads/get/{thread_id}")
+    def get_messages(thread_id: str) -> list[dict[str, Any]]:
+        backend.thread(thread_id)
+        return store.get_messages(thread_id)
+
+    @app.patch("/api/threads/update/{thread_id}")
+    def update_thread(thread_id: str, body: Title) -> ThreadOut:
+        backend.thread(thread_id)
+        store.rename_thread(thread_id, body.title)
+        return ThreadOut.of(backend.thread(thread_id))
+
+    @app.delete("/api/threads/delete/{thread_id}", status_code=204)
+    def delete_thread(thread_id: str) -> None:
+        store.delete_thread(thread_id)
+
+    # App-owned metadata ------------------------------------------------------------------
+
+    @app.get("/api/meta")
+    def meta() -> Meta:
+        threads = {t.id: ThreadMeta(thread=t, runs=[]) for t in store.list_threads()}
+        for run in store.list_runs():
+            if entry := threads.get(run.thread_id):
+                entry.runs.append(run)
+        return Meta(
+            model=settings.model,
+            contexts=backend.clusters.names(),
+            acknowledged=sorted(store.acknowledged(settings.model)),
+            projects=store.list_projects(),
+            pins=store.list_pins(),
+            threads=threads,
+        )
+
+    @app.post("/api/clusters/{name}/acknowledge", status_code=204)
+    def acknowledge(name: str) -> None:
+        backend.cluster(name)
+        store.acknowledge(name, settings.model)
+
+    @app.post("/api/threads/{thread_id}/project", status_code=204)
+    def move_thread(thread_id: str, body: Move) -> None:
+        backend.thread(thread_id)
+        store.move_thread(thread_id, body.project_id)
+
+    @app.post("/api/projects")
+    def create_project(body: Name) -> Project:
+        return store.create_project(body.name)
+
+    @app.patch("/api/projects/{project_id}", status_code=204)
+    def rename_project(project_id: str, body: Name) -> None:
+        store.rename_project(project_id, body.name)
+
+    @app.delete("/api/projects/{project_id}", status_code=204)
+    def delete_project(project_id: str) -> None:
+        store.delete_project(project_id)
+
+    @app.post("/api/pins")
+    def create_pin(body: NewPin) -> Pin:
+        return store.create_pin(body.title, body.prompt, body.project_id)
+
+    @app.delete("/api/pins/{pin_id}", status_code=204)
+    def delete_pin(pin_id: str) -> None:
+        store.delete_pin(pin_id)
+
+    # Chat ----------------------------------------------------------------------------------
+
+    @app.post("/api/chat")
+    async def chat(request: Request, scope: SelectedScope) -> Response:
+        return await backend.chat(request, scope)
+
+    _ = (list_threads, create_thread, get_messages, update_thread, delete_thread, meta)
+    _ = (acknowledge, move_thread, create_project, rename_project, delete_project)
+    _ = (create_pin, delete_pin, chat)
+
+    if settings.web_dist.is_dir():
+        app.mount("/", StaticFiles(directory=settings.web_dist, html=True), name="web")
+    return app

@@ -1,0 +1,7 @@
+{
+  "pythonVersion": "3.14",
+  "typeCheckingMode": "strict",
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": ["src", "tests"]
+}

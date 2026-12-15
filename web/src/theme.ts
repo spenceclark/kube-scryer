@@ -1,0 +1,61 @@
+import type { ThemeProps } from "@openuidev/react-ui";
+
+/** The KubeScryer palette (design/tokens.css) mapped onto OpenUI's theme tokens. Dark only. */
+const mix = (color: string, percent: number, other = "transparent") =>
+  `color-mix(in srgb, ${color} ${percent}%, ${other})`;
+
+const mist = "#eef4ff";
+const azure = "#2f7bf6";
+const series = [azure, "#72e8ff", "#6d70d8", "#5b6480", "#a9c8ff", "#2b9fc4"];
+
+export const theme: ThemeProps = {
+  mode: "dark",
+  darkTheme: {
+    background: "#081633",
+    foreground: mix("#081633", 92, mist),
+    popoverBackground: mix("#081633", 86, mist),
+    sunkLight: mix("#000000", 10),
+    sunk: mix("#000000", 18),
+    sunkDeep: mix("#000000", 28),
+    elevatedLight: mix(mist, 4),
+    elevated: mix(mist, 8),
+    elevatedStrong: mix(mist, 14),
+    highlightSubtle: mix(azure, 8),
+    highlight: mix(azure, 14),
+    highlightStrong: mix(azure, 22),
+    textNeutralPrimary: mist,
+    textNeutralSecondary: mix(mist, 68),
+    textNeutralTertiary: mix(mist, 42),
+    textNeutralLink: "#72e8ff",
+    textBrand: "#72e8ff",
+    textAccentPrimary: "#ffffff",
+    textSuccessPrimary: "#2bcb84",
+    textAlertPrimary: "#f5b942",
+    textDangerPrimary: "#f25f5c",
+    textInfoPrimary: "#72e8ff",
+    infoBackground: mix(azure, 16),
+    successBackground: mix("#2bcb84", 14),
+    alertBackground: mix("#f5b942", 14),
+    dangerBackground: mix("#f25f5c", 14),
+    interactiveAccentDefault: azure,
+    interactiveAccentHover: mix(azure, 84, "#ffffff"),
+    interactiveAccentPressed: mix(azure, 84, "#000000"),
+    interactiveAccentDisabled: mix(azure, 40),
+    borderDefault: mix(azure, 22),
+    borderInteractive: mix(azure, 34),
+    borderInteractiveEmphasis: mix(azure, 60),
+    borderInteractiveSelected: "#72e8ff",
+    borderAccent: mix(azure, 34),
+    invertedBackground: "#a9c8ff",
+    chatUserResponseBg: "#2b2e83",
+    chatUserResponseText: mist,
+    defaultChartPalette: series,
+    barChartPalette: series,
+    lineChartPalette: series,
+    areaChartPalette: series,
+    pieChartPalette: series,
+    radarChartPalette: series,
+    radialChartPalette: series,
+    horizontalBarChartPalette: series,
+  },
+};
