@@ -50,8 +50,9 @@ CREATE TABLE IF NOT EXISTS runs (
     started_at REAL NOT NULL,
     finished_at REAL,
     model TEXT NOT NULL,
-    usage TEXT,                     -- token counts as JSON
-    warnings TEXT NOT NULL DEFAULT '[]'
+    usage TEXT,                     -- token counts and cost as JSON
+    warnings TEXT NOT NULL DEFAULT '[]',
+    question_id TEXT                -- the user message it answers
 );
 CREATE TABLE IF NOT EXISTS pins (
     id TEXT PRIMARY KEY,
@@ -85,11 +86,13 @@ class Usage(BaseModel):
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float | None = None
 
 
 class Run(BaseModel):
     id: str
     thread_id: str
+    question_id: str | None = None
     status: RunStatus
     started_at: float
     finished_at: float | None = None
@@ -135,6 +138,30 @@ class Store:
             db.executescript(SCHEMA)
             # A run still marked running belongs to a process that died mid-stream.
             db.execute("UPDATE runs SET status = 'partial' WHERE status = 'running'")
+            if "question_id" not in {r["name"] for r in db.execute("PRAGMA table_info(runs)")}:
+                self._add_question_ids(db)
+
+    @staticmethod
+    def _add_question_ids(db: sqlite3.Connection) -> None:
+        """Upgrade an older database. Every finished run stored exactly one question, in order."""
+        db.execute("ALTER TABLE runs ADD COLUMN question_id TEXT")
+        db.execute(
+            """
+            WITH asked AS (
+                SELECT thread_id, json_extract(body, '$.id') AS question,
+                    row_number() OVER (PARTITION BY thread_id ORDER BY seq) AS n
+                FROM messages WHERE json_extract(body, '$.role') = 'user'
+            ), finished AS (
+                SELECT id, thread_id,
+                    row_number() OVER (PARTITION BY thread_id ORDER BY started_at) AS n
+                FROM runs WHERE finished_at IS NOT NULL
+            )
+            UPDATE runs SET question_id = (
+                SELECT question FROM asked JOIN finished USING (thread_id, n)
+                WHERE finished.id = runs.id
+            )
+            """
+        )
 
     @contextmanager
     def _connect(self) -> Generator[sqlite3.Connection]:
@@ -229,17 +256,19 @@ class Store:
 
     # Runs --------------------------------------------------------------------------------
 
-    def start_run(self, thread_id: str, model: str) -> Run:
+    def start_run(self, thread_id: str, model: str, question_id: str | None = None) -> Run:
         run = Run(
             id=str(uuid.uuid4()),
             thread_id=thread_id,
+            question_id=question_id,
             status="running",
             started_at=time.time(),
             model=model,
         )
         self._execute(
-            "INSERT INTO runs (id, thread_id, status, started_at, model) VALUES (?, ?, ?, ?, ?)",
-            (run.id, thread_id, run.status, run.started_at, model),
+            "INSERT INTO runs (id, thread_id, question_id, status, started_at, model) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (run.id, thread_id, question_id, run.status, run.started_at, model),
         )
         return run
 

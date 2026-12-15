@@ -6,6 +6,7 @@ import "@openuidev/react-ui/styles/index.css";
 import { createRoot } from "react-dom/client";
 import logo from "../../assets/logo-mark.png";
 import "../../design/tokens.css";
+import { Answer } from "./Answer";
 import { ConsentDialog } from "./consent";
 import { library } from "./library";
 import { MetaProvider, useMeta } from "./meta";
@@ -19,7 +20,7 @@ import { Provenance, ScopeControl, ThreadActions } from "./ThreadBar";
 
 const llm = fetchLLM({ url: "/api/chat", streamAdapter: agUIAdapter(), fetch: scopedFetch });
 const storage = restStorage({ baseUrl: "/api/threads", fetch: scopedFetch });
-const components = { ToolCallTimeline: SectionTimeline };
+const components = { AssistantMessage: Answer, ToolCallTimeline: SectionTimeline };
 
 const STARTERS = [
   "Which deployments have fewer available replicas than requested, and why?",

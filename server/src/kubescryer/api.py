@@ -15,6 +15,7 @@ from pydantic_ai import AgentRunResult
 from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
 from pydantic_ai.models import Model
 from pydantic_ai.ui.ag_ui import AGUIAdapter
+from pydantic_ai.usage import RunUsage
 
 from kubescryer.agent import (
     RUN_TIMEOUT_SECONDS,
@@ -28,6 +29,7 @@ from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
 from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
 from kubescryer.log import log
+from kubescryer.pricing import estimated_cost
 from kubescryer.sections import one_program_per_message
 from kubescryer.security import LocalOnlyMiddleware
 from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
@@ -123,6 +125,20 @@ def _title_of(messages: list[dict[str, Any]]) -> str:
     content = messages[0].get("content")
     text = content.strip() if isinstance(content, str) else ""
     return text[:80] or "New question"
+
+
+def _usage(used: RunUsage) -> Usage | None:
+    """What a run spent, or None when it ended before the model reported anything."""
+    if not used.has_values():
+        return None
+    return Usage(
+        requests=used.requests,
+        input_tokens=used.input_tokens,
+        cache_read_tokens=used.cache_read_tokens,
+        cache_write_tokens=used.cache_write_tokens,
+        output_tokens=used.output_tokens,
+        cost_usd=None if used.cost is None else float(used.cost),
+    )
 
 
 def _history(stored: str | None) -> list[ModelMessage]:
@@ -245,7 +261,7 @@ class Backend:
         earlier = self.store.get_messages(thread.id)
         history = _history(self.store.get_model_history(thread.id))
         asked: Message = {"id": last.id, "role": "user", "content": last.content}
-        run = self.store.start_run(thread.id, self.settings.model)
+        run = self.store.start_run(thread.id, self.settings.model, last.id)
         last.content = scoped_question(last.content, thread, run.started_at)
         adapter.run_input.messages = [last]
         return adapter.streaming_response(
@@ -262,19 +278,12 @@ class Backend:
         """Run the agent, and store the turn however it ends: complete, failed or cancelled."""
         recorder = TurnRecorder()
         new_history: str | None = None
+        used = RunUsage()  # counts up during the run, so a stopped run still knows what it spent
         status: RunStatus = "partial"
 
         def on_complete(result: AgentRunResult[Any]) -> None:
             nonlocal new_history
             new_history = ModelMessagesTypeAdapter.dump_json(result.all_messages()).decode()
-            u = result.usage
-            run.usage = Usage(
-                requests=u.requests,
-                input_tokens=u.input_tokens,
-                cache_read_tokens=u.cache_read_tokens,
-                cache_write_tokens=u.cache_write_tokens,
-                output_tokens=u.output_tokens,
-            )
 
         self.active.add(run.thread_id)
         log("run.start", run=run.id)
@@ -282,6 +291,7 @@ class Backend:
             events = adapter.run_stream(
                 message_history=turn.history,
                 deps=deps,
+                usage=used,
                 usage_limits=USAGE_LIMITS,
                 timeout=RUN_TIMEOUT_SECONDS,
                 on_complete=on_complete,
@@ -298,6 +308,7 @@ class Backend:
                 new_history = _rebuilt_history(turn.history, [turn.asked, *answer])
             run.status = status
             run.finished_at = time.time()
+            run.usage = _usage(used)
             run.warnings = deps.warnings
             self.store.save_turn(run, [*turn.earlier, turn.asked, *answer], new_history)
             log("run.end", run=run.id, status=status, usage=run.usage and run.usage.model_dump())
@@ -355,6 +366,8 @@ def create_app(
     def meta() -> Meta:
         threads = {t.id: ThreadMeta(thread=t, runs=[]) for t in store.list_threads()}
         for run in store.list_runs():
+            if run.usage and run.usage.cost_usd is None:
+                run.usage.cost_usd = estimated_cost(run)
             if entry := threads.get(run.thread_id):
                 entry.runs.append(run)
         return Meta(

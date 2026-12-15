@@ -4,9 +4,11 @@ export type Usage = {
   cache_read_tokens: number;
   cache_write_tokens: number;
   output_tokens: number;
+  cost_usd?: number | null; // null when the price is not known
 };
 export type Run = {
   id: string;
+  question_id?: string | null; // the user message it answers
   status: "running" | "complete" | "partial" | "error";
   started_at: number;
   finished_at: number | null;

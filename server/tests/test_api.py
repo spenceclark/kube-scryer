@@ -11,7 +11,7 @@ from kubescryer.api import Backend, create_app
 from kubescryer.config import Settings
 from kubescryer.security import LocalOnlyMiddleware
 from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
-from pydantic_ai.models.function import AgentInfo, FunctionModel
+from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
 
 from tests.conftest import sse_events
 from tests.fake_cluster import FakeCluster
@@ -92,6 +92,10 @@ async def test_answer_is_streamed_stored_and_replayed(client: httpx.AsyncClient)
     ]
     meta = (await client.get("/api/meta")).json()
     assert meta["threads"][tid]["runs"][0]["status"] == "complete"
+    run = meta["threads"][tid]["runs"][0]
+    assert run["question_id"] == "u1"
+    assert run["usage"]["output_tokens"] > 0
+    assert run["usage"]["cost_usd"] > 0
 
 
 async def test_follow_up_uses_the_stored_history_not_the_browsers(
@@ -193,3 +197,22 @@ async def test_other_sites_are_refused(app: FastAPI) -> None:
         rebound = {"Host": "evil.example:8765"}
         assert (await c.get("/api/meta", headers=rebound)).status_code == 403
     assert LocalOnlyMiddleware(app, 1).token != LocalOnlyMiddleware(app, 1).token
+
+
+async def test_failed_run_still_counts_what_it_spent(
+    client: httpx.AsyncClient, app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def look_up_then_fail(
+        messages: list[ModelMessage], _info: AgentInfo
+    ) -> AsyncIterator[str | DeltaToolCalls]:
+        if len(messages) > 1:
+            raise RuntimeError("down")
+        yield {0: DeltaToolCall(name="list_pods", json_args="{}")}
+
+    monkeypatch.setattr(backend(app), "model", FunctionModel(stream_function=look_up_then_fail))
+    tid = await new_thread(client)
+    await client.post("/api/chat", json=ask_body(tid, ("u1", "user", "Q")), headers=SCOPE)
+    run = backend(app).store.list_runs()[0]
+    assert run.status == "error"
+    assert run.usage is not None
+    assert run.usage.requests == 1

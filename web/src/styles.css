@@ -68,6 +68,7 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-warnings ul { position: absolute; z-index: 20; top: 22px; right: 0; width: 340px; margin: 0; padding: 12px 12px 12px 28px; white-space: normal; color: var(--ks-text); background: var(--ks-surface-raised); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); }
 
 /* Answers */
+.ks-totals { display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; margin-top: 12px; font-size: var(--ks-text-xs); color: var(--ks-text-muted); font-variant-numeric: tabular-nums; }
 .openui-shell-thread-message-user__content { background: var(--ks-indigo); color: var(--ks-text); font-size: var(--ks-text-md); }
 /* Use a wide screen: tables and charts get the width, while prose keeps a readable line. */
 .openui-agent-container:not(.openui-agent-container--mobile) :is(.openui-agent-thread-messages, .openui-agent-thread-composer) { max-width: max(768px, min(62%, 1240px)); }

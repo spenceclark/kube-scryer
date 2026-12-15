@@ -81,16 +81,6 @@ const ENDED: Record<Run["status"], string> = {
   error: "Failed: incomplete",
 };
 
-function runDetails({ model, usage: u }: Run): string {
-  if (!u) return model;
-  return [
-    model,
-    `${u.requests} model requests`,
-    `${u.input_tokens} input tokens (${u.cache_read_tokens} from cache)`,
-    `${u.output_tokens} output tokens`,
-  ].join("\n");
-}
-
 /** What was read, when, and what is missing. Comes from the backend, not from the model. */
 export function Provenance() {
   const { meta } = useMeta();
@@ -115,7 +105,7 @@ export function Provenance() {
   }
   return (
     <div className="ks-provenance">
-      <span title={runDetails(last)}>Snapshot from {clock(last.started_at)}</span>
+      <span>Snapshot from {clock(last.started_at)}</span>
       {ENDED[last.status] && <span className="ks-warn-text">{ENDED[last.status]}</span>}
       {warnings.length > 0 && (
         <details className="ks-warnings">
