@@ -1,0 +1,208 @@
+"""Access checks and tools against a cluster double. The partial-access cases matter most."""
+
+import json
+from decimal import Decimal
+from typing import Any
+
+import pytest
+from kubescryer.cluster import views
+from kubescryer.cluster.client import KubeError
+from kubescryer.cluster.identity import manifests
+from kubescryer.cluster.quantity import format_cpu, format_memory, parse
+from kubescryer.cluster.redact import document, text
+from kubescryer.cluster.registry import ClusterError
+from kubescryer.tools import RunDeps, build_toolset
+from pydantic_ai import RunContext
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RunUsage
+
+from tests.fake_cluster import READ, FakeCluster
+
+SCOPED = {"shop", "chaos"}
+
+
+async def call(deps: RunDeps, tool: str, **arguments: Any) -> dict[str, Any]:
+    ctx = RunContext(deps=deps, model=TestModel(), usage=RunUsage())
+    toolset = build_toolset()
+    return await toolset.call_tool(tool, arguments, ctx, (await toolset.get_tools(ctx))[tool])
+
+
+async def test_scoped_identity_reads_each_namespace_and_names_the_gap() -> None:
+    cluster = FakeCluster(SCOPED)
+    deps = RunDeps(cluster.session(), None)
+    result = await call(deps, "workload_health", only_unhealthy=True)
+    assert [r["name"] for r in result["rows"]] == ["broken"]
+    assert result["coverage"] == {"complete": False, "unreadable_namespaces": ["restricted"]}
+    assert deps.warnings == [
+        "No access to deployments, statefulsets, daemonsets, jobs in: restricted"
+    ]
+    # The silent-partial-result trap: a cluster-wide list is never even attempted.
+    assert cluster.lists
+    assert all("/namespaces/" in path for path in cluster.lists)
+    assert not any("restricted" in path for path in cluster.lists)
+
+
+async def test_cluster_wide_identity_reads_everything_at_once() -> None:
+    cluster = FakeCluster(None)
+    deps = RunDeps(cluster.session(), None)
+    result = await call(deps, "workload_health", only_unhealthy=True)
+    assert {r["name"] for r in result["rows"]} == {"broken", "vault"}
+    assert result["coverage"] == {"complete": True}
+    assert deps.warnings == []
+    assert "/apis/apps/v1/deployments" in cluster.lists
+
+
+async def test_the_selected_namespace_cannot_be_left() -> None:
+    cluster = FakeCluster(None)
+    deps = RunDeps(cluster.session(), "shop")
+    assert [r["name"] for r in (await call(deps, "workload_health"))["rows"]] == ["web"]
+    refused = await call(deps, "list_pods", namespace="chaos")
+    assert refused["status"] == 403
+    assert "outside it" in refused["error"]
+    assert not any("chaos" in path for path in cluster.lists)
+
+
+async def test_unreadable_selected_namespace_is_not_reported_as_empty() -> None:
+    deps = RunDeps(FakeCluster(SCOPED).session(), "restricted")
+    result = await call(deps, "list_pods")
+    assert result["coverage"]["nothing_was_readable"] is True
+    assert result["coverage"]["unreadable_namespaces"] == ["restricted"]
+
+
+@pytest.mark.parametrize("kind", ["Secret", "secrets", "ConfigMap", "configmaps"])
+async def test_secrets_and_configmaps_are_refused(kind: str) -> None:
+    deps = RunDeps(FakeCluster(None).session(), None)
+    assert (await call(deps, "list_resources", kind=kind))["status"] == 403
+    assert (await call(deps, "get_resource", kind=kind, name="x", namespace="shop"))[
+        "status"
+    ] == 403
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"apiGroups": ["apps"], "resources": ["deployments"], "verbs": [*READ, "patch"]},
+        {"apiGroups": [""], "resources": ["secrets"], "verbs": ["get"]},
+        {"apiGroups": ["*"], "resources": ["*"], "verbs": ["*"]},
+    ],
+)
+async def test_identities_that_can_do_more_are_refused(rule: dict[str, Any]) -> None:
+    cluster = FakeCluster(None)
+    cluster.rules.append(rule)
+    with pytest.raises(ClusterError, match="can do more"):
+        await cluster.session().check()
+
+
+async def test_read_only_identity_is_accepted() -> None:
+    cluster = FakeCluster(SCOPED)
+    cluster.rules.append(
+        {
+            "apiGroups": ["authorization.k8s.io"],
+            "resources": ["selfsubjectaccessreviews"],
+            "verbs": ["create"],
+        }
+    )
+    await cluster.session().check()
+
+
+async def test_missing_metrics_is_null_not_zero() -> None:
+    cluster = FakeCluster(None)
+    allowed = cluster.session()
+    real_list = allowed.api.list
+
+    async def without_metrics(path: str, **params: str) -> Any:
+        if "metrics.k8s.io" in path:
+            raise KubeError(404, "not found")
+        return await real_list(path, **params)
+
+    allowed.api.list = without_metrics
+    result = await call(RunDeps(allowed, "shop"), "workload_resources")
+    assert result["usage_unavailable"] == "metrics-server is not installed"
+    assert result["rows"][0]["cpu"] == {"request": "100m", "usage": None}
+    assert result["totals_all_replicas"]["usage"] == {"cpu": None, "memory": None}
+
+
+def test_quantities() -> None:
+    assert parse("250m") == Decimal("0.25")
+    assert parse("1e3") == 1000
+    assert parse("170440215n") == Decimal("0.170440215")
+    assert parse("0.5Gi") == 2**29
+    assert parse("12E") == Decimal(12) * 10**18
+    assert parse(None) is None
+    assert parse("lots") is None
+    assert format_cpu(parse("170440215n")) == "170m"
+    assert format_cpu(parse("2")) == "2000m"
+    assert format_cpu(Decimal(0)) == "0m"
+    assert format_memory(parse("701072Ki")) == "684.6Mi"
+    assert format_memory(parse("1Gi")) == "1024Mi"
+
+
+def test_pod_status_matches_what_kubectl_says() -> None:
+    pod: dict[str, Any] = {
+        "metadata": {
+            "name": "web-5d4-x",
+            "namespace": "shop",
+            "labels": {"pod-template-hash": "5d4"},
+            "ownerReferences": [{"kind": "ReplicaSet", "name": "web-5d4", "controller": True}],
+        },
+        "status": {
+            "phase": "Running",
+            "containerStatuses": [
+                {
+                    "name": "main",
+                    "ready": False,
+                    "restartCount": 7,
+                    "state": {"waiting": {"reason": "CrashLoopBackOff", "message": "back-off"}},
+                    "lastState": {"terminated": {"exitCode": 137, "reason": "OOMKilled"}},
+                }
+            ],
+        },
+    }
+    row = views.pod_row(pod)
+    assert row["status"] == "CrashLoopBackOff"
+    assert row["owner"] == "web"
+    assert row["restarts"] == 7
+    assert row["reason"] == "main: last exit 137 (OOMKilled)"
+    assert views.pod_has_problem(row)
+
+
+def test_init_containers_and_missing_limits_follow_the_scheduler() -> None:
+    spec: dict[str, Any] = {
+        "containers": [
+            {"name": "a", "resources": {"requests": {"cpu": "100m"}, "limits": {"cpu": "1"}}},
+            {"name": "b", "resources": {}},
+        ],
+        "initContainers": [{"name": "i", "resources": {"requests": {"cpu": "500m"}}}],
+    }
+    needs = views.pod_resources(spec)
+    assert needs.request["cpu"] == Decimal("0.5")
+    assert needs.limit["cpu"] is None
+    assert needs.without_request["cpu"] == ["b"]
+
+
+def test_credentials_are_redacted() -> None:
+    for line in (
+        "DB_PASSWORD=hunter2 ok",
+        'config {"apiKey": "hunter2"}',
+        "--auth-token hunter2",
+        "postgres://app:hunter2@db:5432/x",
+        "Authorization: Bearer hunter2hunter2",
+    ):
+        assert "hunter2" not in text(line), line
+    env = {"env": [{"name": "API_TOKEN", "value": "hunter2"}, {"name": "PORT", "value": "80"}]}
+    cleaned = json.dumps(document(env))
+    assert "hunter2" not in cleaned
+    assert '"80"' in cleaned
+    assert text("GET /healthz 200") == "GET /healthz 200"
+
+
+def test_created_identity_is_read_only_and_never_touches_secrets() -> None:
+    for item in manifests(["shop"]):
+        for rule in item.get("rules", []):
+            assert set(rule["verbs"]) == set(READ)
+            assert not {"*", "secrets", "configmaps"} & set(rule["resources"])
+            assert "*" not in rule["apiGroups"]
+    kinds = [m["kind"] for m in manifests(["shop", "data"])]
+    assert kinds.count("RoleBinding") == 2
+    assert kinds.count("ClusterRoleBinding") == 1  # only nodes, namespaces and the like
+    assert [m["kind"] for m in manifests([])].count("ClusterRoleBinding") == 2

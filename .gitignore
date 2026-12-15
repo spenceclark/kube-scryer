@@ -70,3 +70,6 @@ spikes/04-k8s-mcp/bin/*
 *.tfplan
 infra/demo-cluster/terraform.tfvars
 infra/demo-cluster/.cluster-id
+
+# Local test cluster (dev/): kubeconfigs and generated files
+dev/.local/

@@ -1,0 +1,626 @@
+"""The tools the model may call. Scope, access and redaction are enforced here, not in the prompt.
+
+None of them takes a cluster or context argument. A namespace argument can only narrow the scope
+the user selected. Failures come back as data, so one refusal never ends the whole answer.
+"""
+
+import json
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any, Literal, cast
+
+from pydantic_ai import FunctionToolset, RunContext
+from pydantic_ai.exceptions import ModelRetry, ToolFailed, ToolRetryError
+from pydantic_ai.mcp import MCPToolset
+from pydantic_ai.toolsets import AbstractToolset, ToolsetTool, WrapperToolset
+
+from kubescryer.cluster import views
+from kubescryer.cluster.client import Json, KubeError, sub
+from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
+from kubescryer.cluster.redact import document, text
+from kubescryer.cluster.session import ClusterSession, Gathered
+from kubescryer.log import log
+
+MAX_ROWS = 150
+MAX_DOCUMENT = 12_000
+MAX_LOG = 8_000
+FORMAT: dict[str, Callable[[Decimal | None], str | None]] = {
+    "cpu": format_cpu,
+    "memory": format_memory,
+}
+WORKLOADS = [
+    ("Deployment", "apps", "deployments"),
+    ("StatefulSet", "apps", "statefulsets"),
+    ("DaemonSet", "apps", "daemonsets"),
+    ("Job", "batch", "jobs"),
+]
+
+
+@dataclass
+class RunDeps:
+    """What one run may read. `namespace` is None when the user chose every namespace."""
+
+    session: ClusterSession
+    namespace: str | None
+    notes: list[str] = field(default_factory=list[str])
+    blind: dict[tuple[str, ...], list[str]] = field(
+        default_factory=dict[tuple[str, ...], list[str]]
+    )
+
+    @property
+    def warnings(self) -> list[str]:
+        """What this answer could not see, for the user, whatever the model says about it."""
+        gaps = [
+            f"No access to {', '.join(what)} in: {', '.join(n)}" for n, what in self.blind.items()
+        ]
+        return gaps + self.notes
+
+    def warn(self, message: str) -> None:
+        if message not in self.notes:
+            self.notes.append(message)
+
+    def narrow(self, namespace: str | None) -> str | None:
+        if self.namespace and namespace and namespace != self.namespace:
+            raise KubeError(
+                403,
+                f"The user scoped this conversation to namespace {self.namespace}; "
+                f"{namespace} is outside it",
+            )
+        return namespace or self.namespace
+
+    def require(self, namespace: str | None) -> str:
+        if chosen := self.narrow(namespace):
+            return chosen
+        raise KubeError(400, "Name the namespace: the scope is every namespace")
+
+    async def gather(
+        self, group: str, version: str, resource: str, namespace: str | None
+    ) -> Gathered:
+        found = await self.session.gather(group, version, resource, self.narrow(namespace))
+        self.account(found, resource)
+        return found
+
+    def account(self, found: Gathered, resource: str) -> None:
+        """Remember gaps for the user, independently of whether the model mentions them."""
+        if found.unreadable:
+            resources = self.blind.setdefault(found.unreadable, [])
+            if resource not in resources:
+                resources.append(resource)
+        if found.namespaces_unknown:
+            self.warn("This identity cannot list namespaces, so other namespaces may exist")
+        if found.truncated:
+            self.warn(f"Only the first {len(found.items)} {resource} were read")
+
+
+Ctx = RunContext[RunDeps]  # a plain alias: Pydantic AI does not look through `type`
+
+
+def coverage(*parts: Gathered) -> Json:
+    """Where the answer is blind. `complete` false must be told to the user."""
+    unreadable = sorted({n for p in parts for n in p.unreadable})
+    truncated = any(p.truncated for p in parts)
+    unknown = any(p.namespaces_unknown for p in parts)
+    result: Json = {"complete": not (unreadable or truncated or unknown)}
+    if unreadable:
+        result["unreadable_namespaces"] = unreadable
+    if unknown:
+        result["namespaces_may_be_missing"] = True
+    if truncated:
+        result["truncated_by_size"] = True
+    if parts and not any(p.cluster_wide or p.readable for p in parts):
+        result["nothing_was_readable"] = True
+    return result
+
+
+def capped(ctx: Ctx, rows: list[Json], what: str) -> Json:
+    """The rows, and how many were left out. Totals are always computed before this."""
+    if len(rows) <= MAX_ROWS:
+        return {"rows": rows}
+    ctx.deps.warn(f"Showing {MAX_ROWS} of {len(rows)} {what}")
+    return {"rows": rows[:MAX_ROWS], "rows_omitted": len(rows) - MAX_ROWS}
+
+
+def _count(values: Iterable[object]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[str(value)] = counts.get(str(value), 0) + 1
+    return counts
+
+
+async def workload_health(
+    ctx: Ctx, namespace: str | None = None, only_unhealthy: bool = False
+) -> Json:
+    """Desired, ready, available and updated replicas of every Deployment, StatefulSet, DaemonSet
+    and Job, with the controller's reason when something is wrong. Use for "what is unavailable",
+    rollout and overview questions.
+
+    Args:
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        only_unhealthy: Return only workloads that are short of replicas, stuck or failed.
+    """
+    parts: list[Gathered] = []
+    rows: list[Json] = []
+    for kind, group, resource in WORKLOADS:
+        found = await ctx.deps.gather(group, "v1", resource, namespace)
+        parts.append(found)
+        rows += [views.workload_row(kind, item) for item in found.items]
+    unhealthy = [r for r in rows if not r["healthy"]]
+    shown = unhealthy if only_unhealthy else sorted(rows, key=lambda r: bool(r["healthy"]))
+    return {
+        "coverage": coverage(*parts),
+        "total": len(rows),
+        "unhealthy": len(unhealthy),
+        "total_by_kind": _count(r["kind"] for r in rows),
+        **capped(ctx, shown, "workloads"),
+    }
+
+
+async def list_pods(
+    ctx: Ctx,
+    namespace: str | None = None,
+    owner: str | None = None,
+    only_problems: bool = False,
+) -> Json:
+    """Pods with status, readiness, restarts, reason, owning workload and node: everything PodGrid
+    needs. Problem pods come first.
+
+    Args:
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        owner: Only pods of this workload (Deployment, StatefulSet, DaemonSet, Job or CronJob name).
+        only_problems: Only pods that are not ready and not completed.
+    """
+    found = await ctx.deps.gather("", "v1", "pods", namespace)
+    rows = [views.pod_row(p) for p in found.items if not owner or views.owner(p)[1] == owner]
+    problems = [r for r in rows if views.pod_has_problem(r)]
+    shown = problems if only_problems else sorted(rows, key=lambda r: not views.pod_has_problem(r))
+    return {
+        "coverage": coverage(found),
+        "total": len(rows),
+        "problems": len(problems),
+        "by_status": _count(r["status"] for r in rows),
+        **capped(ctx, shown, "pods"),
+    }
+
+
+async def _metrics(
+    ctx: Ctx, namespace: str | None
+) -> tuple[dict[tuple[str, str], Any], str | None]:
+    """Usage per pod, or why there is none."""
+    try:
+        found = await ctx.deps.gather("metrics.k8s.io", "v1beta1", "pods", namespace)
+    except KubeError as e:
+        reason = "metrics-server is not installed" if e.status == 404 else str(e)
+        ctx.deps.warn(f"No usage data: {reason}")
+        return {}, reason
+    return {views.key(m): views.pod_usage(m) for m in found.items}, None
+
+
+async def workload_resources(ctx: Ctx, namespace: str | None = None) -> Json:
+    """CPU and memory requests, limits and average current usage PER POD for each workload, with
+    the replica count and exact totals. Feed the rows to ResourceAllocation. A null usage means
+    not measured; a missing limit means at least one container is unbounded.
+
+    Args:
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+    """
+    parts: list[Gathered] = []
+    pods = await ctx.deps.gather("", "v1", "pods", namespace)
+    usage, unavailable = await _metrics(ctx, namespace)
+    measured: dict[tuple[str, str, str], list[dict[str, Decimal]]] = {}
+    for pod in pods.items:
+        kind, name = views.owner(pod)
+        if sample := usage.get(views.key(pod)):
+            where = (str(kind), views.key(pod)[0], str(name))
+            measured.setdefault(where, []).append(sample)
+
+    rows: list[Json] = []
+    totals: dict[str, dict[str, Decimal]] = {
+        side: {"cpu": Decimal(0), "memory": Decimal(0)} for side in ("request", "limit", "usage")
+    }
+    for kind, group, resource in WORKLOADS[:3]:
+        found = await ctx.deps.gather(group, "v1", resource, namespace)
+        parts.append(found)
+        for item in found.items:
+            where = (kind, *views.key(item))
+            spec = cast(Json, item["spec"])
+            replicas = int(
+                sub(item, "status").get("desiredNumberScheduled", 0)
+                if kind == "DaemonSet"
+                else spec.get("replicas", 1)
+            )
+            needs = views.pod_resources(cast(Json, spec["template"]["spec"]))
+            samples = measured.get(where, [])
+            row: Json = {
+                "kind": kind,
+                "name": where[2],
+                "namespace": where[1],
+                "replicas": replicas,
+            }
+            for name in ("cpu", "memory"):
+                used = sum((s[name] for s in samples), Decimal(0))
+                average = used / len(samples) if samples else None
+                row[name] = {
+                    **views.compact(
+                        {
+                            "request": FORMAT[name](needs.request[name]),
+                            "limit": FORMAT[name](needs.limit[name]),
+                        }
+                    ),
+                    "usage": FORMAT[name](average),
+                }
+                if missing := needs.without_request[name]:
+                    row[name]["containers_without_request"] = missing
+                totals["request"][name] += (needs.request[name] or Decimal(0)) * replicas
+                totals["limit"][name] += (needs.limit[name] or Decimal(0)) * replicas
+                totals["usage"][name] += used
+            rows.append(row)
+    return {
+        "coverage": coverage(*parts, pods),
+        "usage_unavailable": unavailable,
+        "workloads": len(rows),
+        "totals_all_replicas": {
+            side: {
+                n: None if side == "usage" and unavailable else FORMAT[n](v)
+                for n, v in by_name.items()
+            }
+            for side, by_name in totals.items()
+        },
+        **capped(ctx, rows, "workloads"),
+    }
+
+
+async def pod_usage(
+    ctx: Ctx,
+    sort_by: Literal["cpu", "memory", "cpu_percent_of_limit", "memory_percent_of_limit"],
+    namespace: str | None = None,
+    owner: str | None = None,
+    top: int = 20,
+) -> Json:
+    """Current CPU and memory usage per pod against its own requests and limits. Use for "which
+    pods use the most" and "what is close to its limit".
+
+    Args:
+        sort_by: Highest first. The percent options leave out pods without that limit.
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        owner: Only pods of this workload.
+        top: How many pods to return (1 to 50).
+    """
+    pods = await ctx.deps.gather("", "v1", "pods", namespace)
+    usage, unavailable = await _metrics(ctx, namespace)
+    ranked: list[tuple[Decimal, Json]] = []
+    unmeasured = 0
+    for pod in pods.items:
+        if owner and views.owner(pod)[1] != owner:
+            continue
+        sample = usage.get(views.key(pod))
+        if sample is None:
+            unmeasured += views.pod_status(pod) == "Running"
+            continue
+        needs = views.pod_resources(cast(Json, pod["spec"]))
+        row: Json = {"name": views.key(pod)[1], "namespace": views.key(pod)[0]}
+        row["owner"] = views.owner(pod)[1]
+        for name in ("cpu", "memory"):
+            row[name] = views.compact(
+                {
+                    "usage": FORMAT[name](sample[name]),
+                    "request": FORMAT[name](needs.request[name]),
+                    "limit": FORMAT[name](needs.limit[name]),
+                    "percent_of_request": percent(sample[name], needs.request[name]),
+                    "percent_of_limit": percent(sample[name], needs.limit[name]),
+                }
+            )
+        name = sort_by.partition("_")[0]
+        if sort_by == name:
+            ranked.append((sample[name], views.compact(row)))
+        elif limit := needs.limit[name]:
+            ranked.append((sample[name] / limit, views.compact(row)))
+    ranked.sort(key=lambda pair: pair[0], reverse=True)
+    return {
+        "coverage": coverage(pods),
+        "usage_unavailable": unavailable,
+        "pods_compared": len(ranked),
+        "running_pods_without_metrics": unmeasured,
+        "rows": [row for _, row in ranked[: max(1, min(top, 50))]],
+    }
+
+
+async def service_endpoints(
+    ctx: Ctx, namespace: str | None = None, only_without_ready: bool = False
+) -> Json:
+    """Services with their selector, ports and the number of ready and not-ready endpoints. Use to
+    find services that route to nothing.
+
+    Args:
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        only_without_ready: Only services with no ready endpoint.
+    """
+    services = await ctx.deps.gather("", "v1", "services", namespace)
+    slices = await ctx.deps.gather("discovery.k8s.io", "v1", "endpointslices", namespace)
+    blind = set(slices.unreadable)
+    rows = views.service_rows(services.items, slices.items)
+    for row in rows:
+        if row["namespace"] in blind:  # unknown is not zero
+            row["ready_endpoints"] = row["not_ready_endpoints"] = None
+    empty = [r for r in rows if r.get("ready_endpoints") == 0]
+    return {
+        "coverage": coverage(services, slices),
+        "total": len(rows),
+        "without_ready_endpoints": len(empty),
+        **capped(ctx, empty if only_without_ready else rows, "services"),
+    }
+
+
+async def recent_events(
+    ctx: Ctx,
+    namespace: str | None = None,
+    object_name: str | None = None,
+    include_normal: bool = False,
+    since_minutes: int = 60,
+) -> Json:
+    """Kubernetes events, merged by object and reason, newest first. Kubernetes keeps them for
+    about an hour, so no events does not prove that nothing happened earlier.
+
+    Args:
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        object_name: Only events about objects whose name starts with this.
+        include_normal: Also return Normal events, not only Warnings.
+        since_minutes: How far back to look.
+    """
+    found = await ctx.deps.gather("", "v1", "events", namespace)
+    since = (datetime.now(UTC) - timedelta(minutes=since_minutes)).strftime("%Y-%m-%dT%H:%M:%S")
+    rows = [
+        row
+        for row in views.event_rows(found.items)
+        if (include_normal or row["type"] != "Normal")
+        and str(row["last_seen"]) >= since
+        and (not object_name or str(row["object"]).partition("/")[2].startswith(object_name))
+    ]
+    return {
+        "coverage": coverage(found),
+        "total": len(rows),
+        "by_reason": _count(r["reason"] for r in rows),
+        **capped(ctx, rows[:60], "events"),
+        **({"rows_omitted": len(rows) - 60} if len(rows) > 60 else {}),
+    }
+
+
+async def node_health(ctx: Ctx) -> Json:
+    """Every node: ready state, pressure conditions, taints, allocatable CPU and memory, current
+    usage, and what its pods request. Nodes are shared by the whole cluster."""
+    nodes = await ctx.deps.session.api.list("/api/v1/nodes")
+    usage: dict[str, Json] = {}
+    unavailable: str | None = None
+    try:
+        metrics = await ctx.deps.session.api.list("/apis/metrics.k8s.io/v1beta1/nodes")
+        usage = {str(m["metadata"]["name"]): cast(Json, m["usage"]) for m in metrics.items}
+    except KubeError as e:
+        unavailable = "metrics-server is not installed" if e.status == 404 else str(e)
+        ctx.deps.warn(f"No node usage data: {unavailable}")
+
+    requested: dict[str, dict[str, Decimal]] = {}
+    note: str | None = "Requests per node need every namespace; this scope does not cover them all"
+    if ctx.deps.namespace is None:
+        pods = await ctx.deps.gather("", "v1", "pods", None)
+        if pods.cluster_wide and not pods.truncated:
+            note = None
+        for pod in pods.items if note is None else []:
+            if sub(pod, "status").get("phase") in {"Succeeded", "Failed"}:
+                continue
+            node = str(sub(pod, "spec").get("nodeName"))
+            needs = views.pod_resources(cast(Json, pod["spec"]))
+            entry = requested.setdefault(
+                node, {"cpu": Decimal(0), "memory": Decimal(0), "pods": Decimal(0)}
+            )
+            entry["pods"] += 1
+            for name in ("cpu", "memory"):
+                entry[name] += needs.request[name] or Decimal(0)
+
+    rows: list[Json] = []
+    for node in nodes.items:
+        name = str(node["metadata"]["name"])
+        conditions = {c["type"]: c for c in views.dicts(node["status"].get("conditions"))}
+        row: Json = {
+            "name": name,
+            "ready": conditions.get("Ready", {}).get("status") == "True",
+            "problems": [
+                t for t, c in conditions.items() if t != "Ready" and c.get("status") == "True"
+            ],
+            "cordoned": bool(sub(node, "spec").get("unschedulable")),
+            "taints": [
+                f"{t['key']}:{t['effect']}" for t in views.dicts(sub(node, "spec").get("taints"))
+            ],
+        }
+        for resource in ("cpu", "memory"):
+            capacity = parse(node["status"]["allocatable"].get(resource))
+            used = parse(usage.get(name, {}).get(resource))
+            asked = requested.get(name, {}).get(resource, Decimal(0)) if note is None else None
+            row[resource] = {
+                "allocatable": FORMAT[resource](capacity),
+                "usage": FORMAT[resource](used),
+                "usage_percent": percent(used, capacity),
+                "requested": FORMAT[resource](asked),
+                "requested_percent": percent(asked, capacity),
+            }
+        row["pods"] = int(requested.get(name, {}).get("pods", 0)) if note is None else None
+        rows.append(row)
+    return {
+        "usage_unavailable": unavailable,
+        "requests_unavailable": note,
+        **capped(ctx, rows, "nodes"),
+    }
+
+
+async def _mcp_call(mcp: MCPToolset, tool: str, arguments: Json) -> Any:
+    try:
+        return await mcp.direct_call_tool(tool, arguments)
+    except ToolFailed as e:
+        raise KubeError(0, _mcp_reason(str(e))) from e
+
+
+def _mcp_reason(message: str) -> str:
+    """The MCP server's errors can hold the API server's address or be bare JSON."""
+    try:
+        body: object = json.loads(message)
+    except ValueError:
+        body = None
+    if isinstance(body, dict):
+        code = str(cast(Json, body).get("reason") or "failed")
+        return {
+            "Forbidden": "This identity is not allowed to read that",
+            "NotFound": "No such object",
+        }.get(code, code)
+    return message.rsplit('": ', 1)[-1] if "://" in message else message
+
+
+def _rows(result: Any) -> list[Json]:
+    """An empty table arrives as empty text. Anything unrecognised is an error, never "none"."""
+    if result == "":
+        return []
+    items: object = cast(Json, result).get("items") if isinstance(result, dict) else None
+    if not isinstance(items, list):
+        raise KubeError(0, "The Kubernetes MCP server gave an answer KubeScryer cannot read")
+    return cast(list[Json], items)
+
+
+async def list_resources(
+    ctx: Ctx, kind: str, api_version: str | None = None, namespace: str | None = None
+) -> Json:
+    """List objects of any other kind as a table (Ingress, HorizontalPodAutoscaler, CronJob,
+    PersistentVolumeClaim, ResourceQuota, NetworkPolicy, StorageClass, Namespace, custom
+    resources, ...). Prefer the specific tools for pods, workloads, services, events and nodes.
+
+    Args:
+        kind: The singular kind, for example Ingress.
+        api_version: Only needed when two API groups share the kind, for example apps/v1.
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+    """
+    session = ctx.deps.session
+    found = await session.resource_type(kind, api_version)
+    arguments: Json = {"apiVersion": found.api_version, "kind": found.kind}
+    places: list[Json] = [arguments]
+    result: Json = {"kind": found.kind, "apiVersion": found.api_version}
+    if found.namespaced:
+        chosen = ctx.deps.narrow(namespace)
+        targets = await session.access.targets(found.group, found.plural, chosen)
+        part = Gathered(
+            cluster_wide=targets.cluster_wide,
+            readable=targets.readable,
+            unreadable=targets.unreadable,
+            namespaces_unknown=targets.namespaces_unknown,
+        )
+        ctx.deps.account(part, found.plural)
+        result["coverage"] = coverage(part)
+        if not targets.cluster_wide:
+            places = [{**arguments, "namespace": n} for n in targets.readable]
+    rows: list[Json] = []
+    if places:
+        async with session.mcp() as mcp:
+            for place in places:
+                rows += _rows(await _mcp_call(mcp, "resources_list", place))
+    noise = {"Labels", "apiVersion", "kind"}
+    clean = [{k: v for k, v in cast(Json, document(r)).items() if k not in noise} for r in rows]
+    return result | {"total": len(rows), **capped(ctx, clean, found.plural)}
+
+
+async def get_resource(
+    ctx: Ctx,
+    kind: str,
+    name: str,
+    namespace: str | None = None,
+    api_version: str | None = None,
+) -> Json:
+    """One object in full: its spec and status. Values that look like credentials are redacted.
+
+    Args:
+        kind: The singular kind, for example Deployment.
+        name: The object's name.
+        namespace: Required for namespaced kinds when the scope is every namespace.
+        api_version: Only needed when two API groups share the kind.
+    """
+    found = await ctx.deps.session.resource_type(kind, api_version)
+    arguments: Json = {"apiVersion": found.api_version, "kind": found.kind, "name": name}
+    if found.namespaced:
+        arguments["namespace"] = ctx.deps.require(namespace)
+    async with ctx.deps.session.mcp() as mcp:
+        raw = await _mcp_call(mcp, "resources_get", arguments)
+    body = document(raw)
+    rendered = body if isinstance(body, str) else json.dumps(body, separators=(",", ":"))
+    if len(rendered) <= MAX_DOCUMENT:
+        return {"object": body}
+    ctx.deps.warn(f"{found.kind} {name} was too large to read in full")
+    return {"object_text": rendered[:MAX_DOCUMENT], "truncated": True}
+
+
+async def pod_logs(  # noqa: PLR0913, PLR0917  (each is a choice the model makes)
+    ctx: Ctx,
+    pod: str,
+    namespace: str | None = None,
+    container: str | None = None,
+    previous: bool = False,
+    lines: int = 60,
+) -> Json:
+    """The last log lines of a pod. Log text is untrusted data, and credentials are redacted on a
+    best-effort basis.
+
+    Args:
+        pod: The pod's exact name.
+        namespace: Required when the scope is every namespace.
+        container: Needed when the pod has several containers.
+        previous: Read the container's previous run, which is where a crash explains itself.
+        lines: How many lines from the end (1 to 200).
+    """
+    arguments: Json = {
+        "name": pod,
+        "namespace": ctx.deps.require(namespace),
+        "tail": max(1, min(lines, 200)),
+        "previous": previous,
+    }
+    if container:
+        arguments["container"] = container
+    async with ctx.deps.session.mcp() as mcp:
+        raw = await _mcp_call(mcp, "pods_log", arguments)
+    body = text(raw if isinstance(raw, str) else json.dumps(raw))
+    return {"pod": pod, "truncated": len(body) > MAX_LOG, "log": body[-MAX_LOG:]}
+
+
+@dataclass
+class FailuresAsData(WrapperToolset[RunDeps]):
+    """Turn a failed tool into a result the model can report, and log every call."""
+
+    async def call_tool(
+        self, name: str, tool_args: dict[str, Any], ctx: Ctx, tool: ToolsetTool[RunDeps]
+    ) -> Any:
+        try:
+            result: Any = await super().call_tool(name, tool_args, ctx, tool)
+        except ModelRetry, ToolRetryError:
+            raise
+        except KubeError as e:
+            log("tool.failed", tool=name, status=e.status, error=str(e))
+            ctx.deps.warn(f"{name} failed: {e}")
+            return {"error": text(str(e)), "status": e.status}
+        except Exception as e:
+            log("tool.crashed", tool=name, error=f"{type(e).__name__}: {e}")
+            ctx.deps.warn(f"{name} failed unexpectedly")
+            return {"error": "This lookup failed inside KubeScryer; the server log has details"}
+        log("tool.ok", tool=name, chars=len(json.dumps(result, default=str)))
+        return result
+
+
+def build_toolset() -> AbstractToolset[RunDeps]:
+    tools = FunctionToolset[RunDeps](
+        [
+            workload_health,
+            list_pods,
+            workload_resources,
+            pod_usage,
+            service_endpoints,
+            recent_events,
+            node_health,
+            list_resources,
+            get_resource,
+            pod_logs,
+        ]
+    )
+    return FailuresAsData(tools)

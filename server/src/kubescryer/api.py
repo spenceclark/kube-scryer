@@ -2,6 +2,7 @@
 
 import time
 from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
 from typing import Annotated, Any
 
 from ag_ui.core import BaseEvent, UserMessage
@@ -22,17 +23,20 @@ from kubescryer.agent import (
     build_agent,
     model_settings,
 )
+from kubescryer.cluster.client import KubeError
 from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
+from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
 from kubescryer.log import log
 from kubescryer.security import LocalOnlyMiddleware
 from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
+from kubescryer.tools import RunDeps
 from kubescryer.turns import TurnRecorder
 
 ALL_NAMESPACES = "All"  # cannot clash: real namespace names are lower case
 MAX_QUESTION = 8_000
 
-type ModelSource = Callable[[], str | Model]
+type Connect = Callable[[Cluster], ClusterSession]
 
 
 class ThreadOut(BaseModel):
@@ -87,6 +91,17 @@ class Meta(BaseModel):
     threads: dict[str, ThreadMeta]
 
 
+class NamespaceInfo(BaseModel):
+    name: str
+    readable: bool
+
+
+class ClusterInfo(BaseModel):
+    cluster_wide: bool
+    namespaces: list[NamespaceInfo]
+    namespaces_complete: bool
+
+
 class ScopeHeaders(BaseModel):
     context: str
     namespace: str
@@ -129,15 +144,61 @@ def scoped_question(question: str, thread: Thread, now: float) -> str:
     )
 
 
+@dataclass(frozen=True)
+class Turn:
+    """What came before a run: the displayed messages, the new question, the model's history."""
+
+    earlier: list[Message]
+    asked: Message
+    history: list[ModelMessage]
+
+
 class Backend:
     """Shared state behind the routes."""
 
-    def __init__(self, settings: Settings, model: str | Model | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        model: str | Model | None = None,
+        connect: Connect | None = None,
+    ) -> None:
         self.settings = settings
         self.model = model or settings.model
         self.store = Store(settings.database)
         self.clusters = ClusterRegistry(settings.clusters_dir)
         self.active: set[str] = set()  # threads with a run in progress
+        self._connect = connect or self._open_session
+        self._sessions: dict[str, tuple[Cluster, ClusterSession]] = {}
+
+    def _open_session(self, cluster: Cluster) -> ClusterSession:
+        return ClusterSession(cluster, self.settings.mcp_binary, self.settings.home / "mcp")
+
+    async def session(self, name: str) -> ClusterSession:
+        """A checked connection. A re-registered cluster gets a new one."""
+        cluster = self.cluster(name)
+        known = self._sessions.get(name)
+        try:
+            session = known[1] if known and known[0] == cluster else self._connect(cluster)
+            await session.check()
+        except ClusterError as e:
+            raise HTTPException(403, str(e)) from e
+        except KubeError as e:
+            raise HTTPException(502, f"{name}: {e}") from e
+        self._sessions[name] = (cluster, session)
+        return session
+
+    async def cluster_info(self, name: str) -> ClusterInfo:
+        session = await self.session(name)
+        try:
+            names, complete = await session.access.namespaces()
+            targets = await session.access.targets("", "pods", None)
+        except KubeError as e:
+            raise HTTPException(502, f"{name}: {e}") from e
+        return ClusterInfo(
+            cluster_wide=targets.cluster_wide,
+            namespaces=[NamespaceInfo(name=n, readable=n not in targets.unreadable) for n in names],
+            namespaces_complete=complete,
+        )
 
     def thread(self, thread_id: str) -> Thread:
         thread = self.store.get_thread(thread_id)
@@ -155,7 +216,7 @@ class Backend:
         return cluster
 
     async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
-        adapter = await SafeAdapter[None, str].from_request(
+        adapter = await SafeAdapter[RunDeps, str].from_request(
             request,
             agent=build_agent(self.model, model_settings(self.settings.model)),
             manage_message_history="server",
@@ -166,7 +227,6 @@ class Backend:
             raise HTTPException(
                 409, f"This conversation is bound to {thread.context} / {thread.namespace}"
             )
-        self.cluster(thread.context)
         if thread.context not in self.store.acknowledged(self.settings.model):
             raise HTTPException(403, "Confirm sending this cluster's data to the model first")
         if thread.id in self.active:
@@ -176,6 +236,10 @@ class Backend:
             raise HTTPException(400, "Expected a question")
         if len(last.content) > MAX_QUESTION:
             raise HTTPException(400, "The question is too long")
+        namespace = None if thread.namespace == ALL_NAMESPACES else thread.namespace
+        deps = RunDeps(await self.session(thread.context), namespace)
+        if thread.id in self.active:  # checked again: connecting gave others a chance to start
+            raise HTTPException(409, "This conversation is still answering")
 
         earlier = self.store.get_messages(thread.id)
         history = _history(self.store.get_model_history(thread.id))
@@ -183,15 +247,16 @@ class Backend:
         run = self.store.start_run(thread.id, self.settings.model)
         last.content = scoped_question(last.content, thread, run.started_at)
         adapter.run_input.messages = [last]
-        return adapter.streaming_response(self._stream(adapter, run, earlier, asked, history))
+        return adapter.streaming_response(
+            self._stream(adapter, deps, run, Turn(earlier, asked, history))
+        )
 
     async def _stream(
         self,
-        adapter: AGUIAdapter[None, str],
+        adapter: AGUIAdapter[RunDeps, str],
+        deps: RunDeps,
         run: Run,
-        earlier: list[Message],
-        asked: Message,
-        history: list[ModelMessage],
+        turn: Turn,
     ) -> AsyncIterator[BaseEvent]:
         """Run the agent, and store the turn however it ends: complete, failed or cancelled."""
         recorder = TurnRecorder()
@@ -214,7 +279,8 @@ class Backend:
         log("run.start", run=run.id)
         try:
             async for event in adapter.run_stream(
-                message_history=history,
+                message_history=turn.history,
+                deps=deps,
                 usage_limits=USAGE_LIMITS,
                 timeout=RUN_TIMEOUT_SECONDS,
                 on_complete=on_complete,
@@ -224,18 +290,21 @@ class Backend:
             status = "error" if recorder.failed or new_history is None else "complete"
         finally:
             self.active.discard(run.thread_id)
-            turn = recorder.finish()
+            answer = recorder.finish()
             if new_history is None:
                 # No final result to store, so continue from what the user saw.
-                new_history = _rebuilt_history(history, [asked, *turn])
+                new_history = _rebuilt_history(turn.history, [turn.asked, *answer])
             run.status = status
             run.finished_at = time.time()
-            self.store.save_turn(run, [*earlier, asked, *turn], new_history)
+            run.warnings = deps.warnings
+            self.store.save_turn(run, [*turn.earlier, turn.asked, *answer], new_history)
             log("run.end", run=run.id, status=status, usage=run.usage and run.usage.model_dump())
 
 
-def create_app(settings: Settings, model: str | Model | None = None) -> FastAPI:
-    backend = Backend(settings, model)
+def create_app(
+    settings: Settings, model: str | Model | None = None, connect: Connect | None = None
+) -> FastAPI:
+    backend = Backend(settings, model, connect)
     store = backend.store
     app = FastAPI(title="KubeScryer", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(LocalOnlyMiddleware, port=settings.port)
@@ -295,6 +364,10 @@ def create_app(settings: Settings, model: str | Model | None = None) -> FastAPI:
             threads=threads,
         )
 
+    @app.get("/api/clusters/{name}")
+    async def cluster_info(name: str) -> ClusterInfo:
+        return await backend.cluster_info(name)
+
     @app.post("/api/clusters/{name}/acknowledge", status_code=204)
     def acknowledge(name: str) -> None:
         backend.cluster(name)
@@ -332,7 +405,7 @@ def create_app(settings: Settings, model: str | Model | None = None) -> FastAPI:
         return await backend.chat(request, scope)
 
     _ = (list_threads, create_thread, get_messages, update_thread, delete_thread, meta)
-    _ = (acknowledge, move_thread, create_project, rename_project, delete_project)
+    _ = (cluster_info, acknowledge, move_thread, create_project, rename_project, delete_project)
     _ = (create_pin, delete_pin, chat)
 
     if settings.web_dist.is_dir():

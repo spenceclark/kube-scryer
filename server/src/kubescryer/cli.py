@@ -1,6 +1,7 @@
 """Command line: run the app and manage which clusters it may read."""
 
 import argparse
+import logging
 import os
 import sys
 import threading
@@ -10,12 +11,14 @@ from pathlib import Path
 import uvicorn
 
 from kubescryer.api import create_app
+from kubescryer.cluster.identity import create_identity, manifests_text
 from kubescryer.cluster.registry import ClusterError, ClusterRegistry, read_context
 from kubescryer.config import Settings, load_user_api_key
 
 
 def _serve(args: argparse.Namespace, settings: Settings) -> None:
     load_user_api_key()
+    logging.getLogger("fastmcp").setLevel(logging.CRITICAL)  # it repeats every refused call
     os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
     os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
     if not settings.web_dist.is_dir():
@@ -43,6 +46,23 @@ def _clusters_remove(args: argparse.Namespace, settings: Settings) -> None:
     print(f"Removed {args.name}" if removed else f"{args.name} is not registered")
 
 
+def _identity_create(args: argparse.Namespace, _settings: Settings) -> None:
+    if args.dry_run:
+        print(manifests_text(args.namespace))
+        return
+    scope = ", ".join(args.namespace) if args.namespace else "every namespace"
+    print(
+        f"This creates the read-only identity `kubescryer` in context {args.context} "
+        f"({scope}). It can read neither Secrets nor ConfigMaps."
+    )
+    if not args.yes and input("Create it? [y/N] ").strip().lower() != "y":
+        sys.exit("Nothing was changed.")
+    source = Path(args.kubeconfig).expanduser().resolve()
+    written = create_identity(source, args.context, args.namespace, Path.cwd())
+    print(f"Wrote {written.name}. It holds a token, so keep it out of git. Next:")
+    print(f"  kubescryer clusters add {written.name}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kubescryer", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -62,6 +82,19 @@ def build_parser() -> argparse.ArgumentParser:
     remove = actions.add_parser("remove")
     remove.add_argument("name")
     remove.set_defaults(run=_clusters_remove)
+
+    identity = commands.add_parser("identity", help="the read-only identity KubeScryer uses")
+    create = identity.add_subparsers(required=True).add_parser(
+        "create", help="create it with kubectl, using your own admin access once"
+    )
+    create.add_argument("--kubeconfig", required=True, help="your own kubeconfig, only read")
+    create.add_argument("--context", required=True)
+    create.add_argument(
+        "--namespace", action="append", default=[], help="repeat to allow only these namespaces"
+    )
+    create.add_argument("--dry-run", action="store_true", help="print the manifests and stop")
+    create.add_argument("--yes", action="store_true", help="do not ask for confirmation")
+    create.set_defaults(run=_identity_create)
     return parser
 
 

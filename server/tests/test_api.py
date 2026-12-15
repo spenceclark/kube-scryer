@@ -14,6 +14,7 @@ from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from tests.conftest import sse_events
+from tests.fake_cluster import FakeCluster
 
 SCOPE = {"X-KS-Context": "demo", "X-KS-Namespace": "shop"}
 BASE = "http://127.0.0.1:8765"
@@ -46,7 +47,8 @@ def script() -> Script:
 
 @pytest.fixture
 def app(settings: Settings, script: Script) -> FastAPI:
-    return create_app(settings, FunctionModel(stream_function=script.stream))
+    model = FunctionModel(stream_function=script.stream)
+    return create_app(settings, model, connect=FakeCluster({"shop"}).session)
 
 
 def backend(app: FastAPI) -> Backend:
@@ -173,6 +175,12 @@ async def test_scope_and_acknowledgement_are_enforced(
     other = {**SCOPE, "X-KS-Namespace": "platform"}
     assert (await client.post("/api/chat", json=ask, headers=other)).status_code == 409
     assert script.seen == []
+
+
+async def test_cluster_info_shows_what_is_readable(client: httpx.AsyncClient) -> None:
+    info = (await client.get("/api/clusters/demo")).json()
+    assert info["cluster_wide"] is False
+    assert [n["name"] for n in info["namespaces"] if n["readable"]] == ["shop"]
 
 
 async def test_other_sites_are_refused(app: FastAPI) -> None:
