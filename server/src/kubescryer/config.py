@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+MCP_SERVER = "kubernetes-mcp-server.exe" if os.name == "nt" else "kubernetes-mcp-server"
 
 
 def _env_path(name: str, default: Path) -> Path:
@@ -26,7 +27,7 @@ class Settings:
     web_dist: Path = field(default_factory=lambda: _env_path("KS_WEB_DIST", REPO / "web" / "dist"))
     mcp_binary: Path = field(
         default_factory=lambda: _env_path(
-            "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / "kubernetes-mcp-server.exe"
+            "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / MCP_SERVER
         )
     )
     host: str = "127.0.0.1"

@@ -1,6 +1,7 @@
 import { useThread, useThreadList } from "@openuidev/react-headless";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { request, type ClusterInfo, type Run } from "./api";
+import { droppedParts } from "./dropped";
 import { useAskInNewThread, useMeta } from "./meta";
 import { ALL, setScope, useScope } from "./scope";
 
@@ -94,18 +95,32 @@ export function Provenance() {
   const { meta } = useMeta();
   const id = useThreadList((s) => s.selectedThreadId);
   const isRunning = useThread((s) => s.isRunning);
+  const messages = useThread((s) => s.messages);
+  const dropped = useMemo(
+    () =>
+      isRunning
+        ? []
+        : messages.flatMap((m) =>
+            m.role === "assistant" && typeof m.content === "string" ? droppedParts(m.content) : [],
+          ),
+    [isRunning, messages],
+  );
   const entry = id ? meta?.threads[id] : undefined;
   const last = entry?.runs.at(-1);
   if (!entry || !last || isRunning) return null;
+  const warnings = [...last.warnings];
+  if (dropped.length > 0) {
+    warnings.push(`Parts of this answer could not be displayed: ${dropped.join(", ")}`);
+  }
   return (
     <div className="ks-provenance">
       <span title={runDetails(last)}>Snapshot from {clock(last.started_at)}</span>
       {ENDED[last.status] && <span className="ks-warn-text">{ENDED[last.status]}</span>}
-      {last.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <details className="ks-warnings">
-          <summary>⚠ Incomplete data ({last.warnings.length})</summary>
+          <summary>⚠ Incomplete ({warnings.length})</summary>
           <ul>
-            {last.warnings.map((w) => (
+            {warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
           </ul>

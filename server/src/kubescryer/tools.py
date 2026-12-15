@@ -26,6 +26,13 @@ from kubescryer.log import log
 MAX_ROWS = 150
 MAX_DOCUMENT = 12_000
 MAX_LOG = 8_000
+BAD_REQUEST = 400
+# Sent with every result. Instructions alone rarely stop the model from gathering everything first;
+# with this hint about half of the multi-part answers arrive section by section.
+NEXT_STEP = (
+    "The user is waiting. If this result answers a part of the question, write the openui-lang "
+    "program for that part NOW, before calling another tool."
+)
 FORMAT: dict[str, Callable[[Decimal | None], str | None]] = {
     "cpu": format_cpu,
     "memory": format_memory,
@@ -73,7 +80,7 @@ class RunDeps:
     def require(self, namespace: str | None) -> str:
         if chosen := self.narrow(namespace):
             return chosen
-        raise KubeError(400, "Name the namespace: the scope is every namespace")
+        raise KubeError(BAD_REQUEST, "Name the namespace: the scope is every namespace")
 
     async def gather(
         self, group: str, version: str, resource: str, namespace: str | None
@@ -152,6 +159,7 @@ async def workload_health(
         "coverage": coverage(*parts),
         "total": len(rows),
         "unhealthy": len(unhealthy),
+        "short_of_replicas": sum(r.get("available", 0) < r.get("desired", 0) for r in rows),
         "total_by_kind": _count(r["kind"] for r in rows),
         **capped(ctx, shown, "workloads"),
     }
@@ -178,6 +186,7 @@ async def list_pods(
     return {
         "coverage": coverage(found),
         "total": len(rows),
+        "ready": sum(bool(r["ready"]) for r in rows),
         "problems": len(problems),
         "by_status": _count(r["status"] for r in rows),
         **capped(ctx, shown, "pods"),
@@ -250,6 +259,8 @@ async def workload_resources(ctx: Ctx, namespace: str | None = None) -> Json:
                     ),
                     "usage": FORMAT[name](average),
                 }
+                if average is not None and needs.limit[name]:
+                    row[name]["usage_percent_of_limit"] = percent(average, needs.limit[name])
                 if missing := needs.without_request[name]:
                     row[name]["containers_without_request"] = missing
                 totals["request"][name] += (needs.request[name] or Decimal(0)) * replicas
@@ -598,14 +609,15 @@ class FailuresAsData(WrapperToolset[RunDeps]):
             raise
         except KubeError as e:
             log("tool.failed", tool=name, status=e.status, error=str(e))
-            ctx.deps.warn(f"{name} failed: {e}")
+            if e.status != BAD_REQUEST:  # the model's own slip, which it can correct
+                ctx.deps.warn(f"{name} failed: {e}")
             return {"error": text(str(e)), "status": e.status}
         except Exception as e:
             log("tool.crashed", tool=name, error=f"{type(e).__name__}: {e}")
             ctx.deps.warn(f"{name} failed unexpectedly")
             return {"error": "This lookup failed inside KubeScryer; the server log has details"}
         log("tool.ok", tool=name, chars=len(json.dumps(result, default=str)))
-        return result
+        return {**result, "next_step": NEXT_STEP}
 
 
 def build_toolset() -> AbstractToolset[RunDeps]:

@@ -28,6 +28,7 @@ from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
 from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
 from kubescryer.log import log
+from kubescryer.sections import one_program_per_message
 from kubescryer.security import LocalOnlyMiddleware
 from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
 from kubescryer.tools import RunDeps
@@ -278,13 +279,14 @@ class Backend:
         self.active.add(run.thread_id)
         log("run.start", run=run.id)
         try:
-            async for event in adapter.run_stream(
+            events = adapter.run_stream(
                 message_history=turn.history,
                 deps=deps,
                 usage_limits=USAGE_LIMITS,
                 timeout=RUN_TIMEOUT_SECONDS,
                 on_complete=on_complete,
-            ):
+            )
+            async for event in one_program_per_message(events):
                 recorder.record(event)
                 yield event
             status = "error" if recorder.failed or new_history is None else "complete"

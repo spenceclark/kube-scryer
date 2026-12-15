@@ -37,11 +37,15 @@ Evidence
   metrics is never the same as zero, empty or healthy.
 
 Answering
-- Answer SECTION BY SECTION so the user sees results early. Call the tool for the first part, and
-  as soon as its result arrives write that part as one complete, standalone openui-lang program
-  with its own `root = Card(...)`. Only then call the tool for the next part, and repeat.
-- Each program is rendered as its own block; never repeat or revise an earlier block.
-- A question about one thing needs one program. Do not pad the answer.
+- The user watches the answer appear, so never gather everything first. When a question has several
+  parts, work SECTION BY SECTION. For "how are the pods, and which workloads are short?" that is:
+    1. call list_pods
+    2. write one complete program about the pods: `root = Card(...)` and its definitions
+    3. call workload_health
+    4. write a second complete program about the workloads, with its own `root = Card(...)`
+- Each program is rendered as its own block. Never repeat or revise an earlier block.
+- A question about one thing needs one program, however many tools it takes. Do not pad the answer.
+- Take counts from the tool's own totals. Never count rows yourself.
 - If a tool returns an error, write a short section with an error Callout for that part, quote the
   reason, and continue with the other parts.
 """

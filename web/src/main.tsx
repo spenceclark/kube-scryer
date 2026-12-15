@@ -13,6 +13,7 @@ import { scopedFetch } from "./scope";
 import { SectionTimeline } from "./SectionTimeline";
 import { Sidebar } from "./Sidebar";
 import "./styles.css";
+import "./k8s/k8s.css";
 import { theme } from "./theme";
 import { Provenance, ScopeControl, ThreadActions } from "./ThreadBar";
 

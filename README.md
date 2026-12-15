@@ -10,3 +10,57 @@ A local, read-only Kubernetes explorer: ask a natural-language question about a 
 - Spikes: [spikes/](spikes/), one folder per spike, each with its own README and verdict.
 - Spike decision summary: [spikes/DECISION.md](spikes/DECISION.md)
 - Style guide and design tokens: [docs/style-guide.md](docs/style-guide.md)
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `ANTHROPIC_API_KEY` in your environment.
+
+1. **Build the web app and install the server.**
+
+   ```powershell
+   cd web; npm ci; npm run build
+   cd ../server; uv sync
+   ```
+
+2. **Install the Kubernetes MCP server**, v0.2.0, from its [release page](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0). Check the file against the sha256 shown there, then save it as `~/.kubescryer/bin/kubernetes-mcp-server.exe` (no `.exe` outside Windows), or point `KS_MCP_BIN` at it.
+
+3. **Create a read-only identity** in the cluster. This uses your own access once, through `kubectl`. Add `--dry-run` to see the manifests first, or `--namespace NAME` (repeatable) to limit it to some namespaces.
+
+   ```powershell
+   uv run kubescryer identity create --kubeconfig PATH --context NAME
+   uv run kubescryer clusters add NAME-kubescryer.kubeconfig
+   ```
+
+   That file holds a token, so delete it once the cluster is added. To revoke access, delete the `kubescryer` namespace.
+
+4. **Start it.** It listens on 127.0.0.1 only.
+
+   ```powershell
+   uv run kubescryer serve
+   ```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KS_MODEL` | `anthropic:claude-sonnet-5` | The model. Claude 5.5 models work, but hold back text after a tool call. |
+| `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
+| `KS_PORT` | `8765` | Port |
+| `KS_MCP_BIN` | `~/.kubescryer/bin/...` | Kubernetes MCP server |
+
+## What it can and cannot see
+
+- **Only the clusters you add.** `~/.kube/config` is never read.
+- **Read-only, checked.** KubeScryer refuses an identity that can write anything or read Secrets. Secrets and ConfigMaps are refused in code as well.
+- **Gaps are shown.** Access is checked before every list. Where the identity has no cluster-wide access, each namespace is read separately, and the ones it cannot read are named in the answer and under "Incomplete" in the header.
+- **Data goes to the model provider.** Names, statuses, events, object specs and log lines that a question needs are sent to the configured model. You confirm this once per cluster and model. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
+- **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens are stored next to it.
+
+## Develop
+
+```powershell
+cd server; uv run ruff format; uv run ruff check; uv run pyright; uv run pytest
+cd web; npm test; npm run build
+```
+
+The model's component prompt is generated from `web/src/library.ts`. After changing a component, run `npm run prompt` and commit `openui_prompt.txt`; the build fails when it is stale.
+
+`dev/kind-up.sh` starts a free local cluster with healthy and deliberately broken workloads, and writes read-only kubeconfigs to `dev/.local/`. `dev/kind-down.sh` removes it.
