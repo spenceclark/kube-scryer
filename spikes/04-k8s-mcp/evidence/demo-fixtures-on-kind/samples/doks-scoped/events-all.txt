@@ -1,0 +1,284 @@
+{
+ "columns": [
+  "Namespace",
+  "Timestamp",
+  "Type",
+  "Reason",
+  "InvolvedObject",
+  "Message"
+ ],
+ "items": [
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/frontend",
+   "Message": "deployments.apps \"frontend\" not found",
+   "Namespace": "shop",
+   "Reason": "FailedGetScale",
+   "Timestamp": "2026-12-15 16:09:57 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server could not find the requested resource (get pods.metrics.k8s.io)",
+   "Namespace": "shop",
+   "Reason": "FailedGetResourceMetric",
+   "Timestamp": "2026-12-15 16:09:57 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server could not find the requested resource (get pods.metrics.k8s.io)",
+   "Namespace": "shop",
+   "Reason": "FailedComputeMetricsReplicas",
+   "Timestamp": "2026-12-15 16:09:57 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-78b74599cd-v98vl",
+   "Message": "Successfully assigned shop/pinned-load-78b74599cd-v98vl to scryer-dry-control-plane",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-78b74599cd-v98vl",
+   "Message": "Pulling image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-78b74599cd-v98vl",
+   "Message": "Successfully pulled image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" in 2.668s (10.217s including waiting). Image size: 2221436 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:08:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-78b74599cd-v98vl",
+   "Message": "Created container: load",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:08:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-78b74599cd-v98vl",
+   "Message": "Started container load",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:08:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/pinned-load-78b74599cd",
+   "Message": "Created pod: pinned-load-78b74599cd-v98vl",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/pinned-load",
+   "Message": "Scaled up replica set pinned-load-78b74599cd from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-7dc476f56b-g9p5p",
+   "Message": "Successfully assigned shop/podinfo-pinned-7dc476f56b-g9p5p to scryer-dry-control-plane",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-7dc476f56b-g9p5p",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-7dc476f56b-g9p5p",
+   "Message": "Successfully pulled image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" in 7.637s (7.637s including waiting). Image size: 37120330 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:08:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-7dc476f56b-g9p5p",
+   "Message": "Created container: podinfo",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:08:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-7dc476f56b-g9p5p",
+   "Message": "Started container podinfo",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:08:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/podinfo-pinned-7dc476f56b",
+   "Message": "Created pod: podinfo-pinned-7dc476f56b-g9p5p",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/podinfo-pinned",
+   "Message": "Scaled up replica set podinfo-pinned-7dc476f56b from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/traffic-burst-29955850-b4vpw",
+   "Message": "Successfully assigned shop/traffic-burst-29955850-b4vpw to scryer-dry-control-plane",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/traffic-burst-29955850-b4vpw",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/traffic-burst-29955850-b4vpw",
+   "Message": "Created container: burst",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/traffic-burst-29955850-b4vpw",
+   "Message": "Started container burst",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Job/traffic-burst-29955850",
+   "Message": "Created pod: traffic-burst-29955850-b4vpw",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "CronJob/traffic-burst",
+   "Message": "Created job traffic-burst-29955850",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:10:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-7564ffd7bd-5l88t",
+   "Message": "Successfully assigned shop/uploads-7564ffd7bd-5l88t to scryer-dry-control-plane",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:08:08 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-7564ffd7bd-5l88t",
+   "Message": "Pulling image \"nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:08:08 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-7564ffd7bd-5l88t",
+   "Message": "Successfully pulled image \"nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\" in 3.744s (36.927s including waiting). Image size: 26013346 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:08:45 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-7564ffd7bd-5l88t",
+   "Message": "Created container: nginx",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:08:45 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-7564ffd7bd-5l88t",
+   "Message": "Started container nginx",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:08:45 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/uploads-7564ffd7bd",
+   "Message": "Created pod: uploads-7564ffd7bd-5l88t",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "waiting for first consumer to be created before binding",
+   "Namespace": "shop",
+   "Reason": "WaitForFirstConsumer",
+   "Timestamp": "2026-12-15 16:07:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.",
+   "Namespace": "shop",
+   "Reason": "ExternalProvisioning",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "External provisioner is provisioning volume for claim \"shop/uploads-data\"",
+   "Namespace": "shop",
+   "Reason": "Provisioning",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "Successfully provisioned volume pvc-ec0cb100-c471-4dbe-b535-5a95d7af5632",
+   "Namespace": "shop",
+   "Reason": "ProvisioningSucceeded",
+   "Timestamp": "2026-12-15 16:08:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/uploads",
+   "Message": "Scaled up replica set uploads-7564ffd7bd from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:07:58 +0000 GMT",
+   "Type": "Normal"
+  }
+ ]
+}

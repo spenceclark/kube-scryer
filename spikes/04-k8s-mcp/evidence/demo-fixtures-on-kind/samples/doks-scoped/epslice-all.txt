@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "AddressType": "IPv4",
+   "Age": "2m7s",
+   "Endpoints": "10.244.0.5",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=podinfo-pinned",
+   "Name": "podinfo-pinned-67lrm",
+   "Namespace": "shop",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m6s",
+   "Endpoints": "10.244.0.28",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=uploads",
+   "Name": "uploads-72jh4",
+   "Namespace": "shop",
+   "Ports": "80",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  }
+ ]
+}

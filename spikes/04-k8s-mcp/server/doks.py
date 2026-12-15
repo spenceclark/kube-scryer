@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import subprocess
 import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastmcp.client.transports import StdioTransport
@@ -28,7 +30,7 @@ from pydantic_ai.messages import ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.settings import ModelSettings
 
 MODEL = "anthropic:claude-sonnet-5"
-OUT = SPIKE / "evidence" / "doks"
+OUT = Path(os.environ.get("KS_OUT", str(SPIKE / "evidence" / "doks")))
 APPS, EPS = "apps/v1", "discovery.k8s.io/v1"
 Json = dict[str, Any]
 
@@ -127,6 +129,13 @@ async def call(s: ClientSession, tool: str, args: Json) -> tuple[bool, str, Any]
     return not res.is_error, text_of(res), structured
 
 
+def namespaces_in(sc: Any) -> list[str]:
+    """Namespaces a list result covers. A cluster-wide list that covers one is silently partial."""
+    rows = sc.get("items", []) if isinstance(sc, dict) else []
+    found = {str(i.get("Namespace") or i.get("namespace") or "") for i in rows}
+    return sorted(found - {""})
+
+
 async def list_all_pages(s: ClientSession, ns: str, limit: int) -> tuple[int, list[str]]:
     names: list[str] = []
     pages, token = 0, ""
@@ -173,11 +182,13 @@ async def probe(profile: str, column: int) -> Json:
                 "ms": ms,
                 "bytes": len(json.dumps(sc) if sc is not None else text),
                 "head": "" if ok else text[:200],
+                "namespaces": namespaces_in(sc),
             }
             rows.append(row)
             print(
                 f"{'PASS' if row['pass'] else 'FAIL'} {profile:14} {label:18} "
-                f"{'ok ' if ok else 'ERR'} {ms:7.1f}ms {row['bytes']:7}B {row['head'][:80]}"
+                f"{'ok ' if ok else 'ERR'} {ms:7.1f}ms {row['bytes']:7}B "
+                f"{(row['head'] or ','.join(row['namespaces']))[:80]}"
             )
         pages, names = await list_all_pages(s, "shop", 5)
         want = {p["metadata"]["name"] for p in kube_items("pods", "-n", "shop")}
@@ -305,7 +316,6 @@ async def ask(identity: str, qid: str) -> None:
 
 
 async def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
     mode, *ids = sys.argv[1:] or ["probe"]
     if mode == "probe":
         for column, profile in enumerate(DOKS_PROFILES):
@@ -323,4 +333,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
     asyncio.run(main())

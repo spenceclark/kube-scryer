@@ -33,7 +33,8 @@ This answers the design doc's section 6 gate. Of its three options (full SDK, re
 3. **Read-only identity.** It must come from Kubernetes RBAC, with a dedicated ServiceAccount and no Secret read. Spike 4 proved a context-escape is refused. Keep the real-context guard (never the user's current context by default).
 4. **Prompt/library drift.** Generate the OpenUI prompt in the build, and fail when it is stale.
 5. **Young dependencies.** OpenUI react-ui is 0.20 and react-lang is 1.3, and the slot APIs are 0.x. Pin versions, and keep our components and slots in our own folders.
-6. **Custom sidebar gotcha.** It must call `useThreadList().loadThreads()` on mount.
+6. **Silently partial cluster-wide lists.** With a namespace-scoped identity, the MCP server can answer an "all namespaces" call with only the default namespace's data and report success. The app must check access and fan out per namespace itself (spike 4 README, "Later finding").
+7. **Custom sidebar gotcha.** It must call `useThreadList().loadThreads()` on mount.
 
 ## Still to verify
 

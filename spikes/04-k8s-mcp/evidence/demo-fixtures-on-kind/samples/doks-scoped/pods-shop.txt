@@ -1,0 +1,73 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "items": [
+  {
+   "Age": "2m7s",
+   "IP": "10.244.0.6",
+   "Labels": "app=pinned-load,pod-template-hash=78b74599cd",
+   "Name": "pinned-load-78b74599cd-v98vl",
+   "Namespace": "shop",
+   "Node": "scryer-dry-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  },
+  {
+   "Age": "2m7s",
+   "IP": "10.244.0.5",
+   "Labels": "app=podinfo-pinned,pod-template-hash=7dc476f56b",
+   "Name": "podinfo-pinned-7dc476f56b-g9p5p",
+   "Namespace": "shop",
+   "Node": "scryer-dry-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  },
+  {
+   "Age": "4s",
+   "IP": "10.244.0.37",
+   "Labels": "batch.kubernetes.io/controller-uid=5263e857-bacd-4f2c-ae53-143083a3cf3e,batch.kubernetes.io/job-name=traffic-burst-29955850,controller-uid=5263e857-bacd-4f2c-ae53-143083a3cf3e,job-name=traffic-burst-29955850",
+   "Name": "traffic-burst-29955850-b4vpw",
+   "Namespace": "shop",
+   "Node": "scryer-dry-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  },
+  {
+   "Age": "2m6s",
+   "IP": "10.244.0.28",
+   "Labels": "app=uploads,pod-template-hash=7564ffd7bd",
+   "Name": "uploads-7564ffd7bd-5l88t",
+   "Namespace": "shop",
+   "Node": "scryer-dry-control-plane",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  }
+ ]
+}

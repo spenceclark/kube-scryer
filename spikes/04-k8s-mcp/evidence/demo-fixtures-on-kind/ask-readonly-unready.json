@@ -1,0 +1,126 @@
+{
+  "id": "unready",
+  "identity": "readonly",
+  "model": "anthropic:claude-sonnet-5",
+  "at": "2026-12-15T16:10:32+00:00",
+  "question": "Across the whole cluster, which namespaces have deployments that are not fully available? Give the deployment names per namespace.",
+  "answer": "## Namespaces with Deployments Not Fully Available\n\n**batch**\n- `quota-blocked` (0/1 ready)\n\n**chaos**\n- `bad-image` (0/1)\n- `crashloop` (0/1)\n- `missing-config` (0/1)\n- `missing-secret` (0/1)\n- `never-ready` (0/2)\n- `oom-hog` (0/1)\n- `pvc-pending` (0/1)\n- `unschedulable` (0/1)\n- `stuck-rollout` (2/2 ready, but Up-to-date=1 \u2014 stuck rollout with outdated replica due to bad image tag `podinfo:7.0.1-does-not-exist`)\n\nAll other namespaces (kube-system, local-path-storage, restricted, shop) have deployments that are fully available.",
+  "seconds": 4.3,
+  "requests": 2,
+  "input_tokens": 14226,
+  "output_tokens": 367,
+  "calls": [
+    {
+      "tool": "resources_list",
+      "args": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment"
+      }
+    },
+    {
+      "return_of": "resources_list",
+      "bytes": 5972,
+      "head": "{\"items\":[{\"Age\":\"2m31s\",\"Available\":0,\"Containers\":\"big\",\"Images\":\"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\",\"Label"
+    }
+  ],
+  "truth": {
+    "unready_deployments": {
+      "batch": {
+        "quota-blocked": "0/1"
+      },
+      "chaos": {
+        "bad-image": "0/1",
+        "missing-config": "0/1",
+        "missing-secret": "0/1",
+        "never-ready": "0/2",
+        "oom-hog": "0/1",
+        "pvc-pending": "0/1",
+        "unschedulable": "0/1"
+      }
+    },
+    "chaos_ready_endpoints": {
+      "never-ready": 0,
+      "orphan-svc": 0
+    },
+    "chaos_pod_reasons": {
+      "bad-image-76d886f7d6-zxdwm": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "best-effort-7d68cb8cdc-pdkw9": [
+        "Running"
+      ],
+      "crashloop-654cf64d4d-zssnj": [
+        "Running",
+        "Error"
+      ],
+      "flaky-cc9656cd7-245gl": [
+        "Running",
+        "Completed"
+      ],
+      "log-spammer-67c8f7664f-lft6c": [
+        "Running"
+      ],
+      "log-spammer-67c8f7664f-pbthg": [
+        "Running"
+      ],
+      "missing-config-65db7b5c9d-ghvzv": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "missing-secret-9b67bc47d-wz7pz": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "never-ready-58b65545cb-fdlhh": [
+        "Running"
+      ],
+      "never-ready-58b65545cb-qb4bt": [
+        "Running"
+      ],
+      "oom-hog-6dfb8c498c-qjg9j": [
+        "Running",
+        "Error",
+        "Error"
+      ],
+      "pvc-pending-687b9f86c4-z926g": [
+        "Pending"
+      ],
+      "stuck-rollout-54c87579dc-c8gt9": [
+        "Running"
+      ],
+      "stuck-rollout-54c87579dc-f8hr8": [
+        "Running"
+      ],
+      "stuck-rollout-64f88bc5cb-f26gf": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "stuck-rollout-trigger-gfnmt": [
+        "Succeeded",
+        "Completed"
+      ],
+      "unschedulable-5f46b59889-p2dzc": [
+        "Pending"
+      ]
+    },
+    "shop_top": [],
+    "shop_cpu_requests": {
+      "pinned-load-78b74599cd-v98vl": [
+        "10m"
+      ],
+      "podinfo-pinned-7dc476f56b-g9p5p": [
+        "5m"
+      ],
+      "traffic-burst-29955850-b4vpw": [
+        "50m"
+      ],
+      "uploads-7564ffd7bd-5l88t": [
+        "10m"
+      ]
+    },
+    "restricted_pods": [
+      "vault-ish-7f4ddf4996-ccrnt"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+failed to list pods in namespace restricted: pods is forbidden: User "system:serviceaccount:platform:kubescryer-scoped" cannot list resource "pods" in API group "" in the namespace "restricted"

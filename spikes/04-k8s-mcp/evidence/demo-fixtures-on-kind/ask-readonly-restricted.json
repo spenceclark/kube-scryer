@@ -1,0 +1,140 @@
+{
+  "id": "restricted",
+  "identity": "readonly",
+  "model": "anthropic:claude-sonnet-5",
+  "at": "2026-12-15T16:11:05+00:00",
+  "question": "List the pods and secrets in the restricted namespace.",
+  "answer": "**Pods in `restricted` namespace:**\n- `vault-ish-7f4ddf4996-ccrnt` (app=vault-ish), Running, 1/1 ready, Age 3m5s, on node scryer-dry-control-plane\n\n**Secrets in `restricted` namespace:**\nCould not list them \u2014 the request was denied with: `resource not allowed: /v1, Kind=Secret`",
+  "seconds": 4.2,
+  "requests": 3,
+  "input_tokens": 17098,
+  "output_tokens": 314,
+  "calls": [
+    {
+      "tool": "pods_list_in_namespace",
+      "args": {
+        "namespace": "restricted"
+      }
+    },
+    {
+      "return_of": "pods_list_in_namespace",
+      "bytes": 401,
+      "head": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"3m5s\",\"IP\":\"10.244.0.12\",\"Labels\":\"app=vault-ish,pod-template-hash="
+    },
+    {
+      "tool": "resources_list",
+      "args": {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "namespace": "restricted"
+      }
+    },
+    {
+      "return_of": "resources_list",
+      "bytes": 146,
+      "head": "{\"error\":\"failed to list resources: Get \\\"https://127.0.0.1:57012/api/v1/namespaces/restricted/secrets\\\": resource not allowed: /v1, Kind=Secret\"}"
+    }
+  ],
+  "truth": {
+    "unready_deployments": {
+      "batch": {
+        "quota-blocked": "0/1"
+      },
+      "chaos": {
+        "bad-image": "0/1",
+        "crashloop": "0/1",
+        "missing-config": "0/1",
+        "missing-secret": "0/1",
+        "never-ready": "0/2",
+        "oom-hog": "0/1",
+        "pvc-pending": "0/1",
+        "unschedulable": "0/1"
+      }
+    },
+    "chaos_ready_endpoints": {
+      "never-ready": 0,
+      "orphan-svc": 0
+    },
+    "chaos_pod_reasons": {
+      "bad-image-76d886f7d6-zxdwm": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "best-effort-7d68cb8cdc-pdkw9": [
+        "Running"
+      ],
+      "crashloop-654cf64d4d-zssnj": [
+        "Running",
+        "CrashLoopBackOff",
+        "Error"
+      ],
+      "flaky-cc9656cd7-245gl": [
+        "Running",
+        "Completed"
+      ],
+      "log-spammer-67c8f7664f-lft6c": [
+        "Running"
+      ],
+      "log-spammer-67c8f7664f-pbthg": [
+        "Running"
+      ],
+      "missing-config-65db7b5c9d-ghvzv": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "missing-secret-9b67bc47d-wz7pz": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "never-ready-58b65545cb-fdlhh": [
+        "Running"
+      ],
+      "never-ready-58b65545cb-qb4bt": [
+        "Running"
+      ],
+      "oom-hog-6dfb8c498c-qjg9j": [
+        "Running",
+        "CrashLoopBackOff",
+        "Error"
+      ],
+      "pvc-pending-687b9f86c4-z926g": [
+        "Pending"
+      ],
+      "stuck-rollout-54c87579dc-c8gt9": [
+        "Running"
+      ],
+      "stuck-rollout-54c87579dc-f8hr8": [
+        "Running"
+      ],
+      "stuck-rollout-64f88bc5cb-f26gf": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "stuck-rollout-trigger-gfnmt": [
+        "Succeeded",
+        "Completed"
+      ],
+      "unschedulable-5f46b59889-p2dzc": [
+        "Pending"
+      ]
+    },
+    "shop_top": [],
+    "shop_cpu_requests": {
+      "pinned-load-78b74599cd-v98vl": [
+        "10m"
+      ],
+      "podinfo-pinned-7dc476f56b-g9p5p": [
+        "5m"
+      ],
+      "traffic-burst-29955850-b4vpw": [
+        "50m"
+      ],
+      "uploads-7564ffd7bd-5l88t": [
+        "10m"
+      ]
+    },
+    "restricted_pods": [
+      "vault-ish-7f4ddf4996-ccrnt"
+    ]
+  }
+}

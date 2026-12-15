@@ -146,9 +146,23 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
 3. Enforce the context and namespace chosen in the UI (spike 3) in our layer by refusing tool arguments outside that namespace. Rely on RBAC as the real boundary.
 4. **Consequence for the "All" namespace scope from spike 3:** with namespace-scoped RBAC, all-namespace lists are forbidden (as tested). "All" must either fan out over the permitted namespaces in our layer, or the identity needs a cluster-wide read role. Fan-out keeps RBAC narrow and is the better default.
 
+## Later finding: cluster-wide lists can be silently partial
+
+Dry-running the demo cluster's fixtures and its two read-only identities on kind (`evidence/demo-fixtures-on-kind/`) showed a behaviour the first run missed. When an identity may not list across all namespaces, the MCP server does not always return the error. It falls back to the kubeconfig context's default namespace and reports success:
+
+| Call with the namespace-scoped identity | `kubectl get pods -A` | `pods_list` through MCP |
+|---|---|---|
+| Context namespace `shop` | Forbidden | **Success, 3 pods, all from `shop`** (the cluster has 41) |
+| No context namespace, `default` readable | Forbidden | **Success, 0 pods** |
+| No context namespace, `default` not readable (this spike's original reader) | Forbidden | Forbidden |
+
+Deployments, EndpointSlices and events behave the same way, and nothing in the result says it is partial, so an app could show "no problems" for a cluster it barely looked at. Claude noticed and queried each namespace itself in the one run tried, but that took 26.6 s and 122k input tokens, against 4.3 s and 14k for the cluster-wide identity.
+
+**For the app:** never trust an all-namespaces MCP call from a scoped identity. Check access first (SelfSubjectAccessReview), fan out per namespace in our own code, and show which namespaces could not be read.
+
 ## Not verified / gaps
 
-- **Re-validate on the DOKS demo cluster.** Spencer wants spike 4 run against the planned DigitalOcean demo cluster. It isn't built yet, so this run used kind. Once it exists, repeat `probe.py`, `compare.py` and `ask.py` there with a dedicated read-only identity, and add Metrics Server for the usage tools.
+- **Re-validate on the DOKS demo cluster.** Not run yet. `server/doks.py` is ready (`probe`, and `run-doks.ps1` for the model questions) and was dry-run on kind with the demo cluster's fixtures; see the next section. Usage metrics still need the real cluster.
 - Metrics Server was not installed, so current-usage tools (`pods_top`, `nodes_top`) were only checked for their "not available" behaviour.
 - Single node with fixture-scale data: large-cluster response sizes, pagination with many pages, and `max_backend_response_bytes` were not exercised.
 - Only `resources_list`, `pods_*`, `events_list` and `namespaces_list` were probed. `nodes_log`, `nodes_stats_summary` and `pods_log` are exposed to the reader but untested. `nodes_log` uses the kubelet proxy, which this RBAC doesn't grant.

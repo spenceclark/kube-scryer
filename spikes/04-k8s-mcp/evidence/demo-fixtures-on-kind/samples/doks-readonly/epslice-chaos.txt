@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "AddressType": "IPv4",
+   "Age": "2m3s",
+   "Endpoints": "10.244.0.21,10.244.0.23",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=never-ready",
+   "Name": "never-ready-g2sm5",
+   "Namespace": "chaos",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m3s",
+   "Endpoints": "<unset>",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=orphan-svc",
+   "Name": "orphan-svc-59l5v",
+   "Namespace": "chaos",
+   "Ports": "<unset>",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "items": [
+  {
+   "AddressType": "IPv4",
+   "Age": "2m2s",
+   "Endpoints": "10.244.0.21,10.244.0.23",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=never-ready",
+   "Name": "never-ready-g2sm5",
+   "Namespace": "chaos",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m2s",
+   "Endpoints": "<unset>",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=orphan-svc",
+   "Name": "orphan-svc-59l5v",
+   "Namespace": "chaos",
+   "Ports": "<unset>",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m3s",
+   "Endpoints": "10.244.0.29",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=postgres,service.kubernetes.io/headless=",
+   "Name": "postgres-5bz9g",
+   "Namespace": "data",
+   "Ports": "5432",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m3s",
+   "Endpoints": "10.244.0.27",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=valkey,service.kubernetes.io/headless=",
+   "Name": "valkey-c8p6j",
+   "Namespace": "data",
+   "Ports": "6379",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m25s",
+   "Endpoints": "172.22.0.2",
+   "Labels": "kubernetes.io/service-name=kubernetes",
+   "Name": "kubernetes",
+   "Namespace": "default",
+   "Ports": "6443",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m19s",
+   "Endpoints": "10.244.0.4,10.244.0.2",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,k8s-app=kube-dns,kubernetes.io/cluster-service=true,kubernetes.io/name=CoreDNS,kubernetes.io/service-name=kube-dns",
+   "Name": "kube-dns-fwqp8",
+   "Namespace": "kube-system",
+   "Ports": "9153,53,53",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m4s",
+   "Endpoints": "10.244.0.5",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=podinfo-pinned",
+   "Name": "podinfo-pinned-67lrm",
+   "Namespace": "shop",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m3s",
+   "Endpoints": "10.244.0.28",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=uploads",
+   "Name": "uploads-72jh4",
+   "Namespace": "shop",
+   "Ports": "80",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  }
+ ]
+}
