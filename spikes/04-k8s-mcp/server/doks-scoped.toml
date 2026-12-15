@@ -1,0 +1,13 @@
+# kubernetes-mcp-server v0.2.0 config: DOKS demo cluster, scoped identity.
+kubeconfig = "E:/Code/KubeScryer/infra/demo-cluster/scryer-scoped.kubeconfig"
+cluster_provider_strategy = "kubeconfig"
+read_only = true
+toolsets = ["core"]
+list_output = "table"
+log_level = 2
+log_file = "E:/Code/KubeScryer/spikes/04-k8s-mcp/server/mcp-doks-scoped.log"
+
+[[denied_resources]]
+group = ""
+version = "v1"
+kind = "Secret"
