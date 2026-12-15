@@ -1,0 +1,25 @@
+{
+  "library": "stock",
+  "id": "platform",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "Give me an overview of the platform namespace: pods and resources.",
+  "seconds": 18.4,
+  "input_tokens": 69969,
+  "output_tokens": 2093,
+  "program_bytes": 2597,
+  "components": [
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "Icon",
+    "IconText",
+    "InlineHeader",
+    "MetricIndicatorInline",
+    "OverviewCardBlock",
+    "OverviewCardItem",
+    "Table",
+    "TextCallout"
+  ]
+}

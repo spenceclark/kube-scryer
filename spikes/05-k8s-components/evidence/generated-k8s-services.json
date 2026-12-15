@@ -1,0 +1,23 @@
+{
+  "library": "k8s",
+  "id": "services",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "Which services in shop have no ready endpoints?",
+  "seconds": 5.8,
+  "input_tokens": 47923,
+  "output_tokens": 582,
+  "program_bytes": 1009,
+  "components": [
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "Table",
+    "TextCallout",
+    "TextContent"
+  ],
+  "expected_custom": [],
+  "selected_ok": true,
+  "fixture_problems": []
+}

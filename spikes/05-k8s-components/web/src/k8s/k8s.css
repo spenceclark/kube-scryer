@@ -1,0 +1,54 @@
+/* Styling for the Kubernetes components, from the KubeScryer style guide (design/tokens.css). */
+@import "../../../../../design/tokens.css";
+
+.ks-panel {
+  font-family: var(--ks-font-body);
+  background: var(--ks-surface);
+  color: var(--ks-text);
+  border: 1px solid var(--ks-border);
+  border-radius: var(--ks-radius);
+  padding: 12px 14px;
+  margin: 6px 0;
+}
+.ks-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.ks-panel-title { font-family: var(--ks-font-heading); font-weight: 600; font-size: 15px; }
+.ks-mono { font-family: var(--ks-font-mono); font-size: 12px; }
+.ks-muted { color: var(--ks-text-muted); }
+.ks-empty { color: var(--ks-text-muted); font-size: 13px; padding: 6px 0; }
+.ks-na { color: var(--ks-text-muted); font-style: italic; }
+.ks-invalid { color: var(--ks-warning); text-decoration: underline dotted; }
+
+/* PodGrid */
+.ks-podgroup + .ks-podgroup { margin-top: 10px; }
+.ks-podgroup-head { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--ks-text-muted); }
+.ks-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.ks-tile {
+  display: grid; grid-template-columns: 10px 1fr; column-gap: 8px; align-items: center;
+  padding: 7px 9px; border-radius: var(--ks-radius-sm);
+  background: var(--ks-surface-raised); border: 1px solid var(--ks-border);
+}
+.ks-tile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-tile-detail { grid-column: 2; font-size: 11px; color: var(--ks-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ks-slate); }
+.ks-ok .ks-dot { background: var(--ks-success); }
+.ks-warn .ks-dot { background: var(--ks-warning); }
+.ks-bad .ks-dot { background: var(--ks-danger); }
+.ks-done .ks-dot { background: var(--ks-azure); }
+.ks-warn { border-color: color-mix(in srgb, var(--ks-warning) 45%, transparent); }
+.ks-bad { border-color: color-mix(in srgb, var(--ks-danger) 55%, transparent); }
+
+/* ResourceAllocation */
+.ks-legend { font-size: 11px; color: var(--ks-text-muted); display: flex; align-items: center; gap: 4px; }
+.ks-sw { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-left: 6px; }
+.ks-sw-req { background: var(--ks-chart-1); }
+.ks-sw-use { background: var(--ks-chart-2); }
+.ks-sw-lim { background: transparent; border-left: 2px solid var(--ks-mist); width: 2px; }
+.ks-alloc-rows { display: flex; flex-direction: column; gap: 7px; }
+.ks-alloc-row { display: grid; grid-template-columns: minmax(90px, 160px) 1fr minmax(150px, auto); gap: 10px; align-items: center; }
+.ks-alloc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-bar { position: relative; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--ks-slate) 30%, transparent); overflow: hidden; }
+.ks-bar-req { position: absolute; inset: 0 auto 0 0; background: var(--ks-chart-1); opacity: 0.85; }
+.ks-bar-use { position: absolute; top: 4px; bottom: 4px; left: 0; background: var(--ks-chart-2); border-radius: 2px; }
+.ks-bar-lim { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -2px; background: var(--ks-mist); }
+.ks-alloc-vals { text-align: right; color: var(--ks-text-muted); }
+.ks-alloc-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--ks-border); }

@@ -1,0 +1,25 @@
+{
+  "library": "stock",
+  "id": "services",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "Which services in shop have no ready endpoints?",
+  "seconds": 12.2,
+  "input_tokens": 94609,
+  "output_tokens": 1164,
+  "program_bytes": 1922,
+  "components": [
+    "Callout",
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "InlineHeader",
+    "ListBlock",
+    "ListItem",
+    "SectionBlock",
+    "SectionItem",
+    "Table",
+    "TextContent"
+  ]
+}

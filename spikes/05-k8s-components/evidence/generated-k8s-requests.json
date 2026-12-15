@@ -1,0 +1,27 @@
+{
+  "library": "k8s",
+  "id": "requests",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "What CPU and memory do the shop deployments request and limit, and how much are they using?",
+  "seconds": 17.0,
+  "input_tokens": 123475,
+  "output_tokens": 1763,
+  "program_bytes": 2445,
+  "components": [
+    "Callout",
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "InlineHeader",
+    "ResourceAllocation",
+    "Table",
+    "TextCallout"
+  ],
+  "expected_custom": [
+    "ResourceAllocation"
+  ],
+  "selected_ok": true,
+  "fixture_problems": []
+}

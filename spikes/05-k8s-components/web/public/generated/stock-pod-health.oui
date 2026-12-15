@@ -1,0 +1,57 @@
+root = Card([header, overviewCards, statusChart, criticalCallout, podsTableHeader, podsTable, servicesHeader, servicesList, resourceNote, followUps])
+
+header = CardHeader("Shop Namespace Pod Health", "8 pods across 4 workloads · 2 issues detected")
+
+overviewCards = OverviewCardBlock([ov1, ov2, ov3, ov4], "grid", true)
+ov1 = OverviewCardItem("total-pods", ov1top, ov1metric)
+ov1top = IconText(ov1icon, "neutral", "m", "Total Pods", "All workloads", false, "vertical")
+ov1icon = Icon("box", "infrastructure")
+ov1metric = MetricIndicatorInline("8", "pods")
+ov2 = OverviewCardItem("healthy-pods", ov2top, ov2metric)
+ov2top = IconText(ov2icon, "success", "m", "Healthy Pods", "Running & ready", false, "vertical")
+ov2icon = Icon("circle-check", "status")
+ov2metric = MetricIndicatorInline("5", "of 8 pods")
+ov3 = OverviewCardItem("unhealthy-pods", ov3top, ov3metric)
+ov3top = IconText(ov3icon, "danger", "m", "Unhealthy Pods", "Not ready or crashing", false, "vertical")
+ov3icon = Icon("circle-alert", "status")
+ov3metric = MetricIndicatorInline("3", "of 8 pods")
+ov4 = OverviewCardItem("total-restarts", ov4top, ov4metric)
+ov4top = IconText(ov4icon, "warning", "m", "Total Restarts", "Across all pods", false, "vertical")
+ov4icon = Icon("rotate-cw", "status")
+ov4metric = MetricIndicatorInline("19", "restarts, driven by cart")
+
+statusChart = PieChart(statusLabels, statusValues, "donut")
+statusLabels = ["Running & Ready", "Running but Not Ready", "CrashLoopBackOff"]
+statusValues = [5, 2, 1]
+
+criticalCallout = Callout("error", "2 workloads are degraded", "cart-7f9d8-q2x4z is in CrashLoopBackOff with 17 restarts, and both checkout pods are failing readiness probes (connection refused) — the checkout Service currently has 0 ready endpoints.")
+
+podsTableHeader = InlineHeader("Pod Details", "Status, readiness and restarts per pod")
+podsTable = Table([colPod, colOwner, colStatus, colReady, colRestarts, colReason])
+colPod = Col("Pod", podNames, "string")
+colOwner = Col("Owner", podOwners, "string")
+colStatus = Col("Status", podStatuses, "string")
+colReady = Col("Ready", podReady, "string")
+colRestarts = Col("Restarts", podRestarts, "number")
+colReason = Col("Reason", podReasons, "string")
+podNames = ["web-6bd9c-47nhg", "web-6bd9c-9shlf", "web-6bd9c-xgp68", "api-bf587-842kn", "api-bf587-b79td", "checkout-65cfc-8742r", "checkout-65cfc-b5z2r", "cart-7f9d8-q2x4z"]
+podOwners = ["web", "web", "web", "api", "api", "checkout", "checkout", "cart"]
+podStatuses = ["Running", "Running", "Running", "Running", "Running", "Running", "Running", "CrashLoopBackOff"]
+podReady = ["true", "true", "true", "true", "true", "false", "false", "false"]
+podRestarts = [0, 0, 0, 0, 2, 0, 0, 17]
+podReasons = ["-", "-", "-", "-", "-", "Readiness probe failed: connection refused", "Readiness probe failed: connection refused", "Back-off restarting failed container"]
+
+servicesHeader = InlineHeader("Service Endpoints", "Ready vs. not-ready endpoints behind each Service")
+servicesList = EntityList(serviceRows, "default")
+serviceRows = [svcWeb, svcCheckout, svcLegacy, svcApi]
+svcWeb = { left: "web", right: "3 ready / 0 not ready", rightVariant: "text" }
+svcCheckout = { left: "checkout", right: "0 ready / 2 not ready", rightVariant: "text" }
+svcLegacy = { left: "legacy", right: "0 ready / 0 not ready", rightVariant: "text" }
+svcApi = { left: "api", right: "2 ready / 0 not ready", rightVariant: "text" }
+
+resourceNote = TextCallout("warning", "legacy service has no endpoints", "The legacy Service shows 0 ready and 0 not-ready endpoints — no pod in this namespace currently backs it, so it may be an orphaned Service or point to a workload outside this namespace.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Why is the cart pod in CrashLoopBackOff?")
+fu2 = FollowUpItem("Why are the checkout pods failing readiness?")
+fu3 = FollowUpItem("What's backing the legacy service?")

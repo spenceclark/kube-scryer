@@ -1,0 +1,19 @@
+{
+  "library": "stock",
+  "id": "requests",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "What CPU and memory do the shop deployments request and limit, and how much are they using?",
+  "seconds": 9.1,
+  "input_tokens": 46679,
+  "output_tokens": 944,
+  "program_bytes": 1197,
+  "components": [
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "Table",
+    "TextCallout"
+  ]
+}

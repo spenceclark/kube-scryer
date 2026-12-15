@@ -1,0 +1,27 @@
+{
+  "library": "k8s",
+  "id": "platform",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "Give me an overview of the platform namespace: pods and resources.",
+  "seconds": 10.9,
+  "input_tokens": 96636,
+  "output_tokens": 1165,
+  "program_bytes": 1867,
+  "components": [
+    "Card",
+    "CardHeader",
+    "EntityList",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "InlineHeader",
+    "PodGrid",
+    "ResourceAllocation",
+    "TextCallout"
+  ],
+  "expected_custom": [
+    "PodGrid",
+    "ResourceAllocation"
+  ],
+  "selected_ok": true,
+  "fixture_problems": []
+}

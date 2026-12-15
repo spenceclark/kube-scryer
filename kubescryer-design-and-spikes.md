@@ -285,6 +285,14 @@ All five can begin in parallel. Spikes 1 and 2 may share an event fixture or tra
 
 **Deliverable:** Small reusable component library, example generated programs, screenshots or a recording, a compact test matrix and a recommendation on which domain components merit inclusion in the MVP.
 
+### Post-completion spike — Local model via Ollama
+
+**When:** after the KubeScryer app itself is built, not as part of the initial spikes.
+
+**Question:** Can the finished agent run usefully against a local model served by Ollama on an 8 GB VRAM machine?
+
+**Experiment:** Point the app's model setting at Ollama. Try qwen4 first, which previously ran on this machine only with most other apps closed. Fall back to qwen3.5 9b. Repeat the spike 4 and spike 5 fixture questions, and record tool-call reliability, OpenUI Lang validity, latency and memory headroom. Compare the answers with the Claude results.
+
 ## 6. Reporting and decision gate
 
 Each spike should produce its own `README.md` with:

@@ -1,0 +1,21 @@
+[project]
+name = "spike5-server"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic-ai-slim[anthropic]>=2.81.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "ruff>=0.17.7",
+]
+
+[tool.pyright]
+include = ["."]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+exclude = [".venv"]
+venvPath = "."
+venv = ".venv"

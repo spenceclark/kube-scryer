@@ -1,0 +1,10 @@
+body { margin: 0; background: var(--ks-bg); color: var(--ks-text); font-family: var(--ks-font-body); }
+.h-main { max-width: 980px; margin: 0 auto; padding: 20px; }
+.h-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.h-header img { width: 40px; height: 40px; }
+.h-header h1 { font-family: var(--ks-font-heading); font-weight: 600; font-size: 20px; margin: 0; }
+.h-header span { color: var(--ks-text-muted); font-size: 13px; }
+.h-case { margin-bottom: 24px; padding: 12px; border: 1px solid var(--ks-border); border-radius: var(--ks-radius); background: color-mix(in srgb, var(--ks-midnight) 92%, var(--ks-mist)); color: var(--ks-text); }
+.h-case h2 { font-family: var(--ks-font-heading); font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--ks-cyan-glow); }
+.h-errors { font-family: var(--ks-font-mono); font-size: 11px; color: var(--ks-danger); margin: 8px 0 0; }
+.h-crash { color: var(--ks-danger); }

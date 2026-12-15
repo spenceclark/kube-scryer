@@ -1,0 +1,28 @@
+{
+  "library": "stock",
+  "id": "pod-health",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "How healthy are the pods in the shop namespace?",
+  "seconds": 21.9,
+  "input_tokens": 95158,
+  "output_tokens": 2548,
+  "program_bytes": 3894,
+  "components": [
+    "Callout",
+    "Card",
+    "CardHeader",
+    "Col",
+    "EntityList",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "Icon",
+    "IconText",
+    "InlineHeader",
+    "MetricIndicatorInline",
+    "OverviewCardBlock",
+    "OverviewCardItem",
+    "PieChart",
+    "Table",
+    "TextCallout"
+  ]
+}

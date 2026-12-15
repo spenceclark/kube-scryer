@@ -1,0 +1,26 @@
+{
+  "library": "k8s",
+  "id": "pod-health",
+  "model": "anthropic:claude-sonnet-5",
+  "question": "How healthy are the pods in the shop namespace?",
+  "seconds": 11.9,
+  "input_tokens": 72874,
+  "output_tokens": 1309,
+  "program_bytes": 2073,
+  "components": [
+    "Card",
+    "CardHeader",
+    "Col",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "InlineHeader",
+    "PodGrid",
+    "Table",
+    "TextCallout"
+  ],
+  "expected_custom": [
+    "PodGrid"
+  ],
+  "selected_ok": true,
+  "fixture_problems": []
+}
