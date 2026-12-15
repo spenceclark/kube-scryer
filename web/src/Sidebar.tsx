@@ -99,14 +99,16 @@ export function Sidebar() {
               : title
           }
         >
-          <span className="ks-chat-title">
-            {info?.rerun_of ? "↻ " : ""}
-            {title}
-          </span>
+          <span className="ks-chat-title">{title}</span>
           {info && asked && (
             <span className="ks-chat-meta">
-              <span>{age(asked, now)}</span>
-              <span className="ks-scope-tag">
+              <span className="ks-age">{age(asked, now)}</span>
+              {info.rerun_of && (
+                <span className="ks-tag ks-rerun-tag" title="Made with Run again from an earlier chat">
+                  Re-run
+                </span>
+              )}
+              <span className="ks-tag">
                 {info.namespace === ALL ? "All namespaces" : info.namespace}
               </span>
             </span>
@@ -140,11 +142,13 @@ export function Sidebar() {
               onRemove={() => void act("DELETE", `/api/pins/${p.id}`)}
             >
               <SidebarItem
-                title={`Run against the selected scope:\n${p.prompt}`}
+                title={`Ask this in a new chat, for the cluster and namespace selected at the top:\n${p.prompt}`}
                 onClick={() => void ask(p.prompt)}
-                trailing={<span className="ks-run">Run ▸</span>}
               >
-                {p.title}
+                <span className="ks-chat-title">{p.title}</span>
+                <span className="ks-chat-meta">
+                  <span className="ks-run">▸ Run in a new chat</span>
+                </span>
               </SidebarItem>
             </Removable>
           ))}

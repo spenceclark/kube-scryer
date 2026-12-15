@@ -33,10 +33,13 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-row:hover > .openui-agent-sidebar-item:not(.openui-agent-sidebar-item--selected) { background: var(--openui-highlight); }
 .openui-agent-sidebar-item--selected .ks-chat-title { font-weight: 600; font-variation-settings: normal; }
 .ks-chat-title { display: block; overflow: hidden; text-overflow: ellipsis; }
-.ks-chat-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; font-size: var(--ks-text-xs); color: var(--ks-text-muted); }
-.ks-scope-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border: 1px solid var(--ks-border); border-radius: 4px; }
+.ks-chat-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: var(--ks-text-xs); color: var(--ks-text-muted); }
+.ks-age { margin-right: auto; white-space: nowrap; }
+.ks-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border: 1px solid var(--ks-border); border-radius: 999px; }
+.ks-rerun-tag { flex: none; color: var(--ks-accent-strong); }
 .ks-remove { position: absolute; top: 4px; right: 4px; background: var(--ks-surface-raised); border: none; color: var(--ks-text-muted); cursor: pointer; font-size: var(--ks-text-md); padding: 2px 7px; opacity: 0; border-radius: 4px; }
 .ks-row:hover > .ks-remove, .ks-remove:focus-visible { opacity: 1; }
+.ks-row:has(> .ks-remove):is(:hover, :focus-within) > .openui-agent-sidebar-item .ks-chat-title { padding-right: 26px; }
 .ks-project { margin-bottom: 8px; }
 .ks-project summary { cursor: pointer; font-size: var(--ks-text-sm); font-weight: 500; padding: 6px 32px 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-project .ks-chat { margin-left: 12px; }
