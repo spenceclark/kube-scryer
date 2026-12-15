@@ -1,0 +1,13 @@
+# kubernetes-mcp-server v0.2.0 config for spike 4 (admin-guarded).
+kubeconfig = "E:/Code/KubeScryer/spikes/04-k8s-mcp/cluster/admin.kubeconfig"
+cluster_provider_strategy = "kubeconfig"
+read_only = true
+toolsets = ["core"]
+list_output = "table"
+log_level = 2
+log_file = "E:/Code/KubeScryer/spikes/04-k8s-mcp/server/mcp-admin-guarded.log"
+
+[[denied_resources]]
+group = ""
+version = "v1"
+kind = "Secret"

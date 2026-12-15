@@ -1,0 +1,151 @@
+# Known-state fixtures for spike 4. These values are the correctness oracle (see oracle.json).
+# Every container uses the pause image that kind preloads, so nothing depends on a registry.
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop, labels: {team: storefront}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: platform, labels: {team: platform}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: restricted, labels: {team: security}}
+---
+# shop/web: healthy, 3/3, small requests, matched by the web Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: shop, labels: {app: web, tier: frontend}}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web, tier: frontend}}
+    spec:
+      containers:
+        - name: web
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+# shop/api: healthy, 2/2, mixed units (0.25 CPU, 256Mi / 0.5Gi).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: shop, labels: {app: api, tier: backend}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api, tier: backend}}
+    spec:
+      containers:
+        - name: api
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: {cpu: "0.25", memory: 256Mi}
+            limits: {cpu: 500m, memory: 0.5Gi}
+---
+# shop/checkout: 0/2 available. Pods run but never become Ready (nothing listens on 8080).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: checkout, namespace: shop, labels: {app: checkout, tier: backend}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: checkout}}
+  template:
+    metadata: {labels: {app: checkout, tier: backend}}
+    spec:
+      containers:
+        - name: checkout
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: shop}
+spec:
+  selector: {app: web}
+  ports: [{port: 80, targetPort: 8080}]
+---
+# shop/legacy: selector matches nothing, so the Service has no ready endpoints.
+apiVersion: v1
+kind: Service
+metadata: {name: legacy, namespace: shop}
+spec:
+  selector: {app: legacy}
+  ports: [{port: 80, targetPort: 8080}]
+---
+# shop/checkout Service: pods exist but none are Ready.
+apiVersion: v1
+kind: Service
+metadata: {name: checkout, namespace: shop}
+spec:
+  selector: {app: checkout}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: api-key, namespace: shop}
+stringData: {key: SYNTHETIC-NOT-A-REAL-SECRET}
+---
+# platform/metrics-agent: healthy 1/1.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: metrics-agent, namespace: platform, labels: {app: metrics-agent}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: metrics-agent}}
+  template:
+    metadata: {labels: {app: metrics-agent}}
+    spec:
+      containers:
+        - name: agent
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+---
+# platform/queue: unschedulable (requests 64 CPUs), pod stays Pending.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: queue, namespace: platform, labels: {app: queue}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: queue}}
+  template:
+    metadata: {labels: {app: queue}}
+    spec:
+      containers:
+        - name: queue
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: {cpu: "64", memory: 128Mi}
+---
+# restricted: the reader identity has no access here.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: vault, namespace: restricted, labels: {app: vault}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: vault}}
+  template:
+    metadata: {labels: {app: vault}}
+    spec:
+      containers:
+        - name: vault
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: db-password, namespace: restricted}
+stringData: {password: SYNTHETIC-NOT-A-REAL-SECRET}

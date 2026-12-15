@@ -1,0 +1,31 @@
+﻿uv : ANTHROPIC_API_KEY is set and takes precedence over the SDK's profile / federation auto-discovery; unset 
+ANTHROPIC_API_KEY to use the auto-discovered credential.
+At line:1 char:518
++ ... kes\04-k8s-mcp\server; uv run python compare.py --tokens 2>&1 | Tee-O ...
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ANTHROPIC_API_K...red credential.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PASS  deploy shop/web: mcp=3/3 kubectl=3/3 oracle=3/3
+PASS  deploy shop/api: mcp=2/2 kubectl=2/2 oracle=2/2
+PASS  deploy shop/checkout: mcp=0/2 kubectl=0/2 oracle=0/2
+PASS  deploy platform/metrics-agent: mcp=1/1 kubectl=1/1 oracle=1/1
+PASS  deploy platform/queue: mcp=0/1 kubectl=0/1 oracle=0/1
+PASS  ready endpoints web (kubectl): kubectl=3 oracle=3
+PASS  ready endpoints web (MCP table): table lists 3 address(es); oracle ready=3
+PASS  ready endpoints checkout (kubectl): kubectl=0 oracle=0
+FAIL  ready endpoints checkout (MCP table): table lists 2 address(es); oracle ready=0
+PASS  ready endpoints legacy (kubectl): kubectl=0 oracle=0
+PASS  ready endpoints legacy (MCP table): table lists 0 address(es); oracle ready=0
+FAIL  requests visible in table list: looked for api cpu 250m
+PASS  requests visible in YAML list: api requests cpu 250m / memory 256Mi
+PASS  queue FailedScheduling event: events_list platform
+
+12/14 checks pass
+
+Tokens (claude-sonnet-5 count_tokens, sample alone in a user message):
+  pods-shop            reader=744  reader-yaml=12628
+  deploy-shop          reader=272  reader-yaml=3287
+  epslice-shop         reader=394  reader-yaml=1747
+  events-platform      reader=1282  reader-yaml=1282
+  deploy-get-checkout  reader=1150  reader-yaml=1150

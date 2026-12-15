@@ -1,0 +1,5 @@
+# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTIwMywic3RhcnQiOiIvYXBpLWJmNTg3ZjQ4ZC1iNzl0ZFx1MDAwMCJ9
+# remainingItemCount: 5
+NAMESPACE   APIVERSION   KIND   NAME                  READY   STATUS    RESTARTS   AGE     IP           NODE                       NOMINATED NODE   READINESS GATES   LABELS
+shop        v1           Pod    api-bf587f48d-842kn   1/1     Running   0          5m27s   10.244.0.9   kubescryer-control-plane   <none>           <none>            app=api,pod-template-hash=bf587f48d,tier=backend
+shop        v1           Pod    api-bf587f48d-b79td   1/1     Running   0          5m27s   10.244.0.8   kubescryer-control-plane   <none>           <none>            app=api,pod-template-hash=bf587f48d,tier=backend

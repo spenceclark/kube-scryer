@@ -1,0 +1,88 @@
+{
+  "id": "unavailable",
+  "model": "anthropic:claude-sonnet-5",
+  "profile": "reader",
+  "question": "Which deployments in shop and platform are not fully available, and why?",
+  "oracle": "shop/checkout 0/2 (readiness probe fails); platform/queue 0/1 (Insufficient cpu, Pending)",
+  "answer": "Two deployments are not fully available:\n\n**shop/checkout** \u2013 0/2 available. Pods are running (image `pause:3.10`) but fail their readiness probe (`GET /healthz:8080`), which the pause container never serves \u2014 so containers never become Ready (`ContainersNotReady`).\n\n**platform/queue** \u2013 0/1 available. The pod is stuck `Pending`/unscheduled: it requests `cpu: 64` (64 cores!) and the scheduler reports `0/1 nodes are available: 1 Insufficient cpu` \u2014 the request is far more than the single node can provide, and preemption won't help.\n\nAll other deployments (shop/api, shop/web, platform/metrics-agent) are fully available.",
+  "seconds": 10.2,
+  "requests": 7,
+  "input_tokens": 52807,
+  "output_tokens": 893,
+  "calls": [
+    {
+      "tool": "resources_list",
+      "args": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "resources_list",
+      "bytes": 764,
+      "head": "{\"items\":[{\"Age\":\"4m32s\",\"Available\":2,\"Containers\":\"api\",\"Images\":\"registry.k8s.io/pause:3.10\",\"Labels\":\"app=api,tier=backend\",\"Name\":\"api\",\"Namespace\":\"shop\","
+    },
+    {
+      "tool": "resources_list",
+      "args": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "namespace": "platform"
+      }
+    },
+    {
+      "return_of": "resources_list",
+      "bytes": 521,
+      "head": "{\"items\":[{\"Age\":\"4m32s\",\"Available\":1,\"Containers\":\"agent\",\"Images\":\"registry.k8s.io/pause:3.10\",\"Labels\":\"app=metrics-agent\",\"Name\":\"metrics-agent\",\"Namespace"
+    },
+    {
+      "tool": "pods_list_in_namespace",
+      "args": {
+        "namespace": "shop",
+        "labelSelector": "app=checkout"
+      }
+    },
+    {
+      "return_of": "pods_list_in_namespace",
+      "bytes": 728,
+      "head": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"4m34s\",\"IP\":\"10.244.0.10\",\"Labels\":\"app=checkout,pod-template-hash="
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "checkout-65cfcf8f65-8742r",
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 3716,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T13:10:16Z\",\"generateName\":\"checkout-65cfcf8f65-\",\"generation\":1,\"labels\":{\"app\":\"che"
+    },
+    {
+      "tool": "pods_list_in_namespace",
+      "args": {
+        "namespace": "platform",
+        "labelSelector": "app=queue"
+      }
+    },
+    {
+      "return_of": "pods_list_in_namespace",
+      "bytes": 369,
+      "head": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"4m36s\",\"IP\":\"<none>\",\"Labels\":\"app=queue,pod-template-hash=786467dc"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "queue-786467dc4f-ltwl8",
+        "namespace": "platform"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 2124,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T13:10:17Z\",\"generateName\":\"queue-786467dc4f-\",\"generation\":1,\"labels\":{\"app\":\"queue\""
+    }
+  ]
+}

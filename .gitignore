@@ -56,3 +56,9 @@ kubeconfig*.yaml
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Spike 4 downloaded binaries
+spikes/04-k8s-mcp/bin/*
+!spikes/04-k8s-mcp/bin/README.md
+*.token
+**/.sandbox-home/

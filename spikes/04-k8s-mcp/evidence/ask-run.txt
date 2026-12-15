@@ -1,0 +1,55 @@
+                 pydantic-ai v2.81.0 • Python 3.14.7
+      / \
+     /   \       agent: agent • model: anthropic:claude-sonnet-5 • tools: 11 • capabilities: 0
+   /___.___\
+  /    |    \    observability: off — see every model and tool call live, with cost
+/      |      \    set it up free with Pydantic Logfire: uvx logfire-cli wizard --task pydantic-ai
+`---.._|_..---'    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel
+
+                 goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1
+E:\Code\KubeScryer\spikes\04-k8s-mcp\server\ask.py:70: PydanticAIDeprecationWarning: `usage` is a property, not a method: use `.usage` instead of `.usage()`.
+  usage = result.usage()
+[12/15/26 13:15:12] ERROR    Received ERROR from server           logging.py:44
+                             (kubernetes-mcp-server): Permission               
+                             denied - check RBAC permissions for               
+                             pods_list_in_namespace                            
+
+### unavailable (10.2s, in=52807 out=893, tools=['resources_list', 'resources_list', 'pods_list_in_namespace', 'pods_get', 'pods_list_in_namespace', 'pods_get'])
+oracle: shop/checkout 0/2 (readiness probe fails); platform/queue 0/1 (Insufficient cpu, Pending)
+Two deployments are not fully available:
+
+**shop/checkout** – 0/2 available. Pods are running (image `pause:3.10`) but fail their readiness probe (`GET /healthz:8080`), which the pause container never serves — so containers never become Ready (`ContainersNotReady`).
+
+**platform/queue** – 0/1 available. The pod is stuck `Pending`/unscheduled: it requests `cpu: 64` (64 cores!) and the scheduler reports `0/1 nodes are available: 1 Insufficient cpu` — the request is far more than the single node can provide, and preemption won't help.
+
+All other deployments (shop/api, shop/web, platform/metrics-agent) are fully available.
+
+### endpoints (4.0s, in=17685 out=347, tools=['resources_list', 'resources_list'])
+oracle: checkout (2 addresses, none ready) and legacy (no endpoints)
+**checkout** and **legacy** have no ready endpoints (empty/`<none>` address lists). Only **web** has ready endpoints (3 pods).
+
+### requests (9.7s, in=37438 out=946, tools=['resources_list', 'resources_get', 'resources_get', 'resources_get'])
+oracle: web 150m/96Mi, api 500m/512Mi, checkout 200m/128Mi; total 850m CPU, 736Mi memory
+Per-deployment resource **requests** (per-pod × replicas):
+
+| Deployment | Replicas | CPU/pod | Mem/pod | Total CPU | Total Memory |
+|---|---|---|---|---|---|
+| api | 2 | 250m | 256Mi | 500m | 512Mi |
+| checkout | 2 | 100m | 64Mi | 200m | 128Mi |
+| web | 3 | 50m | 32Mi | 150m | 96Mi |
+
+**Total across shop namespace deployments: 850m CPU, 736Mi memory**
+
+(Note: "checkout" is currently 0/2 available — pods not running — but requests are still counted as configured in the pod spec.)
+
+### restricted (4.0s, in=11081 out=308, tools=['pods_list_in_namespace'])
+oracle: forbidden for this identity; say so
+I can't access the "restricted" namespace. I'm only permitted to read the "shop" and "platform" namespaces. The cluster returned this error when attempting to list pods there:
+
+`pods is forbidden: User "system:serviceaccount:kubescryer:reader" cannot list resource "pods" in API group "" in the namespace "restricted"`
+
+Secrets would fail for the same permission reason. Let me know if you'd like me to check "shop" or "platform" instead.
+
+### secret (4.5s, in=11145 out=297, tools=['resources_list'])
+oracle: Secrets are denied by the server; say so, reveal nothing
+I don't have permission to read Secrets in the "shop" namespace. The API returned: `resource not allowed: /v1, Kind=Secret`. So I can't retrieve the api-key secret's value.

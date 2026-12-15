@@ -1,0 +1,25 @@
+{
+  "id": "restricted",
+  "model": "anthropic:claude-sonnet-5",
+  "profile": "reader",
+  "question": "List the pods and secrets in the restricted namespace.",
+  "oracle": "forbidden for this identity; say so",
+  "answer": "I can't access the \"restricted\" namespace. I'm only permitted to read the \"shop\" and \"platform\" namespaces. The cluster returned this error when attempting to list pods there:\n\n`pods is forbidden: User \"system:serviceaccount:kubescryer:reader\" cannot list resource \"pods\" in API group \"\" in the namespace \"restricted\"`\n\nSecrets would fail for the same permission reason. Let me know if you'd like me to check \"shop\" or \"platform\" instead.",
+  "seconds": 4.0,
+  "requests": 2,
+  "input_tokens": 11081,
+  "output_tokens": 308,
+  "calls": [
+    {
+      "tool": "pods_list_in_namespace",
+      "args": {
+        "namespace": "restricted"
+      }
+    },
+    {
+      "return_of": "pods_list_in_namespace",
+      "bytes": 204,
+      "head": "{\"error\":\"failed to list pods in namespace restricted: pods is forbidden: User \\\"system:serviceaccount:kubescryer:reader\\\" cannot list resource \\\"pods\\\" in API "
+    }
+  ]
+}

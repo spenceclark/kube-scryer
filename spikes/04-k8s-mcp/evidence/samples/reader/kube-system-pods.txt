@@ -1,0 +1,1 @@
+failed to list pods in namespace kube-system: pods is forbidden: User "system:serviceaccount:kubescryer:reader" cannot list resource "pods" in API group "" in the namespace "kube-system"

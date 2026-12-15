@@ -1,0 +1,144 @@
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    creationTimestamp: "2026-12-15T13:09:20Z"
+    labels:
+      kubernetes.io/metadata.name: default
+    name: default
+    resourceVersion: "17"
+    uid: 0c223d45-92a2-442a-a68c-59636cd28fd1
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    creationTimestamp: "2026-12-15T13:09:20Z"
+    labels:
+      kubernetes.io/metadata.name: kube-node-lease
+    name: kube-node-lease
+    resourceVersion: "24"
+    uid: 3ebd4e78-e4e8-4ba4-ac94-8f0f4152fcc9
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    creationTimestamp: "2026-12-15T13:09:20Z"
+    labels:
+      kubernetes.io/metadata.name: kube-public
+    name: kube-public
+    resourceVersion: "7"
+    uid: 22e03249-8719-415a-b3f5-3f8734e0c3ce
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    creationTimestamp: "2026-12-15T13:09:20Z"
+    labels:
+      kubernetes.io/metadata.name: kube-system
+    name: kube-system
+    resourceVersion: "5"
+    uid: 75327a68-47e8-47ed-9f48-9a49165eeff4
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"name":"kubescryer"}}
+    creationTimestamp: "2026-12-15T13:10:17Z"
+    labels:
+      kubernetes.io/metadata.name: kubescryer
+    name: kubescryer
+    resourceVersion: "648"
+    uid: 83fdc34b-c08d-4bfb-b93b-e70048c2188b
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"name":"local-path-storage"}}
+    creationTimestamp: "2026-12-15T13:09:27Z"
+    labels:
+      kubernetes.io/metadata.name: local-path-storage
+    name: local-path-storage
+    resourceVersion: "348"
+    uid: f1585ed0-24c4-478d-8e81-23b1215af27a
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"labels":{"team":"platform"},"name":"platform"}}
+    creationTimestamp: "2026-12-15T13:10:16Z"
+    labels:
+      kubernetes.io/metadata.name: platform
+      team: platform
+    name: platform
+    resourceVersion: "539"
+    uid: 432e010e-f93c-49ca-8d26-bc717510c868
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"labels":{"team":"security"},"name":"restricted"}}
+    creationTimestamp: "2026-12-15T13:10:16Z"
+    labels:
+      kubernetes.io/metadata.name: restricted
+      team: security
+    name: restricted
+    resourceVersion: "542"
+    uid: 14967293-df87-46df-a556-50feaa30688d
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"labels":{"team":"storefront"},"name":"shop"}}
+    creationTimestamp: "2026-12-15T13:10:16Z"
+    labels:
+      kubernetes.io/metadata.name: shop
+      team: storefront
+    name: shop
+    resourceVersion: "536"
+    uid: b0f82eaf-600f-4ff3-ac43-ec22a17f97b9
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active

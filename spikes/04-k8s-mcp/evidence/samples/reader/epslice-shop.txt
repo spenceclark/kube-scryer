@@ -1,0 +1,4 @@
+NAMESPACE   APIVERSION            KIND            NAME             ADDRESSTYPE   PORTS     ENDPOINTS                          AGE     LABELS
+shop        discovery.k8s.io/v1   EndpointSlice   checkout-pj8r8   IPv4          8080      10.244.0.10,10.244.0.11            5m27s   endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=checkout
+shop        discovery.k8s.io/v1   EndpointSlice   legacy-xw625     IPv4          <unset>   <unset>                            5m27s   endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=legacy
+shop        discovery.k8s.io/v1   EndpointSlice   web-skwds        IPv4          8080      10.244.0.5,10.244.0.7,10.244.0.6   5m27s   endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=web

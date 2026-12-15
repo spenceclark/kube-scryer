@@ -1,0 +1,44 @@
+# Read-only identity for the MCP server: the built-in "view" role (which excludes Secrets)
+# in shop and platform only, plus cluster-scoped reads of nodes and namespaces.
+# No access at all to "restricted" or kube-system.
+apiVersion: v1
+kind: Namespace
+metadata: {name: kubescryer}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: reader, namespace: kubescryer}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: reader-token
+  namespace: kubescryer
+  annotations: {kubernetes.io/service-account.name: reader}
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-view, namespace: shop}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects: [{kind: ServiceAccount, name: reader, namespace: kubescryer}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-view, namespace: platform}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects: [{kind: ServiceAccount, name: reader, namespace: kubescryer}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubescryer-cluster-read}
+rules:
+  - apiGroups: [""]
+    resources: [nodes, namespaces]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubescryer-cluster-read}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-cluster-read}
+subjects: [{kind: ServiceAccount, name: reader, namespace: kubescryer}]

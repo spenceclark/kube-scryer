@@ -1,0 +1,13 @@
+[project]
+name = "spike4-server"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic-ai-slim[anthropic,mcp]>=2.81.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "ruff>=0.17.7",
+]

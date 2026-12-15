@@ -1,0 +1,1 @@
+failed to list pods in all namespaces: pods is forbidden: User "system:serviceaccount:kubescryer:reader" cannot list resource "pods" in API group "" in the namespace "default"

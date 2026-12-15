@@ -1,0 +1,14 @@
+# kubernetes-mcp-server v0.2.0 config for spike 4 (reader, compatibility filter off).
+kubeconfig = "E:/Code/KubeScryer/spikes/04-k8s-mcp/cluster/reader.kubeconfig"
+cluster_provider_strategy = "kubeconfig"
+read_only = true
+enable_target_compatibility_tool_filters = false
+toolsets = ["core"]
+list_output = "table"
+log_level = 2
+log_file = "E:/Code/KubeScryer/spikes/04-k8s-mcp/server/mcp-reader-nofilter.log"
+
+[[denied_resources]]
+group = ""
+version = "v1"
+kind = "Secret"
