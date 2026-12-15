@@ -1,0 +1,28 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "items": [
+  {
+   "Age": "41s",
+   "IP": "10.111.1.7",
+   "Labels": "app=vault-ish,pod-template-hash=7d4986c4fd,topology.kubernetes.io/region=ams3",
+   "Name": "vault-ish-7d4986c4fd-g7dbx",
+   "Namespace": "restricted",
+   "Node": "workers-3tkydp",
+   "Nominated Node": "<none>",
+   "Readiness Gates": "<none>",
+   "Ready": "1/1",
+   "Restarts": "0",
+   "Status": "Running",
+   "apiVersion": "v1",
+   "kind": "Pod"
+  }
+ ]
+}

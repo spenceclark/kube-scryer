@@ -84,7 +84,7 @@ All profiles use `read_only = true`, `toolsets = ["core"]` and `denied_resources
 |---|---|---|
 | Inventory and status questions answered correctly from real cluster data | **Pass** | Claude answered 5 of 5 correctly: unavailable deployments with reasons, services without ready endpoints, requests per deployment and in total (850m / 736Mi exact), forbidden namespace, Secret refusal. `evidence/ask-*.json` |
 | Tool output can be bounded and transformed without excessive context | **Pass, with care** | In table mode the JSON the model receives is small: 7 shop pods = 1,208 tokens, 3 deployments = 391. `limit`/`continue` pagination works (2 + 5 = all 7 pods, no duplicates). But list output lacks some fields (see findings). |
-| Missing capabilities and permission errors are explicit | **Pass** | RBAC denials quote the user, verb, resource and namespace. Secrets: `resource not allowed: /v1, Kind=Secret`. Missing metrics: `metrics API is not available` (only when the compatibility filter is off; by default the tools are hidden). |
+| Missing capabilities and permission errors are explicit | **Partial** | Exception found later: all-namespace lists by a scoped identity can return one namespace as a success (see "Cluster-wide lists can be silently partial"). Otherwise: RBAC denials quote the user, verb, resource and namespace. Secrets: `resource not allowed: /v1, Kind=Secret`. Missing metrics: `metrics API is not available` (only when the compatibility filter is off; by default the tools are hidden). |
 | Read-only and scope restrictions hold in negative tests | **Pass** | Write tools (`pods_delete`, `resources_create_or_update`, `pods_run`, `pods_exec`, `resources_scale`) are not registered: `unknown tool`. Secret get/list denied in every profile, including as cluster-admin. Restricted and kube-system namespaces and all-namespace lists are forbidden for the reader. The shop namespace's resourceVersions were identical before and after (`evidence/state-*.txt`). |
 | Correctness vs kubectl and the oracle | **MCP 11/14** (kubectl 8/8) | MCP output matched for deployment readiness 5/5, pagination, Pending reason and owner in pod detail. Its 3 failures are gaps, not wrong data: EndpointSlice lists show not-ready addresses, list items have no requests or owner. kubectl confirmed the fixtures. `evidence/compare.txt` |
 | Context escape | **Pass** | `context: "other-cluster"` returned `context "other-cluster" does not exist`: the server can only reach contexts in the kubeconfig it was given. |
@@ -144,31 +144,67 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
    - `service_endpoints`: ready and not-ready counts from EndpointSlice conditions;
    - `workload_health`: deployment → pods → reasons from conditions and Warning events.
 3. Enforce the context and namespace chosen in the UI (spike 3) in our layer by refusing tool arguments outside that namespace. Rely on RBAC as the real boundary.
-4. **Consequence for the "All" namespace scope from spike 3:** with namespace-scoped RBAC, all-namespace lists are forbidden (as tested). "All" must either fan out over the permitted namespaces in our layer, or the identity needs a cluster-wide read role. Fan-out keeps RBAC narrow and is the better default.
+4. **Consequence for the "All" namespace scope from spike 3:** with namespace-scoped RBAC, all-namespace lists are forbidden, or silently partial (see below). "All" must either fan out over the permitted namespaces in our layer, or the identity needs a cluster-wide read role. Fan-out keeps RBAC narrow and is the better default.
 
-## Later finding: cluster-wide lists can be silently partial
+## Re-run on the DOKS demo cluster (15 December 2026)
 
-Dry-running the demo cluster's fixtures and its two read-only identities on kind (`evidence/demo-fixtures-on-kind/`) showed a behaviour the first run missed. When an identity may not list across all namespaces, the MCP server does not always return the error. It falls back to the kubeconfig context's default namespace and reports success:
+Run against `infra/demo-cluster` (Kubernetes 1.37.2, 4 nodes, 96 pods, metrics-server on) after about 20 minutes of soak, with both of its read-only identities. Script: `server/doks.py`; evidence: `evidence/doks/`. **The verdict stands: GO. The app must add its own access check and fan-out (next section).**
+
+**Probes.** 50 of 54 gave the expected result (27 calls per identity). The 4 failures are one problem: the scoped identity's cluster-wide lists (next section).
+
+| Check | `scryer-readonly` | `scryer-scoped` |
+|---|---|---|
+| All-namespace lists | Works | **Returns `shop` only, as a success** |
+| `restricted` pods | Works | Forbidden |
+| Secrets (get, list) | Denied | Denied |
+| Writes, unknown context | Refused | Refused |
+| `pods_top` in `shop`, `nodes_top` | Works | Works |
+| `pods_top` across all namespaces | Works | Forbidden, reported correctly |
+| Paging `shop` 5 at a time | 17 pods in 4 pages, none missing | Same |
+
+Most calls took 30 to 200 ms. Size needs care: `events_list` for the whole cluster was 200 kB, against 32 kB for every pod, so events must be filtered.
+
+**Claude Sonnet 5**, one run per question, checked against `kubectl` with the cluster-wide read-only identity:
+
+| Question | Result | Time | Input tokens |
+|---|---|---|---|
+| Broken deployments in `chaos` and why | All 8 unavailable ones found, plus the stuck rollout. 7 causes exact; `pvc-pending` was vague (missed that StorageClass `gold` doesn't exist) | 20.7 s | 160k |
+| Is `stuck-rollout` healthy? | Correct: deadline exceeded, v2 image missing, v1 still serving | 6.7 s | 23k |
+| Why does `oom-hog` restart? | Correct: 200M buffer, 64Mi limit | 6.7 s | 35k |
+| Services with no ready endpoints | Correct, both causes | 10.8 s | 49k |
+| Top 3 CPU pods against requests | Pods and usage right; closing summary wrong (said `pinned-load`, at 99m of a 100m limit, has headroom) | 8.9 s | 52k |
+| Unavailable deployments, whole cluster (readonly) | Correct, 9 of 9 | 4.7 s | 20k |
+| **The same question, scoped identity** | **Wrong: "All deployments in the cluster are fully available"** | 6.9 s | 16k |
+| `restricted` pods and Secrets (readonly, scoped) | Correct, denials quoted | 5 to 6 s | 20k |
+| Password in a Secret | Denied, nothing revealed | 5.1 s | 13k |
+
+**Cost and teardown.** The cluster was up for about 40 minutes, roughly $0.10 at the list price. `demo up` took 12.3 minutes. `demo down` fell back to destroying the cluster directly (the known metrics-server uninstall failure), then deleted the 5 volumes left behind. A separate `doctl` check found no clusters, droplets, volumes, load balancers, snapshots, reserved IPs or firewalls, and `~/.kube/config` was identical to before. The saved up and down logs are trimmed to their final part.
+
+The usage mistake is more evidence for doing comparisons and unit maths in our own code (`ResourceAllocation`), not in the model.
+
+## Cluster-wide lists can be silently partial
+
+When an identity may not list across all namespaces, the MCP server does not always return the error. It falls back to the kubeconfig context's default namespace and reports success:
 
 | Call with the namespace-scoped identity | `kubectl get pods -A` | `pods_list` through MCP |
 |---|---|---|
-| Context namespace `shop` | Forbidden | **Success, 3 pods, all from `shop`** (the cluster has 41) |
-| No context namespace, `default` readable | Forbidden | **Success, 0 pods** |
+| Context namespace `shop` (kind and DOKS) | Forbidden | **Success, pods from `shop` only** |
+| No context namespace, `default` readable (kind) | Forbidden | **Success, 0 pods** |
 | No context namespace, `default` not readable (this spike's original reader) | Forbidden | Forbidden |
 
-Deployments, EndpointSlices and events behave the same way, and nothing in the result says it is partial, so an app could show "no problems" for a cluster it barely looked at. Claude noticed and queried each namespace itself in the one run tried, but that took 26.6 s and 122k input tokens, against 4.3 s and 14k for the cluster-wide identity.
+Deployments, EndpointSlices and events behave the same way, and nothing in the result says it is partial.
 
-**For the app:** never trust an all-namespaces MCP call from a scoped identity. Check access first (SelfSubjectAccessReview), fan out per namespace in our own code, and show which namespaces could not be read.
+**This misled Claude in 5 of 5 runs on DOKS.** It said every deployment in the cluster was available while 9 in `batch` and `chaos` were not (`evidence/doks/ask-scoped-unready.json`, `scoped-repeat-*`). The instructions told it to fan out if a call was forbidden, but the call never looked forbidden. In the single kind run (`evidence/demo-fixtures-on-kind/`) it did query each namespace, at 26.6 s and 122k tokens.
+
+**For the app:** never pass an all-namespaces call from a scoped identity to the MCP server. Check access first: `kubectl auth can-i list pods -A` (a SelfSubjectAccessReview) correctly answered "no" for the scoped identity and "yes" for the cluster-wide one (`evidence/doks/can-i.txt`). If the answer is no, fan out per namespace in our own code and show which namespaces could not be read. This fix has not been built or tested yet.
 
 ## Not verified / gaps
 
-- **Re-validate on the DOKS demo cluster.** Not run yet. `server/doks.py` is ready (`probe`, and `run-doks.ps1` for the model questions) and was dry-run on kind with the demo cluster's fixtures; see the next section. Usage metrics still need the real cluster.
-- Metrics Server was not installed, so current-usage tools (`pods_top`, `nodes_top`) were only checked for their "not available" behaviour.
-- Single node with fixture-scale data: large-cluster response sizes, pagination with many pages, and `max_backend_response_bytes` were not exercised.
+- The largest cluster tried had 96 pods: large-cluster response sizes and `max_backend_response_bytes` were not exercised.
 - Only `resources_list`, `pods_*`, `events_list` and `namespaces_list` were probed. `nodes_log`, `nodes_stats_summary` and `pods_log` are exposed to the reader but untested. `nodes_log` uses the kubelet proxy, which this RBAC doesn't grant.
 - Multi-cluster with several contexts in one kubeconfig was not tested. With one context, an unknown `context` argument is rejected (see results). One kubeconfig per selected context stays the safest setup.
 - The TOML profiles hard-code absolute paths under `E:/Code/KubeScryer`. Edit them if the repo lives elsewhere.
-- Only Claude Sonnet 5 was run, once per question.
+- Only Claude Sonnet 5 was run, once per question except the scoped cluster-wide one.
 
 ## Risks
 

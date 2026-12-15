@@ -1,0 +1,112 @@
+{
+ "columns": [
+  "Namespace",
+  "Name",
+  "CPU",
+  "Memory"
+ ],
+ "items": [
+  {
+   "CPU": "29777521n",
+   "Memory": "77756Ki",
+   "Name": "adservice-84b79f4569-qvrqs",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "22317129n",
+   "Memory": "39108Ki",
+   "Name": "cartservice-7c787f6ff5-5lpx2",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "1117108n",
+   "Memory": "8132Ki",
+   "Name": "checkoutservice-7ddc4696cf-gsmm2",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "23725265n",
+   "Memory": "83532Ki",
+   "Name": "currencyservice-56cdd6d6c6-q42zs",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "3742730n",
+   "Memory": "36944Ki",
+   "Name": "emailservice-5574968566-xmlms",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "18817156n",
+   "Memory": "10952Ki",
+   "Name": "frontend-64cbfd999b-7f8fm",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "8425514n",
+   "Memory": "62712Ki",
+   "Name": "loadgenerator-6fc6c9d59c-h4rqj",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "1989381n",
+   "Memory": "62568Ki",
+   "Name": "paymentservice-86b76b6f56-plm7c",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "93088386n",
+   "Memory": "880Ki",
+   "Name": "pinned-load-84474ddd68-g89jz",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "8693046n",
+   "Memory": "8256Ki",
+   "Name": "podinfo-5b6474cb96-rn6ck",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "21706757n",
+   "Memory": "7480Ki",
+   "Name": "podinfo-pinned-646547f664-btxfd",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "19001372n",
+   "Memory": "11180Ki",
+   "Name": "podinfo-pinned-646547f664-bv5mj",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "10884122n",
+   "Memory": "11064Ki",
+   "Name": "productcatalogservice-59ccf94445-tljmd",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "18028739n",
+   "Memory": "32228Ki",
+   "Name": "recommendationservice-8568b67596-784w6",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "4284495n",
+   "Memory": "30468Ki",
+   "Name": "redis-cart-5fbcd4f94f-pp6kv",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "1405970n",
+   "Memory": "7268Ki",
+   "Name": "shippingservice-57457d4b97-hvltg",
+   "Namespace": "shop"
+  },
+  {
+   "CPU": "0",
+   "Memory": "3300Ki",
+   "Name": "uploads-67b8857f5f-smk84",
+   "Namespace": "shop"
+  }
+ ]
+}

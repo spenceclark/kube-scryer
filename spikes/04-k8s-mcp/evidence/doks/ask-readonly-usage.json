@@ -1,0 +1,226 @@
+{
+  "id": "usage",
+  "identity": "readonly",
+  "model": "anthropic:claude-sonnet-5",
+  "at": "2026-12-15T17:11:01+00:00",
+  "question": "Which three pods in shop use the most CPU right now, and how does each compare with its CPU request?",
+  "answer": "Top 3 CPU-consuming pods in `shop` right now:\n\n1. **traffic-burst-29955910-dvrmz** \u2014 using ~498m CPU vs a request of 50m \u2192 ~10x over request (also near its 500m limit).\n2. **pinned-load-84474ddd68-g89jz** \u2014 using ~99m CPU vs a request of 10m \u2192 ~10x over request (close to its 100m limit).\n3. **podinfo-5b6474cb96-zpcn2** \u2014 using ~45m CPU vs a request of 28\u201350m (container requests 50m, pod-level allocated shows 28m) \u2192 roughly at or slightly below its request, well under its 300m limit.\n\nAll three are well below their CPU limits except traffic-burst, which is running right at its 500m limit \u2014 the other two are heavily exceeding their small requests but still have headroom to their limits.",
+  "seconds": 8.9,
+  "requests": 5,
+  "input_tokens": 51825,
+  "output_tokens": 783,
+  "calls": [
+    {
+      "tool": "pods_top",
+      "args": {
+        "all_namespaces": false,
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "pods_top",
+      "bytes": 1975,
+      "head": "{\"columns\":[\"Namespace\",\"Name\",\"CPU\",\"Memory\"],\"items\":[{\"CPU\":\"8537174n\",\"Memory\":\"94828Ki\",\"Name\":\"adservice-84b79f4569-qvrqs\",\"Namespace\":\"shop\"},{\"CPU\":\"864"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "traffic-burst-29955910-dvrmz",
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 4225,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T17:10:00Z\",\"finalizers\":[\"batch.kubernetes.io/job-tracking\"],\"generateName\":\"traffic"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "pinned-load-84474ddd68-g89jz",
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 3882,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:50:52Z\",\"generateName\":\"pinned-load-84474ddd68-\",\"generation\":1,\"labels\":{\"app\":\""
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "podinfo-5b6474cb96-zpcn2",
+        "namespace": "shop"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 4825,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{\"prometheus.io/port\":\"9898\",\"prometheus.io/scrape\":\"true\"},\"creationTimestamp\":\"2026-12-15T17:00:22Z\""
+    }
+  ],
+  "truth": {
+    "unready_deployments": {
+      "batch": {
+        "quota-blocked": "0/1"
+      },
+      "chaos": {
+        "bad-image": "0/1",
+        "crashloop": "0/1",
+        "missing-config": "0/1",
+        "missing-secret": "0/1",
+        "never-ready": "0/2",
+        "oom-hog": "0/1",
+        "pvc-pending": "0/1",
+        "unschedulable": "0/1"
+      }
+    },
+    "chaos_ready_endpoints": {
+      "never-ready": 0,
+      "orphan-svc": 0
+    },
+    "chaos_pod_reasons": {
+      "bad-image-6ffc47466d-xtzn5": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "best-effort-74f885696c-rwb6g": [
+        "Running"
+      ],
+      "crashloop-b587455b6-pbv42": [
+        "Running",
+        "Error",
+        "Error"
+      ],
+      "flaky-57bc5ccfb8-8sz4v": [
+        "Running",
+        "Completed"
+      ],
+      "log-spammer-c8567ffb5-bqtjw": [
+        "Running"
+      ],
+      "log-spammer-c8567ffb5-pv78k": [
+        "Running"
+      ],
+      "missing-config-6d488cbc44-kz2gx": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "missing-secret-577fcddcb-zvtgm": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "never-ready-6db8575f8f-h7tsk": [
+        "Running"
+      ],
+      "never-ready-6db8575f8f-tcs7v": [
+        "Running"
+      ],
+      "oom-hog-7b6c8fd88c-dcnxn": [
+        "Running",
+        "CrashLoopBackOff",
+        "OOMKilled"
+      ],
+      "pvc-pending-665676c67c-l6rcd": [
+        "Pending"
+      ],
+      "stuck-rollout-68ff44596c-zdhwd": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "stuck-rollout-7645dbd65b-85hf4": [
+        "Running"
+      ],
+      "stuck-rollout-7645dbd65b-tcvlp": [
+        "Running"
+      ],
+      "stuck-rollout-trigger-89m6r": [
+        "Succeeded",
+        "Completed"
+      ],
+      "unschedulable-775db48f7-mvwh4": [
+        "Pending"
+      ]
+    },
+    "shop_top": [
+      "NAME                                     CPU(cores)   MEMORY(bytes)   ",
+      "traffic-burst-29955910-dvrmz             499m         6Mi             ",
+      "pinned-load-84474ddd68-g89jz             100m         0Mi             ",
+      "podinfo-5b6474cb96-zpcn2                 46m          30Mi            ",
+      "podinfo-5b6474cb96-df7n4                 35m          12Mi            ",
+      "podinfo-5b6474cb96-d5nk9                 29m          10Mi            ",
+      "frontend-64cbfd999b-7f8fm                18m          12Mi            "
+    ],
+    "shop_cpu_requests": {
+      "adservice-84b79f4569-qvrqs": [
+        "200m"
+      ],
+      "cartservice-7c787f6ff5-5lpx2": [
+        "200m"
+      ],
+      "checkoutservice-7ddc4696cf-gsmm2": [
+        "100m"
+      ],
+      "currencyservice-56cdd6d6c6-q42zs": [
+        "100m"
+      ],
+      "emailservice-5574968566-xmlms": [
+        "100m"
+      ],
+      "frontend-64cbfd999b-7f8fm": [
+        "100m"
+      ],
+      "loadgenerator-6fc6c9d59c-h4rqj": [
+        "300m"
+      ],
+      "paymentservice-86b76b6f56-plm7c": [
+        "100m"
+      ],
+      "pinned-load-84474ddd68-g89jz": [
+        "10m"
+      ],
+      "podinfo-5b6474cb96-49hzx": [
+        "50m"
+      ],
+      "podinfo-5b6474cb96-d5nk9": [
+        "50m"
+      ],
+      "podinfo-5b6474cb96-df7n4": [
+        "50m"
+      ],
+      "podinfo-5b6474cb96-zpcn2": [
+        "50m"
+      ],
+      "podinfo-pinned-646547f664-btxfd": [
+        "5m"
+      ],
+      "podinfo-pinned-646547f664-bv5mj": [
+        "5m"
+      ],
+      "productcatalogservice-59ccf94445-tljmd": [
+        "100m"
+      ],
+      "recommendationservice-8568b67596-784w6": [
+        "100m"
+      ],
+      "redis-cart-5fbcd4f94f-pp6kv": [
+        "70m"
+      ],
+      "shippingservice-57457d4b97-hvltg": [
+        "100m"
+      ],
+      "traffic-burst-29955900-n9rgx": [
+        "50m"
+      ],
+      "traffic-burst-29955910-dvrmz": [
+        "50m"
+      ],
+      "uploads-67b8857f5f-smk84": [
+        "10m"
+      ]
+    },
+    "restricted_pods": [
+      "vault-ish-7d4986c4fd-g7dbx"
+    ]
+  }
+}

@@ -1,0 +1,932 @@
+{
+ "columns": [
+  "Namespace",
+  "Timestamp",
+  "Type",
+  "Reason",
+  "InvolvedObject",
+  "Message"
+ ],
+ "items": [
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Successfully assigned chaos/bad-image-6ffc47466d-xtzn5 to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:08.000029 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist\"",
+   "Namespace": "chaos",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:27 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Failed to pull image \"ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist\": rpc error: code = NotFound desc = failed to pull and unpack image \"ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist\": failed to resolve image: ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist: not found",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:28 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Error: ErrImagePull",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:28 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Back-off pulling image \"ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist\"",
+   "Namespace": "chaos",
+   "Reason": "BackOff",
+   "Timestamp": "2026-12-15 16:51:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/bad-image-6ffc47466d-xtzn5",
+   "Message": "Error: ImagePullBackOff",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:12 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/bad-image-6ffc47466d",
+   "Message": "Created pod: bad-image-6ffc47466d-xtzn5",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/bad-image",
+   "Message": "Scaled up replica set bad-image-6ffc47466d from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/best-effort-74f885696c-rwb6g",
+   "Message": "Successfully assigned chaos/best-effort-74f885696c-rwb6g to workers-3tkyd2",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:05.001971 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/best-effort-74f885696c-rwb6g",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/best-effort-74f885696c-rwb6g",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/best-effort-74f885696c-rwb6g",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/best-effort-74f885696c",
+   "Message": "Created pod: best-effort-74f885696c-rwb6g",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:04 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/best-effort",
+   "Message": "Scaled up replica set best-effort-74f885696c from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:04 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/crashloop-b587455b6-pbv42",
+   "Message": "Successfully assigned chaos/crashloop-b587455b6-pbv42 to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:06.19834 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/crashloop-b587455b6-pbv42",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:31 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/crashloop-b587455b6-pbv42",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:31 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/crashloop-b587455b6-pbv42",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:31 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/crashloop-b587455b6",
+   "Message": "Created pod: crashloop-b587455b6-pbv42",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/crashloop",
+   "Message": "Scaled up replica set crashloop-b587455b6 from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Ingress/dead-ingress",
+   "Message": "Scheduled for sync",
+   "Namespace": "chaos",
+   "Reason": "Sync",
+   "Timestamp": "2026-12-15 16:51:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/flaky-57bc5ccfb8-8sz4v",
+   "Message": "Successfully assigned chaos/flaky-57bc5ccfb8-8sz4v to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:03.400675 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/flaky-57bc5ccfb8-8sz4v",
+   "Message": "Container image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/flaky-57bc5ccfb8-8sz4v",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/flaky-57bc5ccfb8-8sz4v",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/flaky-57bc5ccfb8",
+   "Message": "Created pod: flaky-57bc5ccfb8-8sz4v",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/flaky",
+   "Message": "Scaled up replica set flaky-57bc5ccfb8 from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-bqtjw",
+   "Message": "Successfully assigned chaos/log-spammer-c8567ffb5-bqtjw to workers-3tkyd2",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:02.820578 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-bqtjw",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-bqtjw",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-bqtjw",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-pv78k",
+   "Message": "Successfully assigned chaos/log-spammer-c8567ffb5-pv78k to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:02.813584 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-pv78k",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-pv78k",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/log-spammer-c8567ffb5-pv78k",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/log-spammer-c8567ffb5",
+   "Message": "Created pod: log-spammer-c8567ffb5-pv78k",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:02 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/log-spammer-c8567ffb5",
+   "Message": "Created pod: log-spammer-c8567ffb5-bqtjw",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:02 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/log-spammer",
+   "Message": "Scaled up replica set log-spammer-c8567ffb5 from 0 to 2",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:02 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-config-6d488cbc44-kz2gx",
+   "Message": "Successfully assigned chaos/missing-config-6d488cbc44-kz2gx to workers-3tkyd2",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:04.610433 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-config-6d488cbc44-kz2gx",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:34 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-config-6d488cbc44-kz2gx",
+   "Message": "Error: couldn't find key FEATURE_FLAGS in ConfigMap chaos/missing-config",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:34 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/missing-config-6d488cbc44",
+   "Message": "Created pod: missing-config-6d488cbc44-kz2gx",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:04 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/missing-config",
+   "Message": "Scaled up replica set missing-config-6d488cbc44 from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:04 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-secret-577fcddcb-zvtgm",
+   "Message": "Successfully assigned chaos/missing-secret-577fcddcb-zvtgm to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:06.802219 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-secret-577fcddcb-zvtgm",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:24 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/missing-secret-577fcddcb-zvtgm",
+   "Message": "Error: secret \"payments-api-token\" not found",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:24 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/missing-secret-577fcddcb",
+   "Message": "Created pod: missing-secret-577fcddcb-zvtgm",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/missing-secret",
+   "Message": "Scaled up replica set missing-secret-577fcddcb from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Successfully assigned chaos/never-ready-6db8575f8f-h7tsk to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:03.609601 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Container image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Readiness probe failed: Get \"http://10.111.1.119:9898/status/503\": dial tcp 10.111.1.119:9898: connect: connection refused",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:08 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-h7tsk",
+   "Message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:29 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Successfully assigned chaos/never-ready-6db8575f8f-tcs7v to workers-3tkyd2",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:03.6029 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\"",
+   "Namespace": "chaos",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Successfully pulled image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" in 6.026s (6.026s including waiting). Image size: 37120330 bytes.",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:13 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Readiness probe failed: Get \"http://10.111.0.224:9898/status/503\": dial tcp 10.111.0.224:9898: connect: connection refused",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:13 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/never-ready-6db8575f8f-tcs7v",
+   "Message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:34 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/never-ready-6db8575f8f",
+   "Message": "Created pod: never-ready-6db8575f8f-tcs7v",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/never-ready-6db8575f8f",
+   "Message": "Created pod: never-ready-6db8575f8f-h7tsk",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/never-ready",
+   "Message": "Scaled up replica set never-ready-6db8575f8f from 0 to 2",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/oom-hog-7b6c8fd88c-dcnxn",
+   "Message": "Successfully assigned chaos/oom-hog-7b6c8fd88c-dcnxn to workers-3tkyd2",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:03.798807 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/oom-hog-7b6c8fd88c-dcnxn",
+   "Message": "Container image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:25 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/oom-hog-7b6c8fd88c-dcnxn",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:25 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/oom-hog-7b6c8fd88c-dcnxn",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:25 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/oom-hog-7b6c8fd88c-dcnxn",
+   "Message": "Back-off restarting failed container main in pod oom-hog-7b6c8fd88c-dcnxn_chaos(70136e10-13ec-487b-8bf1-6e32264209ce)",
+   "Namespace": "chaos",
+   "Reason": "BackOff",
+   "Timestamp": "2026-12-15 16:51:27 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/oom-hog-7b6c8fd88c",
+   "Message": "Created pod: oom-hog-7b6c8fd88c-dcnxn",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/oom-hog",
+   "Message": "Scaled up replica set oom-hog-7b6c8fd88c from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pvc-pending-665676c67c-l6rcd",
+   "Message": "0/4 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found",
+   "Namespace": "chaos",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:51:07.194745 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/pvc-pending-665676c67c-l6rcd",
+   "Message": "pod didn't trigger scale-up: 1 max node group size reached",
+   "Namespace": "chaos",
+   "Reason": "NotTriggerScaleUp",
+   "Timestamp": "2026-12-15 16:51:18 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pvc-pending-665676c67c-l6rcd",
+   "Message": "0/4 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found",
+   "Namespace": "chaos",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:51:19.777209 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/pvc-pending-665676c67c",
+   "Message": "Created pod: pvc-pending-665676c67c-l6rcd",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/pvc-pending",
+   "Message": "storageclass.storage.k8s.io \"gold\" not found",
+   "Namespace": "chaos",
+   "Reason": "ProvisioningFailed",
+   "Timestamp": "2026-12-15 16:51:37 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Deployment/pvc-pending",
+   "Message": "Scaled up replica set pvc-pending-665676c67c from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PodDisruptionBudget/strict-pdb",
+   "Message": "No matching pods found",
+   "Namespace": "chaos",
+   "Reason": "NoPods",
+   "Timestamp": "2026-12-15 16:51:00 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Successfully assigned chaos/stuck-rollout-68ff44596c-zdhwd to workers-3tkyds",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:20.162893 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist\"",
+   "Namespace": "chaos",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:37 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Failed to pull image \"ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist\": rpc error: code = NotFound desc = failed to pull and unpack image \"ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist\": failed to resolve image: ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist: not found",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:23 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Error: ErrImagePull",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:23 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Back-off pulling image \"ghcr.io/stefanprodan/podinfo:7.0.1-does-not-exist\"",
+   "Namespace": "chaos",
+   "Reason": "BackOff",
+   "Timestamp": "2026-12-15 16:51:24 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-68ff44596c-zdhwd",
+   "Message": "Error: ImagePullBackOff",
+   "Namespace": "chaos",
+   "Reason": "Failed",
+   "Timestamp": "2026-12-15 16:51:24 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/stuck-rollout-68ff44596c",
+   "Message": "Created pod: stuck-rollout-68ff44596c-zdhwd",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Successfully assigned chaos/stuck-rollout-7645dbd65b-85hf4 to workers-3tkyds",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:07.815445 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\"",
+   "Namespace": "chaos",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Successfully pulled image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" in 5.466s (5.466s including waiting). Image size: 37120330 bytes.",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-85hf4",
+   "Message": "Readiness probe failed: Get \"http://10.111.0.48:9898/readyz\": dial tcp 10.111.0.48:9898: connect: connection refused",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-tcvlp",
+   "Message": "Successfully assigned chaos/stuck-rollout-7645dbd65b-tcvlp to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:07.808688 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-tcvlp",
+   "Message": "Container image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-tcvlp",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-tcvlp",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:11 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-7645dbd65b-tcvlp",
+   "Message": "Readiness probe failed: Get \"http://10.111.1.77:9898/readyz\": dial tcp 10.111.1.77:9898: connect: connection refused",
+   "Namespace": "chaos",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:51:11 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/stuck-rollout-7645dbd65b",
+   "Message": "Created pod: stuck-rollout-7645dbd65b-tcvlp",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/stuck-rollout-7645dbd65b",
+   "Message": "Created pod: stuck-rollout-7645dbd65b-85hf4",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Successfully assigned chaos/stuck-rollout-trigger-89m6r to workers-3tkydp",
+   "Namespace": "chaos",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:03.992314 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Pulling image \"registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc\"",
+   "Namespace": "chaos",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Successfully pulled image \"registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc\" in 5.838s (5.844s including waiting). Image size: 21695065 bytes.",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:11 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:11 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:11 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Container image \"registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc\" already present on machine and can be accessed by the pod",
+   "Namespace": "chaos",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Container created",
+   "Namespace": "chaos",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/stuck-rollout-trigger-89m6r",
+   "Message": "Container started",
+   "Namespace": "chaos",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Job/stuck-rollout-trigger",
+   "Message": "Created pod: stuck-rollout-trigger-89m6r",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Job/stuck-rollout-trigger",
+   "Message": "Job completed",
+   "Namespace": "chaos",
+   "Reason": "Completed",
+   "Timestamp": "2026-12-15 16:51:23 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/stuck-rollout",
+   "Message": "Scaled up replica set stuck-rollout-7645dbd65b from 0 to 2",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/stuck-rollout",
+   "Message": "Scaled up replica set stuck-rollout-68ff44596c from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/unschedulable-775db48f7-mvwh4",
+   "Message": "0/4 nodes are available: 1 node(s) had untolerated taint(s), 3 Insufficient cpu. preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.",
+   "Namespace": "chaos",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:51:03.196328 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/unschedulable-775db48f7-mvwh4",
+   "Message": "pod didn't trigger scale-up: 1 max node group size reached",
+   "Namespace": "chaos",
+   "Reason": "NotTriggerScaleUp",
+   "Timestamp": "2026-12-15 16:51:07 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/unschedulable-775db48f7-mvwh4",
+   "Message": "0/4 nodes are available: 1 node(s) had untolerated taint(s), 3 Insufficient cpu. preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.",
+   "Namespace": "chaos",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:51:07.687863 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/unschedulable-775db48f7",
+   "Message": "Created pod: unschedulable-775db48f7-mvwh4",
+   "Namespace": "chaos",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/unschedulable",
+   "Message": "Scaled up replica set unschedulable-775db48f7 from 0 to 1",
+   "Namespace": "chaos",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:03 +0000 GMT",
+   "Type": "Normal"
+  }
+ ]
+}

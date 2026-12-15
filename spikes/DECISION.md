@@ -33,14 +33,14 @@ This answers the design doc's section 6 gate. Of its three options (full SDK, re
 3. **Read-only identity.** It must come from Kubernetes RBAC, with a dedicated ServiceAccount and no Secret read. Spike 4 proved a context-escape is refused. Keep the real-context guard (never the user's current context by default).
 4. **Prompt/library drift.** Generate the OpenUI prompt in the build, and fail when it is stale.
 5. **Young dependencies.** OpenUI react-ui is 0.20 and react-lang is 1.3, and the slot APIs are 0.x. Pin versions, and keep our components and slots in our own folders.
-6. **Silently partial cluster-wide lists.** With a namespace-scoped identity, the MCP server can answer an "all namespaces" call with only the default namespace's data and report success. The app must check access and fan out per namespace itself (spike 4 README, "Later finding").
+6. **Silently partial cluster-wide lists (must fix in the MVP).** With a namespace-scoped identity, the MCP server answers an "all namespaces" call with only the default namespace's data and reports success. On the DOKS demo cluster Claude then said every deployment was available, in 5 of 5 runs, while 9 were not. The app must check access and fan out per namespace itself (spike 4 README).
 7. **Custom sidebar gotcha.** It must call `useThreadList().loadThreads()` on mount.
 
 ## Still to verify
 
-- **Spike 4 on the DOKS demo cluster**, once it exists. So far it ran on kind only.
+- **The access check and per-namespace fan-out** for risk 6. Spike 4 was re-run on the DOKS demo cluster and stays GO, but this fix is not built yet.
 - **Custom components inside the full chat page.** They were tested in a bare `Renderer`. Spikes 1–3 covered the page itself.
-- **Usage bars with a real metrics API.**
+- **Usage bars with a real metrics API.** The usage tools work on DOKS; the component has not been fed with them.
 - **Mobile widths and the light theme.**
 - **Post-completion local-model spike** (Ollama: qwen4, then qwen3.5 9b). This runs after the app is built, as the design doc records.
 

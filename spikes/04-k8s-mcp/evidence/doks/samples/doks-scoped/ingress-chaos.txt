@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "Address": "201.79.70.124",
+   "Age": "29s",
+   "Class": "nginx",
+   "Hosts": "dead.scryer-demo.invalid",
+   "Labels": "<none>",
+   "Name": "dead-ingress",
+   "Namespace": "chaos",
+   "Ports": "80",
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "Ingress"
+  }
+ ]
+}

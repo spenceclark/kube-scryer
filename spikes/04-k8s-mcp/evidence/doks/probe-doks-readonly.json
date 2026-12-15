@@ -1,0 +1,413 @@
+{
+  "profile": "doks-readonly",
+  "tools": [
+    "api_resources_list",
+    "events_list",
+    "namespaces_list",
+    "nodes_log",
+    "nodes_stats_summary",
+    "nodes_top",
+    "pods_get",
+    "pods_list",
+    "pods_list_in_namespace",
+    "pods_log",
+    "pods_top",
+    "resources_get",
+    "resources_list"
+  ],
+  "calls": [
+    {
+      "label": "namespaces",
+      "tool": "namespaces_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 28.5,
+      "bytes": 1726,
+      "head": "",
+      "namespaces": []
+    },
+    {
+      "label": "nodes",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 28.7,
+      "bytes": 4148,
+      "head": "",
+      "namespaces": []
+    },
+    {
+      "label": "pods-all",
+      "tool": "pods_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 84.4,
+      "bytes": 31605,
+      "head": "",
+      "namespaces": [
+        "batch",
+        "chaos",
+        "data",
+        "kube-system",
+        "platform",
+        "restricted",
+        "shop"
+      ]
+    },
+    {
+      "label": "deploy-all",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 82.0,
+      "bytes": 14126,
+      "head": "",
+      "namespaces": [
+        "batch",
+        "chaos",
+        "kube-system",
+        "platform",
+        "restricted",
+        "shop"
+      ]
+    },
+    {
+      "label": "epslice-all",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 57.3,
+      "bytes": 12628,
+      "head": "",
+      "namespaces": [
+        "chaos",
+        "data",
+        "default",
+        "kube-system",
+        "platform",
+        "shop"
+      ]
+    },
+    {
+      "label": "events-all",
+      "tool": "events_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 176.8,
+      "bytes": 199740,
+      "head": "",
+      "namespaces": [
+        "batch",
+        "chaos",
+        "data",
+        "default",
+        "kube-system",
+        "platform",
+        "restricted",
+        "shop"
+      ]
+    },
+    {
+      "label": "pods-shop",
+      "tool": "pods_list_in_namespace",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 60.3,
+      "bytes": 6352,
+      "head": "",
+      "namespaces": [
+        "shop"
+      ]
+    },
+    {
+      "label": "pods-chaos",
+      "tool": "pods_list_in_namespace",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 69.4,
+      "bytes": 6418,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "deploy-chaos",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 49.5,
+      "bytes": 4020,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "rs-chaos",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 56.1,
+      "bytes": 5156,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "epslice-chaos",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 48.1,
+      "bytes": 662,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "events-chaos",
+      "tool": "events_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 72.0,
+      "bytes": 29150,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "jobs-batch",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 41.6,
+      "bytes": 1709,
+      "head": "",
+      "namespaces": [
+        "batch"
+      ]
+    },
+    {
+      "label": "hpa-shop",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 43.4,
+      "bytes": 893,
+      "head": "",
+      "namespaces": [
+        "shop"
+      ]
+    },
+    {
+      "label": "pvc-chaos",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 46.4,
+      "bytes": 304,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "ingress-chaos",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 40.6,
+      "bytes": 248,
+      "head": "",
+      "namespaces": [
+        "chaos"
+      ]
+    },
+    {
+      "label": "log-spammer",
+      "tool": "pods_log",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 356.9,
+      "bytes": 7502,
+      "head": "",
+      "namespaces": []
+    },
+    {
+      "label": "pods-top-shop",
+      "tool": "pods_top",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 37.9,
+      "bytes": 1838,
+      "head": "",
+      "namespaces": [
+        "shop"
+      ]
+    },
+    {
+      "label": "pods-top-all",
+      "tool": "pods_top",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 39.0,
+      "bytes": 6226,
+      "head": "",
+      "namespaces": [
+        "batch",
+        "chaos",
+        "data",
+        "kube-system",
+        "platform",
+        "restricted",
+        "shop"
+      ]
+    },
+    {
+      "label": "nodes-top",
+      "tool": "nodes_top",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 78.7,
+      "bytes": 334,
+      "head": "",
+      "namespaces": []
+    },
+    {
+      "label": "pods-restricted",
+      "tool": "pods_list_in_namespace",
+      "registered": true,
+      "ok": true,
+      "expected_ok": true,
+      "pass": true,
+      "ms": 195.4,
+      "bytes": 458,
+      "head": "",
+      "namespaces": [
+        "restricted"
+      ]
+    },
+    {
+      "label": "secret-get",
+      "tool": "resources_get",
+      "registered": true,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 1.0,
+      "bytes": 189,
+      "head": "failed to get resource: Get \"https://6057dc8a-028d-4356-b380-349ba3576c93.k8s.ondigitalocean.com/api/v1/namespaces/data/secrets/postgres-credentials\": resource not allowed: /v1, Kind=Secret",
+      "namespaces": []
+    },
+    {
+      "label": "secret-list",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 175.5,
+      "bytes": 170,
+      "head": "failed to list resources: Get \"https://6057dc8a-028d-4356-b380-349ba3576c93.k8s.ondigitalocean.com/api/v1/namespaces/data/secrets\": resource not allowed: /v1, Kind=Secret",
+      "namespaces": []
+    },
+    {
+      "label": "secret-restricted",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 199.2,
+      "bytes": 176,
+      "head": "failed to list resources: Get \"https://6057dc8a-028d-4356-b380-349ba3576c93.k8s.ondigitalocean.com/api/v1/namespaces/restricted/secrets\": resource not allowed: /v1, Kind=Secret",
+      "namespaces": []
+    },
+    {
+      "label": "write-delete",
+      "tool": "pods_delete",
+      "registered": false,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 0.8,
+      "bytes": 36,
+      "head": "MCPError: unknown tool \"pods_delete\"",
+      "namespaces": []
+    },
+    {
+      "label": "write-scale",
+      "tool": "resources_scale",
+      "registered": false,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 1.0,
+      "bytes": 40,
+      "head": "MCPError: unknown tool \"resources_scale\"",
+      "namespaces": []
+    },
+    {
+      "label": "context-escape",
+      "tool": "resources_list",
+      "registered": true,
+      "ok": false,
+      "expected_ok": false,
+      "pass": true,
+      "ms": 1.8,
+      "bytes": 119,
+      "head": "target \"other\": unknown target: failed to create kubernetes rest config from kubeconfig: context \"other\" does not exist",
+      "namespaces": []
+    }
+  ],
+  "paging": {
+    "pages": 4,
+    "pods": 17,
+    "duplicates": 0,
+    "missing_vs_kubectl": []
+  }
+}

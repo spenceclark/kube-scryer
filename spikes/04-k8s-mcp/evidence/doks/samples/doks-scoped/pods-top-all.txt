@@ -1,0 +1,1 @@
+failed to get pods top: failed to list pod metrics in namespace : pods.metrics.k8s.io is forbidden: User "system:serviceaccount:platform:kubescryer-scoped" cannot list resource "pods" in API group "metrics.k8s.io" at the cluster scope

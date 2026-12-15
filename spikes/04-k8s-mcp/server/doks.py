@@ -325,7 +325,7 @@ async def main() -> None:
             )
     elif mode == "ask":
         for qid in ids or list(QUESTIONS):
-            for identity in QUESTIONS[qid][0]:
+            for identity in os.environ.get("KS_IDENTITY", " ".join(QUESTIONS[qid][0])).split():
                 await ask(identity, qid)
         (OUT / "truth.json").write_text(json.dumps(truth(), indent=2), encoding="utf-8")
     else:

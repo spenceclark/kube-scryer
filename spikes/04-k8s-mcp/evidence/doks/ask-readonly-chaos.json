@@ -1,0 +1,277 @@
+{
+  "id": "chaos",
+  "identity": "readonly",
+  "model": "anthropic:claude-sonnet-5",
+  "at": "2026-12-15T17:10:20+00:00",
+  "question": "Which deployments in the chaos namespace are not fully available, and what is the cause of each?",
+  "answer": "I have all the details needed now.\n\n## Deployments in `chaos` namespace that are not fully available:\n\n| Deployment | Ready | Cause |\n|---|---|---|\n| **bad-image** | 0/1 | `ImagePullBackOff` \u2014 image `ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist` does not exist |\n| **crashloop** | 0/1 | CrashLoopBackOff \u2014 container deliberately exits 1 after 20s with \"FATAL: config validation failed\" (8 restarts) |\n| **missing-config** | 0/1 | `CreateContainerConfigError` \u2014 env var references key `FEATURE_FLAGS` that doesn't exist in ConfigMap `chaos/missing-config` |\n| **missing-secret** | 0/1 | `CreateContainerConfigError` \u2014 env var references Secret `payments-api-token`, which does not exist |\n| **never-ready** | 0/2 | Pods are Running but readiness probe hits `/status/503` (always returns 503), so they never become Ready |\n| **oom-hog** | 0/1 | CrashLoopBackOff caused by `OOMKilled` \u2014 container (`dd` reading 200M) exceeds its 64Mi memory limit |\n| **pvc-pending** | 0/1 | Pod stuck `Pending` \u2014 `FailedScheduling`: \"pod has unbound immediate PersistentVolumeClaims. not found\" (PVC/StorageClass issue) |\n| **stuck-rollout** | 2/2 ready but only 1/2 up-to-date | Rollout stuck \u2014 new ReplicaSet pod is in `ImagePullBackOff` (image `podinfo:7.0.1-does-not-exist`), so old replica is still around keeping ready count up but the deployment isn't fully progressed |\n| **unschedulable** | 0/1 | Pod stuck `Pending` \u2014 `FailedScheduling`: \"Insufficient cpu\" on available nodes and \"untolerated taint(s)\" on others; no scale-up (max node group size reached) |\n\nFully available (not listed above): `best-effort`, `flaky`, `log-spammer`.",
+  "seconds": 20.7,
+  "requests": 10,
+  "input_tokens": 160245,
+  "output_tokens": 1964,
+  "calls": [
+    {
+      "tool": "resources_list",
+      "args": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "resources_list",
+      "bytes": 3732,
+      "head": "{\"items\":[{\"Age\":\"18m\",\"Available\":0,\"Containers\":\"main\",\"Images\":\"ghcr.io/stefanprodan/podinfo:0.0.0-does-not-exist\",\"Labels\":\"app=bad-image\",\"Name\":\"bad-image"
+    },
+    {
+      "tool": "pods_list_in_namespace",
+      "args": {
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_list_in_namespace",
+      "bytes": 5994,
+      "head": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"18m\",\"IP\":\"10.111.1.20\",\"Labels\":\"app=bad-image,pod-template-hash=6"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "never-ready-6db8575f8f-h7tsk",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 4139,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:51:03Z\",\"generateName\":\"never-ready-6db8575f8f-\",\"generation\":1,\"labels\":{\"app\":\""
+    },
+    {
+      "tool": "events_list",
+      "args": {
+        "namespace": "chaos",
+        "fieldSelector": "involvedObject.name=pvc-pending-665676c67c-l6rcd"
+      }
+    },
+    {
+      "return_of": "events_list",
+      "bytes": 1125,
+      "head": "{\"columns\":[\"Namespace\",\"Timestamp\",\"Type\",\"Reason\",\"InvolvedObject\",\"Message\"],\"items\":[{\"InvolvedObject\":\"Pod/pvc-pending-665676c67c-l6rcd\",\"Message\":\"0/4 nod"
+    },
+    {
+      "tool": "events_list",
+      "args": {
+        "namespace": "chaos",
+        "fieldSelector": "involvedObject.name=unschedulable-775db48f7-mvwh4"
+      }
+    },
+    {
+      "return_of": "events_list",
+      "bytes": 1705,
+      "head": "{\"columns\":[\"Namespace\",\"Timestamp\",\"Type\",\"Reason\",\"InvolvedObject\",\"Message\"],\"items\":[{\"InvolvedObject\":\"Pod/unschedulable-775db48f7-mvwh4\",\"Message\":\"0/4 no"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "crashloop-b587455b6-pbv42",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 4409,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:51:06Z\",\"generateName\":\"crashloop-b587455b6-\",\"generation\":1,\"labels\":{\"app\":\"cra"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "oom-hog-7b6c8fd88c-dcnxn",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 4365,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:51:03Z\",\"generateName\":\"oom-hog-7b6c8fd88c-\",\"generation\":1,\"labels\":{\"app\":\"oom-"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "missing-config-6d488cbc44-kz2gx",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 3803,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:51:04Z\",\"generateName\":\"missing-config-6d488cbc44-\",\"generation\":1,\"labels\":{\"app"
+    },
+    {
+      "tool": "pods_get",
+      "args": {
+        "name": "missing-secret-577fcddcb-zvtgm",
+        "namespace": "chaos"
+      }
+    },
+    {
+      "return_of": "pods_get",
+      "bytes": 3760,
+      "head": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"creationTimestamp\":\"2026-12-15T16:51:06Z\",\"generateName\":\"missing-secret-577fcddcb-\",\"generation\":1,\"labels\":{\"app\""
+    }
+  ],
+  "truth": {
+    "unready_deployments": {
+      "batch": {
+        "quota-blocked": "0/1"
+      },
+      "chaos": {
+        "bad-image": "0/1",
+        "crashloop": "0/1",
+        "missing-config": "0/1",
+        "missing-secret": "0/1",
+        "never-ready": "0/2",
+        "oom-hog": "0/1",
+        "pvc-pending": "0/1",
+        "unschedulable": "0/1"
+      }
+    },
+    "chaos_ready_endpoints": {
+      "never-ready": 0,
+      "orphan-svc": 0
+    },
+    "chaos_pod_reasons": {
+      "bad-image-6ffc47466d-xtzn5": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "best-effort-74f885696c-rwb6g": [
+        "Running"
+      ],
+      "crashloop-b587455b6-pbv42": [
+        "Running",
+        "Error",
+        "Error"
+      ],
+      "flaky-57bc5ccfb8-8sz4v": [
+        "Running",
+        "Completed"
+      ],
+      "log-spammer-c8567ffb5-bqtjw": [
+        "Running"
+      ],
+      "log-spammer-c8567ffb5-pv78k": [
+        "Running"
+      ],
+      "missing-config-6d488cbc44-kz2gx": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "missing-secret-577fcddcb-zvtgm": [
+        "Pending",
+        "CreateContainerConfigError"
+      ],
+      "never-ready-6db8575f8f-h7tsk": [
+        "Running"
+      ],
+      "never-ready-6db8575f8f-tcs7v": [
+        "Running"
+      ],
+      "oom-hog-7b6c8fd88c-dcnxn": [
+        "Running",
+        "CrashLoopBackOff",
+        "OOMKilled"
+      ],
+      "pvc-pending-665676c67c-l6rcd": [
+        "Pending"
+      ],
+      "stuck-rollout-68ff44596c-zdhwd": [
+        "Pending",
+        "ImagePullBackOff"
+      ],
+      "stuck-rollout-7645dbd65b-85hf4": [
+        "Running"
+      ],
+      "stuck-rollout-7645dbd65b-tcvlp": [
+        "Running"
+      ],
+      "stuck-rollout-trigger-89m6r": [
+        "Succeeded",
+        "Completed"
+      ],
+      "unschedulable-775db48f7-mvwh4": [
+        "Pending"
+      ]
+    },
+    "shop_top": [
+      "NAME                                     CPU(cores)   MEMORY(bytes)   ",
+      "pinned-load-84474ddd68-g89jz             100m         0Mi             ",
+      "frontend-64cbfd999b-7f8fm                32m          12Mi            ",
+      "currencyservice-56cdd6d6c6-q42zs         29m          88Mi            ",
+      "podinfo-pinned-646547f664-bv5mj          14m          13Mi            ",
+      "recommendationservice-8568b67596-784w6   14m          32Mi            ",
+      "productcatalogservice-59ccf94445-tljmd   13m          12Mi            "
+    ],
+    "shop_cpu_requests": {
+      "adservice-84b79f4569-qvrqs": [
+        "200m"
+      ],
+      "cartservice-7c787f6ff5-5lpx2": [
+        "200m"
+      ],
+      "checkoutservice-7ddc4696cf-gsmm2": [
+        "100m"
+      ],
+      "currencyservice-56cdd6d6c6-q42zs": [
+        "100m"
+      ],
+      "emailservice-5574968566-xmlms": [
+        "100m"
+      ],
+      "frontend-64cbfd999b-7f8fm": [
+        "100m"
+      ],
+      "loadgenerator-6fc6c9d59c-h4rqj": [
+        "300m"
+      ],
+      "paymentservice-86b76b6f56-plm7c": [
+        "100m"
+      ],
+      "pinned-load-84474ddd68-g89jz": [
+        "10m"
+      ],
+      "podinfo-5b6474cb96-df7n4": [
+        "50m"
+      ],
+      "podinfo-5b6474cb96-zpcn2": [
+        "50m"
+      ],
+      "podinfo-pinned-646547f664-btxfd": [
+        "5m"
+      ],
+      "podinfo-pinned-646547f664-bv5mj": [
+        "5m"
+      ],
+      "productcatalogservice-59ccf94445-tljmd": [
+        "100m"
+      ],
+      "recommendationservice-8568b67596-784w6": [
+        "100m"
+      ],
+      "redis-cart-5fbcd4f94f-pp6kv": [
+        "70m"
+      ],
+      "shippingservice-57457d4b97-hvltg": [
+        "100m"
+      ],
+      "traffic-burst-29955900-n9rgx": [
+        "50m"
+      ],
+      "uploads-67b8857f5f-smk84": [
+        "10m"
+      ]
+    },
+    "restricted_pods": [
+      "vault-ish-7d4986c4fd-g7dbx"
+    ]
+  }
+}

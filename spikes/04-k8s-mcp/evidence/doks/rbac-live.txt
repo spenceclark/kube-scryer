@@ -1,0 +1,10 @@
+readonly pods -A: ok 40
+readonly pods -n restricted: ok 1
+readonly secrets -n data: FORBIDDEN
+readonly secrets -A: FORBIDDEN
+readonly pods -n shop: ok 16
+scoped pods -A: FORBIDDEN
+scoped pods -n restricted: FORBIDDEN
+scoped secrets -n data: FORBIDDEN
+scoped secrets -A: FORBIDDEN
+scoped pods -n shop: ok 17

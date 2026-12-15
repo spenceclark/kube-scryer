@@ -1,0 +1,1204 @@
+{
+ "columns": [
+  "Namespace",
+  "Timestamp",
+  "Type",
+  "Reason",
+  "InvolvedObject",
+  "Message"
+ ],
+ "items": [
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Successfully assigned shop/adservice-84b79f4569-qvrqs to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.715784 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\" in 16.142s (16.142s including waiting). Image size: 109886572 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/adservice-84b79f4569-qvrqs",
+   "Message": "Liveness probe failed: timeout: failed to connect service \"10.111.0.253:9555\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:41 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/adservice-84b79f4569",
+   "Message": "Created pod: adservice-84b79f4569-qvrqs",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/adservice",
+   "Message": "Scaled up replica set adservice-84b79f4569 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Successfully assigned shop/cartservice-7c787f6ff5-5lpx2 to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.746653 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\" in 12.699s (12.699s including waiting). Image size: 17877810 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/cartservice-7c787f6ff5-5lpx2",
+   "Message": "Liveness probe failed: timeout: health rpc did not complete within 1s",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:26 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/cartservice-7c787f6ff5",
+   "Message": "Created pod: cartservice-7c787f6ff5-5lpx2",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/cartservice",
+   "Message": "Scaled up replica set cartservice-7c787f6ff5 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/checkoutservice-7ddc4696cf-gsmm2",
+   "Message": "Successfully assigned shop/checkoutservice-7ddc4696cf-gsmm2 to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.793175 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/checkoutservice-7ddc4696cf-gsmm2",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/checkoutservice-7ddc4696cf-gsmm2",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7\" in 12.67s (12.67s including waiting). Image size: 7844068 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/checkoutservice-7ddc4696cf-gsmm2",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/checkoutservice-7ddc4696cf-gsmm2",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/checkoutservice-7ddc4696cf",
+   "Message": "Created pod: checkoutservice-7ddc4696cf-gsmm2",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/checkoutservice",
+   "Message": "Scaled up replica set checkoutservice-7ddc4696cf from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Successfully assigned shop/currencyservice-56cdd6d6c6-q42zs to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.715769 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7\" in 26.435s (26.435s including waiting). Image size: 50756989 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:22 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:22 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:23 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Readiness probe failed: timeout: failed to connect service \"10.111.1.81:7000\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:25 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/currencyservice-56cdd6d6c6-q42zs",
+   "Message": "Liveness probe failed: timeout: failed to connect service \"10.111.1.81:7000\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:26 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/currencyservice-56cdd6d6c6",
+   "Message": "Created pod: currencyservice-56cdd6d6c6-q42zs",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/currencyservice",
+   "Message": "Scaled up replica set currencyservice-56cdd6d6c6 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Successfully assigned shop/emailservice-5574968566-xmlms to workers-3tkyds",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.754106 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:55 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\" in 12.997s (12.997s including waiting). Image size: 40748054 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:08 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:08 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Readiness probe failed: timeout: failed to connect service \"10.111.0.4:8080\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:11 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/emailservice-5574968566-xmlms",
+   "Message": "Liveness probe failed: timeout: failed to connect service \"10.111.0.4:8080\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:11 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/emailservice-5574968566",
+   "Message": "Created pod: emailservice-5574968566-xmlms",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/emailservice",
+   "Message": "Scaled up replica set emailservice-5574968566 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/frontend-64cbfd999b-7f8fm",
+   "Message": "Successfully assigned shop/frontend-64cbfd999b-7f8fm to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.809545 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/frontend-64cbfd999b-7f8fm",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/frontend-64cbfd999b-7f8fm",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7\" in 15.444s (15.444s including waiting). Image size: 12733339 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/frontend-64cbfd999b-7f8fm",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/frontend-64cbfd999b-7f8fm",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/frontend-64cbfd999b",
+   "Message": "Created pod: frontend-64cbfd999b-7f8fm",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/frontend",
+   "Message": "Scaled up replica set frontend-64cbfd999b from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/frontend",
+   "Message": "failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+   "Namespace": "shop",
+   "Reason": "FailedGetResourceMetric",
+   "Timestamp": "2026-12-15 16:50:49 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/frontend",
+   "Message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+   "Namespace": "shop",
+   "Reason": "FailedComputeMetricsReplicas",
+   "Timestamp": "2026-12-15 16:50:49 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/loadgenerator-6fc6c9d59c-h4rqj",
+   "Message": "Successfully assigned shop/loadgenerator-6fc6c9d59c-h4rqj to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.715742 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/loadgenerator-6fc6c9d59c-h4rqj",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/loadgenerator-6fc6c9d59c-h4rqj",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\" in 22.354s (22.354s including waiting). Image size: 45105060 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:18 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/loadgenerator-6fc6c9d59c-h4rqj",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/loadgenerator-6fc6c9d59c-h4rqj",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/loadgenerator-6fc6c9d59c",
+   "Message": "Created pod: loadgenerator-6fc6c9d59c-h4rqj",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/loadgenerator",
+   "Message": "Scaled up replica set loadgenerator-6fc6c9d59c from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Successfully assigned shop/paymentservice-86b76b6f56-plm7c to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.713331 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\" in 23.841s (23.841s including waiting). Image size: 49012100 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Readiness probe failed: timeout: failed to connect service \"10.111.1.51:50051\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:23 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/paymentservice-86b76b6f56-plm7c",
+   "Message": "Liveness probe failed: timeout: failed to connect service \"10.111.1.51:50051\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:26 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/paymentservice-86b76b6f56",
+   "Message": "Created pod: paymentservice-86b76b6f56-plm7c",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/paymentservice",
+   "Message": "Scaled up replica set paymentservice-86b76b6f56 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "deployments.apps \"podinfo-pinned\" not found",
+   "Namespace": "shop",
+   "Reason": "FailedGetScale",
+   "Timestamp": "2026-12-15 16:50:50 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+   "Namespace": "shop",
+   "Reason": "FailedGetResourceMetric",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+   "Namespace": "shop",
+   "Reason": "FailedComputeMetricsReplicas",
+   "Timestamp": "2026-12-15 16:51:05 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/pinned-hpa",
+   "Message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+   "Namespace": "shop",
+   "Reason": "SuccessfulRescale",
+   "Timestamp": "2026-12-15 16:51:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-84474ddd68-g89jz",
+   "Message": "Successfully assigned shop/pinned-load-84474ddd68-g89jz to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:50:52.405442 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-84474ddd68-g89jz",
+   "Message": "Pulling image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:50:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-84474ddd68-g89jz",
+   "Message": "Successfully pulled image \"busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028\" in 2.29s (2.291s including waiting). Image size: 2221436 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-84474ddd68-g89jz",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/pinned-load-84474ddd68-g89jz",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/pinned-load-84474ddd68",
+   "Message": "Created pod: pinned-load-84474ddd68-g89jz",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:50:52 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/pinned-load",
+   "Message": "Scaled up replica set pinned-load-84474ddd68 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:50:52 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-5b6474cb96-rn6ck",
+   "Message": "Successfully assigned shop/podinfo-5b6474cb96-rn6ck to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:51.505911 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-5b6474cb96-rn6ck",
+   "Message": "Pulling image \"ghcr.io/stefanprodan/podinfo:7.0.0\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:52 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-5b6474cb96-rn6ck",
+   "Message": "Successfully pulled image \"ghcr.io/stefanprodan/podinfo:7.0.0\" in 6.567s (6.567s including waiting). Image size: 37120330 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:49:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-5b6474cb96-rn6ck",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:49:59 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-5b6474cb96-rn6ck",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:49:59 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/podinfo-5b6474cb96",
+   "Message": "Created pod: podinfo-5b6474cb96-rn6ck",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:51 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-btxfd",
+   "Message": "Successfully assigned shop/podinfo-pinned-646547f664-btxfd to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:50:52.606224 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-btxfd",
+   "Message": "Container image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" already present on machine and can be accessed by the pod",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-btxfd",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-btxfd",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-bv5mj",
+   "Message": "Successfully assigned shop/podinfo-pinned-646547f664-bv5mj to workers-3tkyds",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:20.884537 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-bv5mj",
+   "Message": "Container image \"ghcr.io/stefanprodan/podinfo:7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf\" already present on machine and can be accessed by the pod",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:22 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-bv5mj",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:22 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/podinfo-pinned-646547f664-bv5mj",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:23 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/podinfo-pinned-646547f664",
+   "Message": "Created pod: podinfo-pinned-646547f664-btxfd",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:50:52 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/podinfo-pinned-646547f664",
+   "Message": "Created pod: podinfo-pinned-646547f664-bv5mj",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:51:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/podinfo-pinned",
+   "Message": "Scaled up replica set podinfo-pinned-646547f664 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:50:52 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/podinfo-pinned",
+   "Message": "Scaled up replica set podinfo-pinned-646547f664 from 1 to 2",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:51:20 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/podinfo",
+   "Message": "Scaled up replica set podinfo-5b6474cb96 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:51 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/podinfo",
+   "Message": "failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+   "Namespace": "shop",
+   "Reason": "FailedGetResourceMetric",
+   "Timestamp": "2026-12-15 16:50:06 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/podinfo",
+   "Message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+   "Namespace": "shop",
+   "Reason": "FailedComputeMetricsReplicas",
+   "Timestamp": "2026-12-15 16:50:06 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Ingress/podinfo",
+   "Message": "Scheduled for sync",
+   "Namespace": "shop",
+   "Reason": "Sync",
+   "Timestamp": "2026-12-15 16:50:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/podinfo",
+   "Message": "failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+   "Namespace": "shop",
+   "Reason": "FailedGetResourceMetric",
+   "Timestamp": "2026-12-15 16:50:21 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "HorizontalPodAutoscaler/podinfo",
+   "Message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+   "Namespace": "shop",
+   "Reason": "FailedComputeMetricsReplicas",
+   "Timestamp": "2026-12-15 16:50:21 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Successfully assigned shop/productcatalogservice-59ccf94445-tljmd to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.758757 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7\" in 14.18s (14.18s including waiting). Image size: 10028947 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:11 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/productcatalogservice-59ccf94445-tljmd",
+   "Message": "Readiness probe failed: timeout: failed to connect service \"10.111.0.228:3550\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/productcatalogservice-59ccf94445",
+   "Message": "Created pod: productcatalogservice-59ccf94445-tljmd",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/productcatalogservice",
+   "Message": "Scaled up replica set productcatalogservice-59ccf94445 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Successfully assigned shop/recommendationservice-8568b67596-784w6 to workers-3tkyds",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.80627 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:55 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\" in 14.31s (14.31s including waiting). Image size: 40089154 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/recommendationservice-8568b67596-784w6",
+   "Message": "Readiness probe failed: timeout: failed to connect service \"10.111.0.76:8080\" within 1s: context deadline exceeded",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:12 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/recommendationservice-8568b67596",
+   "Message": "Created pod: recommendationservice-8568b67596-784w6",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/recommendationservice",
+   "Message": "Scaled up replica set recommendationservice-8568b67596 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Successfully assigned shop/redis-cart-5fbcd4f94f-pp6kv to workers-3tkydp",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.767621 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Pulling image \"redis:alpine@sha256:8096655e437712b07503796fb64d81359256cfcff0ab29d95a7da72863786efb\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Successfully pulled image \"redis:alpine@sha256:8096655e437712b07503796fb64d81359256cfcff0ab29d95a7da72863786efb\" in 11.995s (11.995s including waiting). Image size: 37645543 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:08 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Readiness probe failed: dial tcp 10.111.1.61:6379: connect: connection refused",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:09 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/redis-cart-5fbcd4f94f-pp6kv",
+   "Message": "Liveness probe failed: dial tcp 10.111.1.61:6379: connect: connection refused",
+   "Namespace": "shop",
+   "Reason": "Unhealthy",
+   "Timestamp": "2026-12-15 16:50:10 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/redis-cart-5fbcd4f94f",
+   "Message": "Created pod: redis-cart-5fbcd4f94f-pp6kv",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/redis-cart",
+   "Message": "Scaled up replica set redis-cart-5fbcd4f94f from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/shippingservice-57457d4b97-hvltg",
+   "Message": "Successfully assigned shop/shippingservice-57457d4b97-hvltg to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:49:54.701476 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/shippingservice-57457d4b97-hvltg",
+   "Message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:49:56 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/shippingservice-57457d4b97-hvltg",
+   "Message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\" in 9.759s (9.759s including waiting). Image size: 7631042 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:50:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/shippingservice-57457d4b97-hvltg",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:50:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/shippingservice-57457d4b97-hvltg",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:50:06 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/shippingservice-57457d4b97",
+   "Message": "Created pod: shippingservice-57457d4b97-hvltg",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/shippingservice",
+   "Message": "Scaled up replica set shippingservice-57457d4b97 from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:49:54 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Ingress/shop",
+   "Message": "Scheduled for sync",
+   "Namespace": "shop",
+   "Reason": "Sync",
+   "Timestamp": "2026-12-15 16:51:19 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "0/4 nodes are available: persistentvolumeclaim \"uploads-data\" not found. not found",
+   "Namespace": "shop",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:50:53.599594 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "pod didn't trigger scale-up: 1 persistentvolumeclaim \"uploads-data\" not found",
+   "Namespace": "shop",
+   "Reason": "NotTriggerScaleUp",
+   "Timestamp": "2026-12-15 16:50:57 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "0/4 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found",
+   "Namespace": "shop",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:50:58.779825 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "0/4 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found",
+   "Namespace": "shop",
+   "Reason": "FailedScheduling",
+   "Timestamp": "2026-12-15 16:50:58.787695 +0000 GMT",
+   "Type": "Warning"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "Successfully assigned shop/uploads-67b8857f5f-smk84 to workers-3tkyd2",
+   "Namespace": "shop",
+   "Reason": "Scheduled",
+   "Timestamp": "2026-12-15 16:51:01.357396 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "AttachVolume.Attach succeeded for volume \"pvc-3ba6f4ec-9f3d-4cbb-a210-d120d0a48faa\"",
+   "Namespace": "shop",
+   "Reason": "SuccessfulAttachVolume",
+   "Timestamp": "2026-12-15 16:51:10 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "Pulling image \"nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\"",
+   "Namespace": "shop",
+   "Reason": "Pulling",
+   "Timestamp": "2026-12-15 16:51:12 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "Successfully pulled image \"nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\" in 4.526s (4.526s including waiting). Image size: 26013346 bytes.",
+   "Namespace": "shop",
+   "Reason": "Pulled",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "Container created",
+   "Namespace": "shop",
+   "Reason": "Created",
+   "Timestamp": "2026-12-15 16:51:16 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Pod/uploads-67b8857f5f-smk84",
+   "Message": "Container started",
+   "Namespace": "shop",
+   "Reason": "Started",
+   "Timestamp": "2026-12-15 16:51:17 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "ReplicaSet/uploads-67b8857f5f",
+   "Message": "Created pod: uploads-67b8857f5f-smk84",
+   "Namespace": "shop",
+   "Reason": "SuccessfulCreate",
+   "Timestamp": "2026-12-15 16:50:53 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "External provisioner is provisioning volume for claim \"shop/uploads-data\"",
+   "Namespace": "shop",
+   "Reason": "Provisioning",
+   "Timestamp": "2026-12-15 16:50:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "Waiting for a volume to be created either by the external provisioner 'dobs.csi.digitalocean.com' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.",
+   "Namespace": "shop",
+   "Reason": "ExternalProvisioning",
+   "Timestamp": "2026-12-15 16:50:58 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "PersistentVolumeClaim/uploads-data",
+   "Message": "Successfully provisioned volume pvc-3ba6f4ec-9f3d-4cbb-a210-d120d0a48faa",
+   "Namespace": "shop",
+   "Reason": "ProvisioningSucceeded",
+   "Timestamp": "2026-12-15 16:51:01 +0000 GMT",
+   "Type": "Normal"
+  },
+  {
+   "InvolvedObject": "Deployment/uploads",
+   "Message": "Scaled up replica set uploads-67b8857f5f from 0 to 1",
+   "Namespace": "shop",
+   "Reason": "ScalingReplicaSet",
+   "Timestamp": "2026-12-15 16:50:53 +0000 GMT",
+   "Type": "Normal"
+  }
+ ]
+}

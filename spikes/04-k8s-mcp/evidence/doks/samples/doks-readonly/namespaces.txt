@@ -1,0 +1,93 @@
+{
+ "columns": [
+  "Name",
+  "Namespace",
+  "Status",
+  "Age",
+  "Labels",
+  "apiVersion",
+  "kind"
+ ],
+ "items": [
+  {
+   "Age": "2m47s",
+   "Labels": "kubernetes.io/metadata.name=batch,kubescryer.dev/demo=true",
+   "Name": "batch",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "2m46s",
+   "Labels": "kubernetes.io/metadata.name=chaos,kubescryer.dev/demo=true",
+   "Name": "chaos",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "2m46s",
+   "Labels": "kubernetes.io/metadata.name=data,kubescryer.dev/demo=true",
+   "Name": "data",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "11m",
+   "Labels": "kubernetes.io/metadata.name=default",
+   "Name": "default",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "11m",
+   "Labels": "kubernetes.io/metadata.name=kube-node-lease",
+   "Name": "kube-node-lease",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "11m",
+   "Labels": "kubernetes.io/metadata.name=kube-public",
+   "Name": "kube-public",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "11m",
+   "Labels": "kubernetes.io/metadata.name=kube-system",
+   "Name": "kube-system",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "2m46s",
+   "Labels": "kubernetes.io/metadata.name=platform,kubescryer.dev/demo=true",
+   "Name": "platform",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "2m47s",
+   "Labels": "kubernetes.io/metadata.name=restricted,kubescryer.dev/demo=true",
+   "Name": "restricted",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  },
+  {
+   "Age": "2m47s",
+   "Labels": "kubernetes.io/metadata.name=shop,kubescryer.dev/demo=true",
+   "Name": "shop",
+   "Status": "Active",
+   "apiVersion": "v1",
+   "kind": "Namespace"
+  }
+ ]
+}

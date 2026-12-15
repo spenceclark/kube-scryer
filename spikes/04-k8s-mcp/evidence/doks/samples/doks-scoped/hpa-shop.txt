@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "Age": "48s",
+   "Labels": "<none>",
+   "MaxPods": 4,
+   "MinPods": "1",
+   "Name": "frontend",
+   "Namespace": "shop",
+   "Reference": "Deployment/frontend",
+   "Replicas": 1,
+   "Targets": "cpu: 19%/70%",
+   "apiVersion": "autoscaling/v2",
+   "kind": "HorizontalPodAutoscaler"
+  },
+  {
+   "Age": "47s",
+   "Labels": "<none>",
+   "MaxPods": 2,
+   "MinPods": "1",
+   "Name": "pinned-hpa",
+   "Namespace": "shop",
+   "Reference": "Deployment/podinfo-pinned",
+   "Replicas": 2,
+   "Targets": "cpu: 440%/10%",
+   "apiVersion": "autoscaling/v2",
+   "kind": "HorizontalPodAutoscaler"
+  },
+  {
+   "Age": "106s",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=podinfo,app.kubernetes.io/version=7.0.0,helm.sh/chart=podinfo-7.0.0",
+   "MaxPods": 5,
+   "MinPods": "1",
+   "Name": "podinfo",
+   "Namespace": "shop",
+   "Reference": "Deployment/podinfo",
+   "Replicas": 1,
+   "Targets": "cpu: 18%/50%",
+   "apiVersion": "autoscaling/v2",
+   "kind": "HorizontalPodAutoscaler"
+  }
+ ]
+}

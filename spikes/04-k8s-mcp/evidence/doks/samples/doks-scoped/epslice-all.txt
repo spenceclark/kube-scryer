@@ -1,0 +1,158 @@
+{
+ "items": [
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.253",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=adservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=adservice",
+   "Name": "adservice-zw67l",
+   "Namespace": "shop",
+   "Ports": "9555",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.163",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=cartservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=cartservice",
+   "Name": "cartservice-sqtc4",
+   "Namespace": "shop",
+   "Ports": "7070",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.167",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=checkoutservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=checkoutservice",
+   "Name": "checkoutservice-qxcss",
+   "Namespace": "shop",
+   "Ports": "5050",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.1.81",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=currencyservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=currencyservice",
+   "Name": "currencyservice-k5qvk",
+   "Namespace": "shop",
+   "Ports": "7000",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.4",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=emailservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=emailservice",
+   "Name": "emailservice-6mfrd",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.254",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=frontend,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=frontend",
+   "Name": "frontend-nbdkp",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.1.51",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=paymentservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=paymentservice",
+   "Name": "paymentservice-wgdql",
+   "Namespace": "shop",
+   "Ports": "50051",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "42s",
+   "Endpoints": "10.111.1.52,10.111.0.63",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=podinfo-pinned",
+   "Name": "podinfo-pinned-f6rx5",
+   "Namespace": "shop",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "105s",
+   "Endpoints": "10.111.1.37",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=podinfo,app.kubernetes.io/version=7.0.0,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=podinfo-7.0.0,kubernetes.io/service-name=podinfo",
+   "Name": "podinfo-zpx4q",
+   "Namespace": "shop",
+   "Ports": "9999,9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.228",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=productcatalogservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=productcatalogservice",
+   "Name": "productcatalogservice-895ql",
+   "Namespace": "shop",
+   "Ports": "3550",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.76",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=recommendationservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=recommendationservice",
+   "Name": "recommendationservice-fsffr",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.1.61",
+   "Labels": "app.kubernetes.io/managed-by=Helm,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=redis-cart",
+   "Name": "redis-cart-4psfk",
+   "Namespace": "shop",
+   "Ports": "6379",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "102s",
+   "Endpoints": "10.111.0.177",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=shippingservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=shippingservice",
+   "Name": "shippingservice-wv4bv",
+   "Namespace": "shop",
+   "Ports": "50051",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "44s",
+   "Endpoints": "10.111.0.239",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=uploads",
+   "Name": "uploads-gb7vb",
+   "Namespace": "shop",
+   "Ports": "80",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  }
+ ]
+}

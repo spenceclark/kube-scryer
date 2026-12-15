@@ -1,0 +1,323 @@
+{
+ "items": [
+  {
+   "AddressType": "IPv4",
+   "Age": "24s",
+   "Endpoints": "10.111.1.119,10.111.0.224",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=never-ready",
+   "Name": "never-ready-6dpsq",
+   "Namespace": "chaos",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "25s",
+   "Endpoints": "<unset>",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=orphan-svc",
+   "Name": "orphan-svc-77jbs",
+   "Namespace": "chaos",
+   "Ports": "<unset>",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "43s",
+   "Endpoints": "10.111.0.69",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=postgres,service.kubernetes.io/headless=",
+   "Name": "postgres-2wjzg",
+   "Namespace": "data",
+   "Ports": "5432",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "35s",
+   "Endpoints": "10.111.0.146",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=valkey,service.kubernetes.io/headless=",
+   "Name": "valkey-czvg9",
+   "Namespace": "data",
+   "Ports": "6379",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.110.0.2",
+   "Labels": "c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,kubernetes.io/service-name=kubernetes",
+   "Name": "kubernetes",
+   "Namespace": "default",
+   "Ports": "443",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.110.0.5,10.110.0.3,10.110.0.4 + 1 more...",
+   "Labels": "app.kubernetes.io/name=cilium-agent,app.kubernetes.io/part-of=cilium,c3.doks.digitalocean.com/component=cilium,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=cilium-1.20.4,k8s-app=cilium,kubernetes.io/service-name=cilium-agent,service.kubernetes.io/headless=",
+   "Name": "cilium-agent-nnv56",
+   "Namespace": "kube-system",
+   "Ports": "9964",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.110.0.5,10.110.0.3,10.110.0.4 + 1 more...",
+   "Labels": "app.kubernetes.io/name=hubble,app.kubernetes.io/part-of=cilium,c3.doks.digitalocean.com/component=cilium,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=cilium-1.20.4,k8s-app=hubble,kubernetes.io/service-name=hubble-metrics,service.kubernetes.io/headless=",
+   "Name": "hubble-metrics-d288w",
+   "Namespace": "kube-system",
+   "Ports": "9965",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.110.0.5,10.110.0.3,10.110.0.4 + 1 more...",
+   "Labels": "app.kubernetes.io/name=hubble-peer,app.kubernetes.io/part-of=cilium,c3.doks.digitalocean.com/component=cilium,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=cilium-1.20.4,k8s-app=cilium,kubernetes.io/service-name=hubble-peer",
+   "Name": "hubble-peer-nq2fk",
+   "Namespace": "kube-system",
+   "Ports": "4244",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.111.0.104",
+   "Labels": "app.kubernetes.io/name=hubble-relay,app.kubernetes.io/part-of=cilium,c3.doks.digitalocean.com/component=cilium,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=cilium-1.20.4,k8s-app=hubble-relay,kubernetes.io/service-name=hubble-relay",
+   "Name": "hubble-relay-df7ls",
+   "Namespace": "kube-system",
+   "Ports": "4245",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "11m",
+   "Endpoints": "10.111.0.71",
+   "Labels": "app.kubernetes.io/name=hubble-ui,app.kubernetes.io/part-of=cilium,c3.doks.digitalocean.com/component=cilium,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=cilium-1.20.4,k8s-app=hubble-ui,kubernetes.io/service-name=hubble-ui",
+   "Name": "hubble-ui-2qpww",
+   "Namespace": "kube-system",
+   "Ports": "8081",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "5m40s",
+   "Endpoints": "10.111.0.236,10.111.1.112",
+   "Labels": "c3.doks.digitalocean.com/component=coredns,c3.doks.digitalocean.com/plane=data,doks.digitalocean.com/managed=true,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,k8s-app=kube-dns,kubernetes.io/cluster-service=true,kubernetes.io/name=CoreDNS,kubernetes.io/service-name=kube-dns",
+   "Name": "kube-dns-mz6s5",
+   "Namespace": "kube-system",
+   "Ports": "53,53,9153",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m32s",
+   "Endpoints": "10.111.0.103,10.111.0.205,10.111.1.98",
+   "Labels": "app.kubernetes.io/instance=fluent-bit,app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=fluent-bit,app.kubernetes.io/version=5.2.1,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=fluent-bit-0.59.0,kubernetes.io/service-name=fluent-bit",
+   "Name": "fluent-bit-j7ctn",
+   "Namespace": "platform",
+   "Ports": "2020",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m26s",
+   "Endpoints": "10.111.1.115",
+   "Labels": "app.kubernetes.io/component=controller,app.kubernetes.io/instance=ingress-nginx,app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/part-of=ingress-nginx,app.kubernetes.io/version=1.15.1,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=ingress-nginx-4.15.1,kubernetes.io/service-name=ingress-nginx-controller-admission",
+   "Name": "ingress-nginx-controller-admission-nn6zt",
+   "Namespace": "platform",
+   "Ports": "8443",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m25s",
+   "Endpoints": "10.111.1.115",
+   "Labels": "app.kubernetes.io/component=controller,app.kubernetes.io/instance=ingress-nginx,app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/part-of=ingress-nginx,app.kubernetes.io/version=1.15.1,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=ingress-nginx-4.15.1,kubernetes.io/service-name=ingress-nginx-controller",
+   "Name": "ingress-nginx-controller-mctz9",
+   "Namespace": "platform",
+   "Ports": "443,80",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "2m34s",
+   "Endpoints": "10.111.0.240",
+   "Labels": "app.kubernetes.io/instance=metrics-server,app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=metrics-server,app.kubernetes.io/version=0.9.0,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=metrics-server-3.14.0,kubernetes.io/service-name=metrics-server",
+   "Name": "metrics-server-d77l8",
+   "Namespace": "platform",
+   "Ports": "10250",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.253",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=adservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=adservice",
+   "Name": "adservice-zw67l",
+   "Namespace": "shop",
+   "Ports": "9555",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.163",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=cartservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=cartservice",
+   "Name": "cartservice-sqtc4",
+   "Namespace": "shop",
+   "Ports": "7070",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.167",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=checkoutservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=checkoutservice",
+   "Name": "checkoutservice-qxcss",
+   "Namespace": "shop",
+   "Ports": "5050",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.1.81",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=currencyservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=currencyservice",
+   "Name": "currencyservice-k5qvk",
+   "Namespace": "shop",
+   "Ports": "7000",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.4",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=emailservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=emailservice",
+   "Name": "emailservice-6mfrd",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.254",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=frontend,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=frontend",
+   "Name": "frontend-nbdkp",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.1.51",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=paymentservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=paymentservice",
+   "Name": "paymentservice-wgdql",
+   "Namespace": "shop",
+   "Ports": "50051",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "38s",
+   "Endpoints": "10.111.1.52,10.111.0.63",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=podinfo-pinned",
+   "Name": "podinfo-pinned-f6rx5",
+   "Namespace": "shop",
+   "Ports": "9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "101s",
+   "Endpoints": "10.111.1.37",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=podinfo,app.kubernetes.io/version=7.0.0,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,helm.sh/chart=podinfo-7.0.0,kubernetes.io/service-name=podinfo",
+   "Name": "podinfo-zpx4q",
+   "Namespace": "shop",
+   "Ports": "9999,9898",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.228",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=productcatalogservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=productcatalogservice",
+   "Name": "productcatalogservice-895ql",
+   "Namespace": "shop",
+   "Ports": "3550",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.76",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=recommendationservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=recommendationservice",
+   "Name": "recommendationservice-fsffr",
+   "Namespace": "shop",
+   "Ports": "8080",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.1.61",
+   "Labels": "app.kubernetes.io/managed-by=Helm,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=redis-cart",
+   "Name": "redis-cart-4psfk",
+   "Namespace": "shop",
+   "Ports": "6379",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "98s",
+   "Endpoints": "10.111.0.177",
+   "Labels": "app.kubernetes.io/managed-by=Helm,app=shippingservice,endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=shippingservice",
+   "Name": "shippingservice-wv4bv",
+   "Namespace": "shop",
+   "Ports": "50051",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  },
+  {
+   "AddressType": "IPv4",
+   "Age": "40s",
+   "Endpoints": "10.111.0.239",
+   "Labels": "endpointslice.kubernetes.io/managed-by=endpointslice-controller.k8s.io,kubernetes.io/service-name=uploads",
+   "Name": "uploads-gb7vb",
+   "Namespace": "shop",
+   "Ports": "80",
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice"
+  }
+ ]
+}
