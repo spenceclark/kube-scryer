@@ -1,0 +1,71 @@
+# kubectl describe nodes (allocations) 2026-12-15T14:12:46Z
+Name:               batch-3t5180
+Capacity:
+  cpu:                2
+  memory:             2020952Ki
+  pods:               110
+Allocatable:
+  cpu:                1900m
+  memory:             1499736Ki
+  pods:               110
+Non-terminated Pods:          (7 in total)
+Allocated resources:
+  Resource           Requests     Limits
+  cpu                1617m (85%)  2250m (118%)
+  memory             484Mi (33%)  1468Mi (100%)
+Name:               batch-3t5du9
+Capacity:
+  cpu:                2
+  memory:             2020944Ki
+  pods:               110
+Allocatable:
+  cpu:                1900m
+  memory:             1499728Ki
+  pods:               110
+Non-terminated Pods:          (6 in total)
+Allocated resources:
+  Resource           Requests     Limits
+  cpu                1017m (53%)  1650m (86%)
+  memory             452Mi (30%)  1404Mi (95%)
+Name:               workers-3t5vrj
+Capacity:
+  cpu:                2
+  memory:             4015948Ki
+  pods:               110
+Allocatable:
+  cpu:                1900m
+  memory:             3074892Ki
+  pods:               110
+Non-terminated Pods:          (19 in total)
+Allocated resources:
+  Resource           Requests      Limits
+  cpu                872m (45%)    3200m (168%)
+  memory             1050Mi (34%)  2728Mi (90%)
+Name:               workers-3t5vro
+Capacity:
+  cpu:                2
+  memory:             4015948Ki
+  pods:               110
+Allocatable:
+  cpu:                1900m
+  memory:             3074892Ki
+  pods:               110
+Non-terminated Pods:          (26 in total)
+Allocated resources:
+  Resource           Requests      Limits
+  cpu                1427m (75%)   4525m (238%)
+  memory             1848Mi (61%)  3624Mi (120%)
+Name:               workers-3t5vrr
+Capacity:
+  cpu:                2
+  memory:             4015960Ki
+  pods:               110
+Allocatable:
+  cpu:                1900m
+  memory:             3074904Ki
+  pods:               110
+Non-terminated Pods:          (22 in total)
+Allocated resources:
+  Resource           Requests      Limits
+  cpu                1542m (81%)   4250m (223%)
+  memory             1542Mi (51%)  3734Mi (124%)

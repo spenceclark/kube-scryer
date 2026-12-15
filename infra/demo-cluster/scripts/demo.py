@@ -143,6 +143,8 @@ def tf_args(stack: str, *args: str) -> list[str]:
     tfvars = ROOT / "terraform.tfvars"
     if args and args[0] in {"plan", "apply", "destroy"} and tfvars.is_file():
         cmd.append("-var-file=../terraform.tfvars")
+    if args and args[0] in {"init", "plan", "apply", "destroy"} and not sys.stdout.isatty():
+        cmd.append("-no-color")  # readable when the output is saved as evidence
     return cmd
 
 
@@ -179,7 +181,7 @@ def cmd_up(env: dict[str, str], start_at: str) -> None:
     print(f"KubeScryer should use: {READONLY_KUBECONFIG}")
 
 
-def cmd_down(env: dict[str, str], fast: bool) -> int:
+def cmd_down(env: dict[str, str], fast: bool, keep_volumes: bool) -> int:
     require_tools("terraform", "doctl", "kubectl")
     cluster_id = known_cluster_id(env)
     timings = Timings()
@@ -205,8 +207,40 @@ def cmd_down(env: dict[str, str], fast: bool) -> int:
             )
 
     remove_context(env)
+    if cluster_id:
+        wait_for_droplets(env, cluster_id)
+        if not keep_volumes:
+            delete_orphan_volumes(env, cluster_id)
     print("\nTimings:\n" + timings.report())
     return cmd_verify(env, cluster_id)
+
+
+def wait_for_droplets(env: dict[str, str], cluster_id: str, timeout: float = 600) -> None:
+    """DigitalOcean deletes a cluster's droplets a minute or two after the cluster is gone."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        left = [
+            d
+            for d in doctl_json("compute", "droplet", "list", env=env)
+            if f"k8s:{cluster_id}" in cast(list[str], d.get("tags") or [])
+        ]
+        if not left:
+            return
+        print(f"waiting for DigitalOcean to delete {len(left)} droplet(s)...", flush=True)
+        time.sleep(15)
+
+
+def delete_orphan_volumes(env: dict[str, str], cluster_id: str) -> None:
+    """Delete unattached volumes the cluster's CSI driver made (tag k8s:<cluster id>).
+
+    destroy_all_associated_resources does not take a Retain-class volume whose claim was
+    deleted first (pg-backup's `backups`), so it survives the cluster unless removed here.
+    """
+    for volume in doctl_json("compute", "volume", "list", env=env):
+        tags = cast(list[str], volume.get("tags") or [])
+        if f"k8s:{cluster_id}" in tags and not volume.get("droplet_ids"):
+            print(f"deleting orphaned volume {volume['name']} ({volume['size_gigabytes']} GiB)")
+            run("doctl", "compute", "volume", "delete", str(volume["id"]), "--force", env=env)
 
 
 def known_cluster_id(env: dict[str, str]) -> str | None:
@@ -329,6 +363,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     up.add_argument("--from", dest="start_at", choices=STACKS, default="cluster")
     down = sub.add_parser("down", help="destroy everything, then verify")
     down.add_argument("--fast", action="store_true", help="destroy only the cluster stack")
+    down.add_argument(
+        "--keep-volumes",
+        action="store_true",
+        help="keep unattached volumes from this cluster (pg-backup's Retain volume)",
+    )
     sub.add_parser("status", help="cluster, nodes and pods that are not Succeeded")
     sub.add_parser("verify", help="check that nothing billable from scryer-demo remains")
     return parser.parse_args(argv)
@@ -342,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
         if command == "up":
             cmd_up(env, cast(str, args.start_at))
         elif command == "down":
-            return cmd_down(env, cast(bool, args.fast))
+            return cmd_down(env, cast(bool, args.fast), cast(bool, args.keep_volumes))
         elif command == "status":
             cmd_status(env)
         else:

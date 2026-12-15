@@ -1,0 +1,15 @@
+# Teardown check, 2026-12-15T14:38:37Z
+cluster name scryer-demo, cluster id unknown
+
+## clusters: 0 in account, 0 from scryer-demo
+## droplets: 0 in account, 0 from scryer-demo
+## volumes: 0 in account, 0 from scryer-demo
+   unattached volumes (any owner): 0
+## load balancers: 0 in account, 0 from scryer-demo
+## snapshots: 0 in account, 0 from scryer-demo
+## kube contexts: do-ams3-tally
+
+RESULT: CLEAN
+cluster: 0 resources in state
+platform: 0 resources in state
+workloads: 0 resources in state

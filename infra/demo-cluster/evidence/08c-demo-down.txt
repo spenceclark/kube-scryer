@@ -1,0 +1,179 @@
+# (condensed: per-resource attribute diffs removed; actions, summaries and errors kept)
+# uv run demo down (3rd run, after deleting the stuck metrics-server release record), start 2026-12-15T14:34:43Z
+$ terraform -chdir=workloads init -input=false
+$ terraform -chdir=workloads destroy -auto-approve -input=false
+already deleted outside of Terraform.
+Destroy complete! Resources: 0 destroyed.
+$ terraform -chdir=platform init -input=false
+$ terraform -chdir=platform destroy -auto-approve -input=false
+data.digitalocean_kubernetes_cluster.demo: Reading...
+data.digitalocean_kubernetes_cluster.demo: Read complete after 1s [id=d70dab43-c7ff-49da-aaa3-b661f3c4ffcb]
+  # kubernetes_manifest.namespace["Namespace//batch"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "batch"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "batch"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "batch"
+  # kubernetes_manifest.namespace["Namespace//chaos"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "chaos"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "chaos"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "chaos"
+  # kubernetes_manifest.namespace["Namespace//data"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "data"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "data"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "data"
+  # kubernetes_manifest.namespace["Namespace//platform"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "platform"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "platform"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "platform"
+  # kubernetes_manifest.namespace["Namespace//restricted"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "restricted"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "restricted"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "restricted"
+  # kubernetes_manifest.namespace["Namespace//shop"] will be destroyed
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubescryer.dev/demo" = "true"
+              - name   = "shop"
+          - apiVersion = "v1"
+          - kind       = "Namespace"
+                  - "kubernetes.io/metadata.name" = "shop"
+                  - "kubescryer.dev/demo"         = "true"
+              - name                       = "shop"
+Plan: 0 to add, 0 to change, 6 to destroy.
+Changes to Outputs:
+  - readonly_kubeconfig = "E:/Code/KubeScryer/infra/demo-cluster/scryer-readonly.kubeconfig" -> null
+kubernetes_manifest.namespace["Namespace//batch"]: Destroying...
+kubernetes_manifest.namespace["Namespace//platform"]: Destroying...
+kubernetes_manifest.namespace["Namespace//chaos"]: Destroying...
+kubernetes_manifest.namespace["Namespace//data"]: Destroying...
+kubernetes_manifest.namespace["Namespace//shop"]: Destroying...
+kubernetes_manifest.namespace["Namespace//restricted"]: Destroying...
+kubernetes_manifest.namespace["Namespace//platform"]: Destruction complete after 8s
+kubernetes_manifest.namespace["Namespace//chaos"]: Destruction complete after 9s
+kubernetes_manifest.namespace["Namespace//shop"]: Destruction complete after 9s
+kubernetes_manifest.namespace["Namespace//restricted"]: Destruction complete after 9s
+kubernetes_manifest.namespace["Namespace//batch"]: Destruction complete after 9s
+kubernetes_manifest.namespace["Namespace//data"]: Destruction complete after 14s
+Destroy complete! Resources: 6 destroyed.
+$ terraform -chdir=cluster init -input=false
+$ terraform -chdir=cluster destroy -auto-approve -input=false
+digitalocean_kubernetes_cluster.demo: Refreshing state... [id=d70dab43-c7ff-49da-aaa3-b661f3c4ffcb]
+  # digitalocean_kubernetes_cluster.demo will be destroyed
+      - cluster_subnet                   = "10.111.0.0/16" -> null
+      - created_at                       = "2026-12-15 13:39:03 +0000 UTC" -> null
+      - endpoint                         = "https://d70dab43-c7ff-49da-aaa3-b661f3c4ffcb.k8s.ondigitalocean.com" -> null
+      - id                               = "d70dab43-c7ff-49da-aaa3-b661f3c4ffcb" -> null
+      - name                             = "scryer-demo" -> null
+      - region                           = "ams3" -> null
+      - service_subnet                   = "10.110.32.0/19" -> null
+      - status                           = "running" -> null
+      - updated_at                       = "2026-12-15 14:29:41 +0000 UTC" -> null
+      - urn                              = "do:kubernetes:d70dab43-c7ff-49da-aaa3-b661f3c4ffcb" -> null
+      - version                          = "1.37.2-do.2" -> null
+      - vpc_uuid                         = "78aa7c22-d0fc-487b-b750-e175051c35ef" -> null
+      - worker_subnet_uuid               = "01ed3aa5-5048-439b-8eee-86fb47e3c87b" -> null
+          - day        = "any" -> null
+          - duration   = "4h0m0s" -> null
+          - start_time = "14:00" -> null
+          - id                 = "b3a0035f-a6d6-4e42-8456-0d2158915aa3" -> null
+              - "pool" = "workers"
+          - name               = "workers" -> null
+                  - created_at = "2026-12-15 13:39:03 +0000 UTC"
+                  - droplet_id = "630198143"
+                  - id         = "dfa76e6d-bf61-464d-b2b7-c8dd43b80b4c"
+                  - name       = "workers-3t5vro"
+                  - status     = "running"
+                  - updated_at = "2026-12-15 13:46:50 +0000 UTC"
+                  - created_at = "2026-12-15 13:39:03 +0000 UTC"
+                  - droplet_id = "630198142"
+                  - id         = "f6e224b0-1e16-4f1b-9366-19effc0a87ec"
+                  - name       = "workers-3t5vrj"
+                  - status     = "running"
+                  - updated_at = "2026-12-15 13:46:10 +0000 UTC"
+                  - created_at = "2026-12-15 13:39:03 +0000 UTC"
+                  - droplet_id = "630198141"
+                  - id         = "69cf02f5-ad9f-4252-8991-0867948691bd"
+                  - name       = "workers-3t5vrr"
+                  - status     = "running"
+                  - updated_at = "2026-12-15 13:46:10 +0000 UTC"
+          - size               = "s-2vcpu-4gb" -> null
+  # digitalocean_kubernetes_node_pool.batch[0] will be destroyed
+      - cluster_id         = "d70dab43-c7ff-49da-aaa3-b661f3c4ffcb" -> null
+      - id                 = "a2954424-a1ce-4ff9-a9f1-9731e88833c0" -> null
+          - "pool" = "batch"
+      - name               = "batch" -> null
+              - created_at = "2026-12-15 14:10:00 +0000 UTC"
+              - droplet_id = "630207151"
+              - id         = "9ce7fafa-d7ad-40be-8542-028e252ee7cd"
+              - name       = "batch-3t5180"
+              - status     = "running"
+              - updated_at = "2026-12-15 14:12:51 +0000 UTC"
+      - size               = "s-2vcpu-2gb" -> null
+          - effect = "NoSchedule" -> null
+          - key    = "workload" -> null
+          - value  = "batch" -> null
+Plan: 0 to add, 0 to change, 2 to destroy.
+Changes to Outputs:
+  - cluster_id         = "d70dab43-c7ff-49da-aaa3-b661f3c4ffcb" -> null
+  - cluster_name       = "scryer-demo" -> null
+  - kubernetes_version = "1.37.2-do.2" -> null
+  - region             = "ams3" -> null
+digitalocean_kubernetes_node_pool.batch[0]: Destroying... [id=a2954424-a1ce-4ff9-a9f1-9731e88833c0]
+digitalocean_kubernetes_node_pool.batch[0]: Destruction complete after 51s
+digitalocean_kubernetes_cluster.demo: Destroying... [id=d70dab43-c7ff-49da-aaa3-b661f3c4ffcb]
+digitalocean_kubernetes_cluster.demo: Destruction complete after 1s
+Destroy complete! Resources: 2 destroyed.
+$ kubectl config delete-context do-ams3-scryer-demo
+deleted context do-ams3-scryer-demo from C:\Users\spenc\.kube\config
+$ kubectl config delete-cluster do-ams3-scryer-demo
+deleted cluster do-ams3-scryer-demo from C:\Users\spenc\.kube\config
+$ kubectl config delete-user do-ams3-scryer-demo-admin
+deleted user do-ams3-scryer-demo-admin from C:\Users\spenc\.kube\config
+Timings:
+  destroy workloads              0.0 min
+  destroy platform               0.4 min
+  destroy cluster                0.9 min
+  total                          1.3 min
+# Teardown check, 2026-12-15T14:36:07Z
+## clusters: 0 in account, 0 from scryer-demo
+## droplets: 3 in account, 3 from scryer-demo
+  LEFTOVER {"id": 630198141, "name": "workers-3t5vrr", "status": "active", "tags": ["demo", "kubescryer", "terraform", "terraform:default-node-pool", "k8s", "k8s:d70dab43-c7ff-49da-aaa3-b661f3c4ffcb", "k8s:worker"]}
+  LEFTOVER {"id": 630198142, "name": "workers-3t5vrj", "status": "active", "tags": ["demo", "kubescryer", "terraform", "terraform:default-node-pool", "k8s", "k8s:d70dab43-c7ff-49da-aaa3-b661f3c4ffcb", "k8s:worker"]}
+  LEFTOVER {"id": 630198143, "name": "workers-3t5vro", "status": "active", "tags": ["demo", "kubescryer", "terraform", "terraform:default-node-pool", "k8s", "k8s:d70dab43-c7ff-49da-aaa3-b661f3c4ffcb", "k8s:worker"]}
+## volumes: 1 in account, 1 from scryer-demo
+  LEFTOVER {"id": "2c8b8e94-f891-11f1-814f-7eac7a029cb8", "name": "pvc-a95aa29c-64ab-421a-a2e6-f23e7ad2adf7", "size_gigabytes": 5, "tags": ["k8s:d70dab43-c7ff-49da-aaa3-b661f3c4ffcb"]}
+## load balancers: 0 in account, 0 from scryer-demo
+## snapshots: 0 in account, 0 from scryer-demo
+## kube contexts: do-ams3-tally
+RESULT: 4 LEFTOVER(S)
+# end 2026-12-15T14:36:14Z, rc=0
+deleted volume 2c8b8e94 (batch/backups, Retain, 5 GiB) at 2026-12-15T14:36:35Z

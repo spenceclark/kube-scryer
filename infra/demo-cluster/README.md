@@ -1,0 +1,267 @@
+# KubeScryer demo cluster
+
+A small, disposable DOKS cluster (`scryer-demo`, `ams3`) with about a dozen healthy workloads and
+a set of deliberately broken ones, so every resource kind KubeScryer should understand shows up
+at least once, healthy and broken. Built from [SPEC.md](SPEC.md). Three Terraform stacks create
+and destroy it; the workloads are plain YAML under [`k8s/`](k8s) that also work with `kubectl
+apply` on kind.
+
+**It costs money while it runs: about $0.16 an hour (see [Cost](#cost)). Tear it down when you are
+done: `uv run demo down`.**
+
+## Run it
+
+Prerequisites on PATH: `terraform` 1.17.x, `doctl`, `kubectl`, `uv`. Credentials (none are
+printed):
+
+- `DIGITALOCEAN_TOKEN`, for Terraform and `doctl`.
+- The Spaces key pair `SPACES_ACCESS_KEY_ID` / `SPACES_SECRET_ACCESS_KEY` for the state bucket
+  `tally-terraform-state` (keys `kubescryer-demo/cluster|platform|workloads`, locked with
+  `use_lockfile`). The script passes them to Terraform as `AWS_ACCESS_KEY_ID` /
+  `AWS_SECRET_ACCESS_KEY`.
+
+Each is taken from the environment first, then from an env file: `--env-file PATH`,
+`$DEMO_ENV_FILE`, or `infra/demo-cluster/.env` (gitignored). Only those three names are read from
+the file. TerraFormTally's `.env` has all three (`DIGITALOCEAN_TOKEN` is not in the Windows
+environment on Spencer's machine; `doctl` uses its own stored login):
+
+```powershell
+$env:DEMO_ENV_FILE = 'E:\Code\TerraFormTally\.env'
+```
+
+```powershell
+uv run demo up
+```
+
+```powershell
+uv run demo status
+```
+
+```powershell
+uv run demo down
+```
+
+| Command | What it does |
+| --- | --- |
+| `demo up [--from cluster\|platform\|workloads]` | `terraform apply` the three stacks in order, saves the `do-ams3-scryer-demo` kube context **without making it current**, prints the nip.io URLs and the read-only kubeconfig path. `--from` resumes after a failed stage. |
+| `demo down [--fast]` | `terraform destroy` workloads, platform, cluster; removes the kube context, cluster and user entries by name; then runs `verify`. `--fast` destroys only the cluster stack (which takes everything inside it along) and empties the two upper states. |
+| `demo status` | Cluster, nodes with their pool, and every pod that is not Succeeded, with restarts and waiting reasons. |
+| `demo verify` | Lists clusters, droplets, volumes, load balancers and snapshots, marks those that belong to `scryer-demo` (by name, the `kubescryer` tag, or the `k8s:<cluster id>` tag DigitalOcean puts on its droplets and CSI volumes), checks the kube context is gone, writes `evidence/teardown-verify-*.txt`, exits 1 on any leftover. |
+
+Optional settings: copy `terraform.tfvars.example` to `terraform.tfvars`; `demo` passes it to every
+stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the roomy one is
+`workers_size = "s-4vcpu-8gb"`; `enable_chaos = false` switches every fault off;
+`enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself).
+
+Use the admin context with an explicit `--context do-ams3-scryer-demo`: the current context is
+left as it was (`do-ams3-tally` on Spencer's machine). KubeScryer should use
+`scryer-readonly.kubeconfig` (gitignored, written by the platform stack).
+
+Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that
+gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty
+minutes was enough for every fault below to show.
+
+### On kind instead (free)
+
+The fixtures don't need Terraform. Online Boutique, podinfo, ingress-nginx, metrics-server and
+fluent-bit are Helm releases on DOKS and are not part of `k8s/`; everything else is. Nodes need the
+`pool` labels and the batch taint, so use two workers (Docker Desktop's cgroup v1 kernel needs a
+1.34 node image, as spike 4 found; there `oom-hog` shows exit 137 "Error" instead of OOMKilled):
+
+```yaml
+# kind.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+    labels: {pool: workers}
+  - role: worker
+    labels: {pool: batch}
+```
+
+```bash
+kind create cluster --name scryer-fixtures --config kind.yaml --kubeconfig ./kind.kubeconfig \
+  --image kindest/node:v1.34.11@sha256:44e222ee2132dab25ff87301682f89eb82c7880ea3a1bf543bfe9708fd08d67d
+export KUBECONFIG=$PWD/kind.kubeconfig
+kubectl taint node scryer-fixtures-worker2 workload=batch:NoSchedule
+kubectl apply -f k8s/_cluster/namespaces.yaml
+kubectl apply -f k8s/_cluster/ -f k8s/_kind/
+kubectl apply -R -f k8s/shop -f k8s/data -f k8s/batch -f k8s/platform -f k8s/restricted -f k8s/chaos
+```
+
+Any single app also works on its own (`kubectl apply -f k8s/chaos/crashloop/`) once the
+namespaces exist. `k8s/_kind/` adds what DOKS or Terraform provide on the real cluster: the
+read-only token Secret and the `do-block-storage` / `do-block-storage-retain` classes, backed by
+kind's local-path provisioner. This was run on kind before the DOKS build: every file applied and
+the faults behaved as on DOKS.
+
+## Layout
+
+```text
+cluster/     digitalocean_kubernetes_cluster (workers pool) + batch node pool. ha = false.
+platform/    k8s/_cluster/*.yaml (namespaces, quotas, LimitRange, PriorityClass, RBAC,
+             NetworkPolicies) + Helm: ingress-nginx, metrics-server, fluent-bit.
+             Writes scryer-readonly.kubeconfig.
+workloads/   Helm: Online Boutique, podinfo; the shop Ingress; every k8s/<ns>/<app>/*.yaml
+             through kubernetes_manifest (manifests.tf healthy, chaos.tf faults).
+k8s/         Plain YAML, one folder per app. Images pinned by digest.
+scripts/     demo.py (uv run demo ...)
+evidence/    Plans, apply logs, coverage snapshots, checks and the teardown check from the
+             first build run.
+```
+
+The Kubernetes and Helm providers get the cluster endpoint, CA and token from the
+`digitalocean_kubernetes_cluster` data source, never from `~/.kube/config`, so no stack can act on
+another cluster. `kubectl` in `demo.py` always passes `--context do-ams3-scryer-demo`.
+
+Two `kubernetes_manifest` details live in `workloads/manifests.tf`: Secrets in the YAML use
+`stringData` (readable, fine for kubectl) and are sent as base64 `data`, because the provider
+cannot round-trip `stringData`; and Jobs, plus any document with a
+`kubescryer.dev/tf-computed-fields` annotation, have fields the cluster owns after creation
+marked as computed, so a re-apply shows no drift (stuck-rollout uses it so a re-apply does not undo
+its v2 image). A second plan after the build showed no changes in any stack.
+
+## What each workload demonstrates
+
+Checked on the first build run (15 December 2026) after about 20 minutes of soak
+(`evidence/chaos-check-t2-14h32.txt`): **all 20 fault workloads showed their intended state.**
+
+| Workload | Where | What it demonstrates | Observed |
+| --- | --- | --- | --- |
+| `crashloop` | chaos | Exits 1 after 20 s: CrashLoopBackOff, BackOff events, climbing restarts | 8 restarts in 20 min |
+| `oom-hog` | chaos | `exec dd bs=200M` under a 64 MiB limit: OOMKilled last state | OOMKilled, 8 restarts |
+| `bad-image` | chaos | Tag that does not exist: ErrImagePull, ImagePullBackOff | ImagePullBackOff |
+| `unschedulable` | chaos | Requests 32 CPU: Pending, FailedScheduling | Pending, "Insufficient cpu" |
+| `never-ready` | chaos | Readiness probe on `/status/503`: 0/2 available, Service with only not-ready endpoints | 0/2, endpoints ready=[false false] |
+| `orphan-svc` | chaos | Selector matches nothing: empty EndpointSlice | no endpoints |
+| `dead-ingress` | chaos | Ingress to a Service that does not exist | backend `checkout-legacy` missing |
+| `stuck-rollout` | chaos | v1 healthy; an in-cluster Job waits for it, then sets a v2 image that does not exist; `maxUnavailable: 0` | 2 ReplicaSets, ProgressDeadlineExceeded, v1 still 2/2 |
+| `missing-config` | chaos | `configMapKeyRef` to a key that does not exist | CreateContainerConfigError |
+| `missing-secret` | chaos | `secretKeyRef` to a Secret that does not exist | CreateContainerConfigError |
+| `pvc-pending` | chaos | PVC on StorageClass `gold` (does not exist) and a pod using it | PVC and pod Pending |
+| `flaky` | chaos | podinfo `--random-error --random-delay`, liveness probe on `/` (the delay skips `/healthz`) | Unhealthy events, a restart every few minutes |
+| `log-spammer` | chaos | INFO/WARN/ERROR line every 200 ms, 2 replicas | about 270 lines a minute, 10% ERROR |
+| `best-effort` | chaos | No requests or limits | QoS BestEffort |
+| `strict-pdb` | chaos | `maxUnavailable: 0` over log-spammer: blocks drains | 0 disruptions allowed |
+| `failing-cron` | batch | Every run exits 1, `backoffLimit: 1`, every 5 min | Failed Jobs piling up (5 kept) |
+| `flaky-job` | batch | 50% failure per attempt, 3 completions, `backoffLimit: 3` | 1 succeeded, 4 failed, Job Failed (varies per run) |
+| `podinfo-hpa` | shop | `traffic-burst` CronJob loads podinfo for 3 min every 10 min | Scaled up to 5 and back down, both directions in events |
+| `pinned-hpa` | shop | Target 10% CPU, max 2, steady load from `pinned-load` | 2/2, ScalingLimited=True (TooManyReplicas) |
+| `quota-blocked` | batch | Requests 3500m against the 3-CPU `batch-quota` | 0 pods, FailedCreate "exceeded quota" |
+
+Healthy side, same run: Online Boutique (11 services, load generator) and podinfo served through
+ingress-nginx on `shop.<ip>.nip.io` and `podinfo.<ip>.nip.io` (HTTP 200). `db-migrate` Completed
+(after retries while postgres started), `pi-indexed` completed indexes 0-5, and its third pod made
+the batch pool **autoscale to 2 nodes and back to 1**. `pg-backup` wrote a dump to the Retain volume
+every 15 minutes, `report` ran every 5 minutes, `suspended-cron` never ran. `node-probe` ran on all
+nodes including batch, `fluent-bit` on the 3 workers only. The NetworkPolicy in `data` blocked
+chaos → postgres and allowed shop → postgres (`evidence/netpol-and-backup.txt`).
+
+Read-only identity (`evidence/rbac-readonly.txt`, with the generated kubeconfig, not
+impersonation): pods, logs, events, ConfigMaps, nodes, PVs, StorageClasses and `kubectl top` are
+allowed; Secrets in every namespace, everything in `restricted`, `get pods -A` and any write are
+forbidden.
+
+### Measured requests
+
+`kubectl describe nodes` with everything running (`evidence/node-requests-t1.txt`):
+
+| Node pool | Allocatable per node | Requests | Actual use (`kubectl top`) |
+| --- | --- | --- | --- |
+| workers (3 x s-2vcpu-4gb) | 1900m CPU, 2.93 GiB | 3.79 of 5.7 CPU (67%), 4.3 of 8.8 GiB (49%) | 1.7 CPU, 4.2 GiB |
+| batch (s-2vcpu-2gb, 1 to 2) | 1900m CPU, 1.43 GiB | 0.42 CPU idle, 1.6 CPU while `pi-indexed` runs | 0.1 CPU, 1.0 GiB |
+
+By namespace (requests of running pods): shop 1.85 CPU and 1.8 GiB (the spec estimated 1.5 CPU for
+Online Boutique), kube-system (DOKS's own agents on 4 nodes) 1.85 CPU and 1.9 GiB, platform 0.28
+CPU and 0.45 GiB, data 0.16 CPU and 0.34 GiB, chaos 0.05 CPU and 0.16 GiB. Limits are
+overcommitted (up to 264% of CPU on one worker), which is fine for a demo. The workers have room
+for the HPA scale-ups, so the spec's sizing holds and no resize is needed.
+
+Timings (first run): cluster stack 9m15s (workers pool about 8 min, then the batch pool 1m21s);
+platform about 1.5 min (ingress-nginx waits about 1 min for the load balancer IP); workloads a few
+minutes once Online Boutique is healthy (the first attempt hit Helm's 15 min timeout, see
+deviations).
+
+Teardown: `demo down` took 1.3 min of Terraform (workloads, platform, cluster) once it ran
+through; DigitalOcean then deleted the droplets about 2 minutes later. The final check
+(`evidence/teardown-verify-20261215T143842Z.txt`) found **no clusters, droplets, volumes, load
+balancers or snapshots left in the account and no `do-ams3-scryer-demo` context**. The
+`do-ams3-tally` context was untouched and still current. Two things happened on the way, both
+handled in `demo down` since:
+
+- The Retain-class `backups` volume (5 GiB) survived the cluster destroy, as the spec expected.
+  `demo down` now deletes unattached volumes tagged `k8s:<cluster id>` (`--keep-volumes` keeps
+  them); on the first run it was deleted by hand with `doctl`.
+- The check ran before DigitalOcean had deleted the droplets and reported them; `demo down` now
+  waits for them (up to 10 minutes).
+
+The platform destroy also failed twice uninstalling the metrics-server Helm release ("failed to
+delete release", release stuck in `uninstalling` after all its objects were gone); the third run
+went through once the release record was gone. If that recurs, `uv run demo down --fast` destroys
+the cluster (and everything in it) directly.
+
+
+## Cost
+
+DigitalOcean list prices (15 December 2026), from the spec:
+
+| Item | $/hour |
+| --- | --- |
+| 3 x `s-2vcpu-4gb` workers | 0.107 |
+| 1 x `s-2vcpu-2gb` batch node (a second one while `pi-indexed` runs: +0.027) | 0.027 |
+| Load balancer (ingress-nginx) | 0.018 |
+| Block storage, 23 GiB (postgres 10, valkey 3 x 1, uploads 5, backups 5) | 0.003 |
+| Control plane (`ha = false`), bandwidth | 0 |
+| **Total** | **about 0.155** (about $104 a month always on, about $6 at 40 hours a month) |
+
+The first build run kept the cluster for about 58 minutes (13:39 to 14:37 UTC), the load
+balancer for about 45 minutes and the second batch node for about 15: **about $0.15 in total.**
+The real risk to the bill is a forgotten cluster or an orphaned volume; `demo down` and
+`demo verify` cover both.
+
+## Deviations from the spec
+
+- **Read-only RBAC is per namespace.** RBAC has no deny rule, so a ClusterRoleBinding to the
+  read role would also grant `restricted`. The read role (everything except Secrets, listed
+  explicitly instead of `*`) is bound with RoleBindings in shop, data, batch, platform, chaos,
+  default and kube-system; only a cluster-scoped role (nodes, namespaces, PVs, storage, priority
+  and ingress classes, APIServices, CRDs, node metrics) is bound cluster-wide. As a result
+  `kubectl get pods -A` is forbidden for KubeScryer; it has to list namespace by namespace.
+- **Cluster-level objects are YAML, not native Terraform resources.** Namespaces, quotas, the
+  LimitRange, PriorityClass, RBAC and NetworkPolicies live in `k8s/_cluster/` and the platform
+  stack applies them with `kubernetes_manifest` (the spec's file names are kept), so the same
+  files work on kind. Only the read-only token Secret is a native resource, so the apply can wait
+  for the token.
+- **`do-block-storage-retain` is not created**: DOKS ships it (Retain, `dobs.csi.digitalocean.com`),
+  and creating it would conflict. kind gets one from `k8s/_kind/`.
+- **Helm-installed images are pinned by chart version, not digest** (Online Boutique 0.10.7,
+  podinfo 7.0.0, ingress-nginx 4.15.1, metrics-server 3.14.0, fluent-bit 0.59.0). Every image in
+  `k8s/` is pinned by digest.
+- **Online Boutique values**: `frontend.externalService = false` (the default would create a
+  second billable load balancer); `loadGenerator.checkFrontendInitContainer = false` (its
+  initContainer sets no requests, which shop's ResourceQuota rejects); `emailservice` and
+  `recommendationservice` CPU limits raised from 200m to 1 (on DOKS the two Python services sat at
+  their limit, 73% of periods throttled, and crash-looped on their 1 s gRPC probes). The first
+  workloads apply hit Helm's 15 minute timeout because of that, and the half-installed release had
+  to be imported into state.
+- **podinfo requests 50m CPU** (chart default 1m, first try 10m): idle podinfo uses about 6m, so
+  with a small request its HPA sat at 5 replicas with no load.
+- **`traffic-burst` uses 16 busybox `wget` loops instead of `hey`**, to stay on one pinned image.
+- **`stuck-rollout` is driven by an in-cluster Job** (kubectl image, a Role scoped to that one
+  Deployment) that waits for v1 and then sets the v2 image. That keeps it a plain-YAML fixture for
+  kind and Terraform alike, without a local `kubectl` step against the cluster.
+- **`flaky` probes `/`, not `/healthz`**: podinfo's random delay and errors skip `/healthz`.
+- **`quota-blocked` requests 3500m** and the batch LimitRange allows up to 4 CPU, so the quota,
+  not the LimitRange, is what rejects it.
+- **Only `pi-indexed` and `pg-backup` target the batch pool.** The other batch Jobs have no node
+  selector and run on the workers.
+- **Not exercised**: scaling `valkey` to 4 to see the Pending pod (it would drift from the YAML),
+  turning `enable_chaos` and `enable_metrics_server` off, and re-validating spike 4 against this
+  cluster.
+- **`DIGITALOCEAN_TOKEN` is not in the Windows environment** on the build machine, despite the
+  brief; `demo` reads it, with the Spaces pair, from `$DEMO_ENV_FILE`.
+- **ingress-nginx is retired upstream** (no more releases since March 2026). It still works and
+  is fine for a disposable demo, but a replacement (Gateway API, or another controller) is worth
+  a look before this cluster lives longer.
+

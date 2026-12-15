@@ -1,0 +1,20 @@
+# kubescryer-readonly checks with scryer-readonly.kubeconfig (token auth, not impersonation), 2026-12-15T13:51:16Z
+get pods -n shop                           ALLOWED (0 lines) 
+get pods -n chaos                          ALLOWED (0 lines) 
+get pods -n kube-system                    ALLOWED (23 lines) NAME                                   READY   STATUS    RES
+get pods -n restricted                     DENIED  Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot list resource "pods" in API group "
+get deploy -n restricted                   DENIED  Error from server (Forbidden): deployments.apps is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot list resource "deployme
+get secrets -n shop                        DENIED  Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot list resource "secrets" in API g
+get secrets -n data                        DENIED  Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot list resource "secrets" in API g
+get secret postgres-credentials -n data    DENIED  Error from server (Forbidden): secrets "postgres-credentials" is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot get resou
+get pods -A                                DENIED  Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:platform:kubescryer-readonly" cannot list resource "pods" in API group "
+get nodes                                  ALLOWED (5 lines) NAME             STATUS   ROLES    AGE     VERSION batch-3t5
+get pv                                     ALLOWED (0 lines) 
+get sc                                     ALLOWED (5 lines) NAME                          PROVISIONER                 RE
+get ns                                     ALLOWED (11 lines) NAME              STATUS   AGE batch             Active   2m
+get events -n chaos                        ALLOWED (0 lines) 
+get configmaps -n batch                    ALLOWED (2 lines) NAME               DATA   AGE kube-root-ca.crt   1      2m18
+top nodes                                  ALLOWED (5 lines) NAME             CPU(cores)   CPU(%)   MEMORY(bytes)   MEMOR
+auth can-i list secrets -n shop            DENIED  no
+auth can-i list pods -n restricted         DENIED  no
+auth can-i delete pods -n shop             DENIED  no
