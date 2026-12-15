@@ -27,6 +27,7 @@ MAX_ROWS = 150
 MAX_DOCUMENT = 12_000
 MAX_LOG = 8_000
 BAD_REQUEST = 400
+NOT_FOUND = 404
 # Sent with every result. Instructions alone rarely stop the model from gathering everything first;
 # with this hint about half of the multi-part answers arrive section by section.
 NEXT_STEP = (
@@ -467,7 +468,8 @@ async def _mcp_call(mcp: MCPToolset, tool: str, arguments: Json) -> Any:
     try:
         return await mcp.direct_call_tool(tool, arguments)
     except ToolFailed as e:
-        raise KubeError(0, _mcp_reason(str(e))) from e
+        missing = "notfound" in str(e).replace(" ", "").lower()
+        raise KubeError(NOT_FOUND if missing else 0, _mcp_reason(str(e))) from e
 
 
 def _mcp_reason(message: str) -> str:
@@ -609,7 +611,7 @@ class FailuresAsData(WrapperToolset[RunDeps]):
             raise
         except KubeError as e:
             log("tool.failed", tool=name, status=e.status, error=str(e))
-            if e.status != BAD_REQUEST:  # the model's own slip, which it can correct
+            if e.status not in {BAD_REQUEST, NOT_FOUND}:  # a wrong name is not missing data
                 ctx.deps.warn(f"{name} failed: {e}")
             return {"error": text(str(e)), "status": e.status}
         except Exception as e:

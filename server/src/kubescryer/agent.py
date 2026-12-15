@@ -45,6 +45,7 @@ Answering
     4. write a second complete program about the workloads, with its own `root = Card(...)`
 - Each program is rendered as its own block. Never repeat or revise an earlier block.
 - A question about one thing needs one program, however many tools it takes. Do not pad the answer.
+- Call a tool only when you need its result, never with a made-up name.
 - Take counts from the tool's own totals. Never count rows yourself.
 - If a tool returns an error, write a short section with an error Callout for that part, quote the
   reason, and continue with the other parts.
