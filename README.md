@@ -42,7 +42,7 @@ KubeScryer is at an early stage (version 0.1.0) and is installed from source.
 - An API key for a model provider, or a local [Ollama](https://ollama.com/)
 - Optional: metrics-server in the cluster for current CPU and memory use, and Prometheus for history
 
-KubeScryer is developed on Windows. It should also run on macOS and Linux, but has not been tested there yet.
+KubeScryer is developed on Windows. The automated tests also pass on macOS and Linux, but the app has not been tried with a real cluster there yet.
 
 ## Quick start
 
