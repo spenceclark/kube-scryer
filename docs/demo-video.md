@@ -38,7 +38,7 @@ Every component was drawn in the app from a scripted answer. "Seen" is where the
 | CodeBlock | B | A crashing container with logs | Yes | B |
 | Tabs, TabItem | A | Several topics in one answer | Yes, tabs switch | A |
 | SectionBlock, SectionItem | A | Several topics in one answer | Yes, sections fold | A |
-| Accordion, AccordionItem | B | Logs or detail | Yes, items fold | B |
+| Accordion, AccordionItem | B | Logs or detail | Draws; folding was not tried | B |
 | Separator | Any | Any | Yes | A, C |
 | PodGrid | B | Failing and healthy pods | Yes | A, B |
 | ResourceAllocation | "Compare CPU and memory requests, limits and usage in shop" | metrics-server | Yes | A, B |
@@ -48,3 +48,29 @@ Every component was drawn in the app from a scripted answer. "Seen" is where the
 Not in the app: a topology map, an event timeline and a log viewer. B covers them with the chain of related objects in each InfoPanel, a table of events and code blocks with the logs.
 
 `Slice` and `Tag` were registered, but nothing could hold them, so an answer that used them lost that part. They were removed.
+
+## Shot list
+
+First cut: 73 seconds, 1920 x 1080 at 60 frames a second, no sound. The footage sits in a window under the caption, so a caption never covers the app.
+
+| Time | Caption | On screen | Speed |
+|---|---|---|---|
+| 0:00 | Logo, "You know what you want to find out. You shouldn't need to know which dashboard to open." | Title card | |
+| 0:04 | KubeScryer | Metric cards, donut and bar charts from A | Normal |
+| 0:06 | Explore Kubernetes in natural language | New chat, cluster selector | Normal |
+| 0:08 | Ask a question | A is typed | 2x |
+| 0:11 | Watch the interface take shape | Lookups, then cards, donut, table and namespace charts as they stream | Normal; the wait is 10x and the long list of pods 4x |
+| 0:22 | Real data. Interactive answers. | Donut and bar tooltips, next table page | Normal |
+| 0:30 | Dig deeper | B in the same chat: lookups, table, pods | Typing 2x, the wait 5x, the rest normal |
+| 0:38 | An interface for every investigation | Events, the panel of payments-api and its chain of related objects, likely causes | Normal |
+| 0:45 | Explore beyond predefined dashboards | C in a new chat: image versions, then certificates | Typing 2x, the wait 5x, the rest normal |
+| 0:52 | See what the AI sees | Time, tokens and cost of C; then the inspector: steps, chosen fields, data sent, request content | Normal |
+| 1:02 | Your cluster. Your model. | Pin, project, model and privacy settings | Normal |
+| 1:09 | Ask questions. See your cluster. | Logo and GitHub address | |
+
+Rules for the edit:
+
+- Footage that runs faster than it was recorded carries a speed label the whole time.
+- Scenes are cut short, and the best of several takes is used. Nothing on screen is made up: A and B are one real chat, C is another, and the numbers for C (11 seconds, 35.8K tokens, $0.0008, 62 kB read, 5.9 kB given to the model) are of the answer shown.
+- The charts and panels that are explored are the same answers, opened again after they were finished.
+- A native drop-down list does not show in the recording, so the cluster selector is only pointed at.

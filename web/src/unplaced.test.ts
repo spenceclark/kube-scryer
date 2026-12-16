@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createParser } from "@openuidev/react-lang";
-import { placeSections } from "./unplaced.ts";
+import { isAlias, placeSections } from "./unplaced.ts";
 
 const text = { type: "object", properties: { text: { type: "string" } }, required: ["text"] };
 const list = (key: string) => ({ type: "object", properties: { [key]: { type: "array" } }, required: [key] });
@@ -39,4 +39,11 @@ test("what a card cannot hold, and broken sections, stay out", () => {
 test("a card that is not a plain list is left alone", () => {
   const program = 'root = Card(all)\nall = [a]\na = Text("x")\nb = Text("y")';
   assert.equal(place(program), program);
+});
+
+test("tells a second name for a part from a part", () => {
+  const program = "root = Card([a])\na = Text(\"x\")\nb = a\nc = [1, 2]";
+  assert.equal(isAlias(program, "b"), true);
+  assert.equal(isAlias(program, "a"), false);
+  assert.equal(isAlias(program, "c"), false);
 });

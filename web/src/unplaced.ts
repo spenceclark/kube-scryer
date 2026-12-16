@@ -39,6 +39,10 @@ export function placeSections(program: string, parser: Parser, allowed: Set<stri
   return placed;
 }
 
+/** True for a second name for something else, such as `b = a`. */
+export const isAlias = (program: string, name: string): boolean =>
+  new RegExp(`^${name}[ \\t]*=[ \\t]*[a-z_]\\w*[ \\t]*$`, "m").test(program);
+
 /** What `root = Card([...])` lists, and where that list starts and ends. */
 function cardChildren(program: string): { items: string[]; from: number; to: number } | null {
   const start = CARD.exec(program);
