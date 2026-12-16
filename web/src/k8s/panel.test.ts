@@ -8,6 +8,7 @@ test("the model cannot make a broken item look healthy", () => {
   assert.equal(itemHealth("Running, not ready", "ok", false), "warn");
   assert.equal(itemHealth("Ready, cordoned", "ok", false), "warn");
   assert.equal(itemHealth("Running", "ok", true), "warn");
+  assert.equal(itemHealth("1 ready endpoint", "ok", false), "unknown");
 });
 
 test("the tool can say that it is worse than the word suggests", () => {

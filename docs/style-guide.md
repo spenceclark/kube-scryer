@@ -52,7 +52,7 @@ App controls and lists use Inter, even when they show a cluster or namespace nam
 
 Answers about one object use `InfoPanel` ([web/src/k8s/InfoPanel.tsx](../web/src/k8s/InfoPanel.tsx)): a frame with a name, status and one-line finding, around blocks that the model picks and orders.
 
-- The app decides colours, never the model. The model can only make a status look worse, not better.
+- The app decides colours, never the model. Green needs a status known to be good, so the model can only make a status look worse.
 - Cyan is usage and azure is what was requested. A ring turns red from 90% of the limit.
 - "Not measured" is a dashed ring and `n/a`, never zero.
 - Labels are pills, and long lists fold after six.

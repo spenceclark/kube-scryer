@@ -32,7 +32,8 @@ export function itemHealth(status: unknown, claimed: unknown, failedCondition: b
   const said = HEALTHS.includes(claimed) ? (claimed as Health) : seen;
   if (seen === "bad" || said === "bad") return "bad";
   if (seen === "warn" || said === "warn") return "warn";
-  return failedCondition && said !== "done" ? "warn" : said;
+  if (failedCondition && said !== "done") return "warn";
+  return said === "ok" && seen !== "ok" ? "unknown" : said; // green needs a status known to be good
 }
 
 /** "1/3" is bad news and "3/3" good; a restart or a failure is bad news; other numbers are neither. */
