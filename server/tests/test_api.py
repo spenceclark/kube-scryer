@@ -221,7 +221,9 @@ async def test_failed_run_still_counts_what_it_spent(
             raise RuntimeError("down")
         yield {0: DeltaToolCall(name="list_pods", json_args="{}")}
 
-    monkeypatch.setattr(backend(app), "model", FunctionModel(stream_function=look_up_then_fail))
+    monkeypatch.setattr(
+        backend(app), "_test_model", FunctionModel(stream_function=look_up_then_fail)
+    )
     tid = await new_thread(client)
     await client.post("/api/chat", json=ask_body(tid, ("u1", "user", "Q")), headers=SCOPE)
     run = backend(app).store.list_runs()[0]

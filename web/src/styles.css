@@ -64,6 +64,14 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-switch:checked { background: var(--ks-accent); border-color: var(--ks-accent); }
 .ks-switch:checked::before { transform: translateX(18px); }
 .ks-switch:disabled { opacity: 0.6; cursor: default; }
+.ks-model { padding: 14px 16px; }
+.ks-form-field { margin-bottom: 14px; }
+.ks-form-field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.ks-form-field input, .ks-form-field select { box-sizing: border-box; width: 100%; padding: 7px 10px; border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); background: var(--ks-bg); color: var(--ks-text); font: inherit; }
+.ks-form-field input:focus-visible, .ks-form-field select:focus-visible { outline: 2px solid var(--ks-accent-strong); outline-offset: 1px; }
+.ks-form-field p { margin: 4px 0 0; }
+.ks-form-field p:empty { display: none; }
+.ks-model-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .ks-switch:focus-visible { outline: 2px solid var(--ks-accent-strong); outline-offset: 2px; }
 
 /* Chat menu */
@@ -109,7 +117,7 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-dialog h2 { font-size: var(--ks-text-lg); margin: 0 0 10px; }
 .ks-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .ks-dialog-actions .ks-button { padding: 8px 14px; }
-.ks-problem { position: fixed; z-index: 30; bottom: 16px; left: 16px; display: flex; gap: 12px; padding: 10px 14px; font-size: var(--ks-text-sm); background: var(--ks-surface-raised); border: 1px solid var(--ks-danger); border-radius: var(--ks-radius-sm); }
+.ks-problem { position: fixed; z-index: 1001; bottom: 16px; left: 16px; display: flex; gap: 12px; padding: 10px 14px; font-size: var(--ks-text-sm); background: var(--ks-surface-raised); border: 1px solid var(--ks-danger); border-radius: var(--ks-radius-sm); }
 .openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen--with-composer { max-width: 932px; }
 .openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen--with-composer :is(.openui-agent-welcome-screen__desktop-composer, .openui-agent-welcome-screen__desktop-starters) { max-width: 900px; }
 .openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-welcome-screen__desktop-starters .openui-agent-conversation-starter { max-width: none; padding-inline: 0; }

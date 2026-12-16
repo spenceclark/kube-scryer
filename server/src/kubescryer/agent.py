@@ -7,9 +7,13 @@ from typing import Any, cast
 
 from ag_ui.core import BaseEvent, RunAgentInput, RunErrorEvent
 from pydantic_ai import Agent
-from pydantic_ai.exceptions import ModelHTTPError, UsageLimitExceeded, UserError
+from pydantic_ai.exceptions import (
+    ModelAPIError,
+    ModelContextWindowExceededError,
+    ModelHTTPError,
+    UsageLimitExceeded,
+)
 from pydantic_ai.models import Model
-from pydantic_ai.models.anthropic import AnthropicModelSettings
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.ui import UIEventStream
 from pydantic_ai.ui.ag_ui import AGUIAdapter, AGUIEventStream
@@ -20,6 +24,8 @@ from kubescryer.log import log
 from kubescryer.tools import RunDeps, build_toolset
 
 PROMPT_FILE = Path(__file__).parent / "openui_prompt.txt"
+
+NOT_FOUND = 404
 
 # Byte-stable on purpose: scope and time go into the user turn, so this prefix stays cached.
 INSTRUCTIONS = """\
@@ -64,18 +70,6 @@ RUN_TIMEOUT_SECONDS = 300.0
 TOOL_RETRIES = 5
 
 
-def model_settings(model: str) -> ModelSettings:
-    """Parallel calls off, so sections appear as data arrives; caching on for Claude models."""
-    if not model.startswith("anthropic:"):
-        return ModelSettings(parallel_tool_calls=False)
-    return AnthropicModelSettings(
-        parallel_tool_calls=False,
-        anthropic_cache_tool_definitions=True,
-        anthropic_cache_instructions=True,
-        anthropic_cache=True,
-    )
-
-
 def build_agent(
     model: str | Model, settings: ModelSettings, *, field_selection: bool = False
 ) -> Agent[RunDeps, str]:
@@ -92,6 +86,8 @@ def build_agent(
 def _provider_message(status: int) -> str:
     if status in {401, 403}:
         return "The model provider rejected the API key."
+    if status == NOT_FOUND:
+        return "The model provider does not know this model. Check its name in Settings."
     if status in {429, 503, 529}:
         return "The model provider is busy or rate limiting. Try again shortly."
     return f"The model provider returned an error (HTTP {status})."
@@ -103,10 +99,12 @@ def safe_message(error: BaseException) -> str:
         return "The investigation took too long and was stopped."
     if isinstance(error, UsageLimitExceeded):
         return "The investigation needed too many steps and was stopped. Try a narrower question."
-    if isinstance(error, UserError) and "api_key" in str(error).lower():
-        return "No API key is configured for the model provider."
+    if isinstance(error, ModelContextWindowExceededError):
+        return "This chat is too large for the model. Start a new one or ask a narrower question."
     if isinstance(error, ModelHTTPError):
         return _provider_message(error.status_code)
+    if isinstance(error, ModelAPIError):
+        return "The model provider could not be reached. Check the endpoint in Settings."
     return "Something unexpected failed. The server log has the details."
 
 

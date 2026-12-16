@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, TypeAdapter
 
+from kubescryer.inference import Inference
 from kubescryer.sharing import LABELS, Shared, Sharing
 
 type Message = dict[str, Any]
@@ -74,6 +75,10 @@ CREATE TABLE IF NOT EXISTS acknowledgements (
 CREATE TABLE IF NOT EXISTS preferences (
     name TEXT PRIMARY KEY,
     value INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS inference (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    body TEXT NOT NULL              -- the chosen provider and model as JSON, without any token
 );
 """
 
@@ -372,6 +377,14 @@ class Store:
 
     def set_preference(self, name: str, value: bool) -> None:
         self._execute("INSERT OR REPLACE INTO preferences VALUES (?, ?)", (name, value))
+
+    def inference(self) -> Inference | None:
+        """The provider and model the user chose, if they ever did."""
+        rows = self._rows("SELECT body FROM inference")
+        return Inference.model_validate_json(rows[0]["body"]) if rows else None
+
+    def set_inference(self, chosen: Inference) -> None:
+        self._execute("INSERT OR REPLACE INTO inference VALUES (1, ?)", (chosen.model_dump_json(),))
 
     # Data-sharing acknowledgements ---------------------------------------------------------
 

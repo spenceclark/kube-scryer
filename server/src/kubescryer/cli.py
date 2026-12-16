@@ -18,13 +18,17 @@ from kubescryer.cluster.registry import (
     prometheus_parts,
     read_context,
 )
-from kubescryer.config import Settings, load_user_api_key
+from kubescryer.config import Settings
+from kubescryer.inference import Inference
 
 PROMETHEUS_HELP = "the cluster's Prometheus service, for usage over time"
 
 
 def _serve(args: argparse.Namespace, settings: Settings) -> None:
-    load_user_api_key()
+    try:
+        Inference.parse(settings.model)
+    except ValueError as e:
+        sys.exit(f"KS_MODEL: {e}")
     logging.getLogger("fastmcp").setLevel(logging.CRITICAL)  # it repeats every refused call
     os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
     os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")

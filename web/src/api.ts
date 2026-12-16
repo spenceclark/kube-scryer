@@ -33,8 +33,17 @@ export type Settings = {
   pod_logs: boolean;
   field_selection: boolean;
 };
-export type Meta = {
+export type Inference = {
+  provider: string;
+  endpoint: string;
+  token_env: string; // the variable's name; the token itself never gets here
   model: string;
+};
+export type Preset = { provider: string; label: string; endpoint: string; token_env: string };
+export type Meta = {
+  model: string; // names the endpoint too when it is not the provider's own
+  inference?: Inference & { token_found: boolean }; // like settings, absent on an older server
+  presets?: Preset[];
   contexts: string[];
   acknowledged: string[];
   settings?: Settings; // absent while an older server is still running

@@ -16,8 +16,8 @@ type Call = [method: string, url: string, body?: unknown];
 type MetaValue = {
   meta: Meta | null;
   reload: () => Promise<void>;
-  /** Call the server, then reload. Failures are shown to the user. */
-  act: (...call: Call) => Promise<void>;
+  /** Call the server, then reload. Failures are shown to the user; false says there was one. */
+  act: (...call: Call) => Promise<boolean>;
 };
 
 const MetaContext = createContext<MetaValue | null>(null);
@@ -48,8 +48,10 @@ export function MetaProvider({ children }: { children: ReactNode }) {
       try {
         await request(...call);
         await reload();
+        return true;
       } catch (e) {
         setProblem(e instanceof Error ? e.message : "That did not work");
+        return false;
       }
     },
     [reload],

@@ -13,7 +13,7 @@ A local, read-only Kubernetes explorer: ask a natural-language question about a 
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `ANTHROPIC_API_KEY` in your environment.
+You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `ANTHROPIC_API_KEY` in your environment. To use another provider or a local model instead, choose it in Settings once KubeScryer is running.
 
 1. **Build the web app and install the server.**
 
@@ -43,13 +43,14 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `KS_MODEL` | `anthropic:claude-sonnet-5` | The model. Claude 5.5 models work, but hold back text after a tool call. |
+| `KS_MODEL` | `anthropic:claude-sonnet-5` | `PROVIDER:MODEL`, used until you save a model in Settings. Claude 5.5 models work, but hold back text after a tool call. |
 | `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
 | `KS_PORT` | `8765` | Port |
 | `KS_MCP_BIN` | `~/.kubescryer/bin/...` | Kubernetes MCP server |
 
 **Settings**, at the bottom of the sidebar, has the rest. They are kept in the database and apply from the next question:
 
+- **Model:** the provider (Anthropic, OpenAI, Google, OpenRouter or Ollama), its endpoint, the name of the environment variable that holds the token, and the model. Only the variable's name is stored, never the token. For another OpenAI-compatible server, choose OpenAI and change the endpoint.
 - **Privacy:** turn off sharing ConfigMaps, Secret names or pod logs with the model. All three are on by default.
 - **Experimental:** schema-aware field selection, where the model names the fields it needs and only those are sent. Off by default; applies to new chats. See [the spike](spikes/06-field-selection/README.md).
 
@@ -61,7 +62,7 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 - **You can share less.** What is off in Settings is not read. References to it in other objects and messages are replaced by `[not shared]`: fields such as `secretName` reliably, free text such as event messages and command arguments on a best-effort basis. A chat that may already hold something you turn off can still be read, but not continued, because every follow-up sends the whole chat again.
 - **Gaps are shown.** Access is checked before every list. Where the identity has no cluster-wide access, each namespace is read separately, and the ones it cannot read are named in the answer and under "Incomplete" in the header.
 - **History needs Prometheus.** Everything else is the current state. KubeScryer queries it through the API server and only asks about namespaces the identity can read. Prometheus itself has no such limit, so the token could be used to read every namespace's metrics.
-- **Data goes to the model provider.** Names, statuses, events, object specs, ConfigMaps and log lines that a question needs are sent to the configured model. You confirm this once per cluster and model. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
+- **Data goes to the model provider.** Names, statuses, events, object specs, ConfigMaps and log lines that a question needs are sent to the configured model. You confirm this once per cluster, model and endpoint. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
 - **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens are stored next to it.
 
 ## Develop

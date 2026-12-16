@@ -16,7 +16,7 @@ import httpx2
 import uvicorn
 from kubescryer import agent
 from kubescryer.api import create_app
-from kubescryer.config import Settings, load_user_api_key
+from kubescryer.config import Settings, read_env
 from kubescryer.tools import RunDeps
 from pydantic_ai import RunContext
 from pydantic_ai.models.anthropic import AnthropicModel
@@ -77,7 +77,6 @@ class Recorder(httpx2.AsyncHTTPTransport):
 def main() -> None:
     name, port = sys.argv[1], int(sys.argv[2])
     arm = ARMS[name]
-    load_user_api_key()
     home = LOCAL / name
     settings = Settings(home=home, port=port, field_selection=arm.field_selection)
     if not arm.typed_tools:
@@ -86,7 +85,9 @@ def main() -> None:
     http = httpx2.AsyncClient(
         transport=Recorder(home / "requests.jsonl"), timeout=httpx2.Timeout(300, connect=10)
     )
-    model = AnthropicModel(MODEL, provider=AnthropicProvider(http_client=http))
+    model = AnthropicModel(
+        MODEL, provider=AnthropicProvider(api_key=read_env("ANTHROPIC_API_KEY"), http_client=http)
+    )
     uvicorn.run(create_app(settings, model), host="127.0.0.1", port=port, log_level="warning")
 
 

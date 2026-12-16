@@ -7,7 +7,7 @@ dependencies = [
     "fastapi>=0.168.1",
     "genai-prices>=0.3.0",
     "httpx>=0.29.0",
-    "pydantic-ai-slim[ag-ui,anthropic,mcp]>=2.81.0",
+    "pydantic-ai-slim[ag-ui,anthropic,google,mcp,openai,openrouter]>=2.81.0",
     "pyyaml>=6.0.5",
     "uvicorn>=0.57.0",
 ]

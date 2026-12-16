@@ -10,7 +10,7 @@ from ag_ui.core import Message as AGUIMessage
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool, TypeAdapter
+from pydantic import BaseModel, Field, StrictBool, TypeAdapter, ValidationError
 from pydantic_ai import AgentRunResult
 from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
 from pydantic_ai.models import Model
@@ -22,12 +22,12 @@ from kubescryer.agent import (
     USAGE_LIMITS,
     SafeAdapter,
     build_agent,
-    model_settings,
 )
 from kubescryer.cluster.client import KubeError
 from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
 from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
+from kubescryer.inference import PRESETS, Inference, MissingTokenError, Preset
 from kubescryer.log import log
 from kubescryer.pricing import estimated_cost
 from kubescryer.security import LocalOnlyMiddleware
@@ -100,11 +100,21 @@ class ThreadMeta(BaseModel):
     runs: list[Run]
 
 
+class ModelNamed(BaseModel):
+    model: str  # the one the user was shown when they agreed
+
+
+class InferenceOut(Inference):
+    token_found: bool
+
+
 class Meta(BaseModel):
     model: str
     contexts: list[str]
     acknowledged: list[str]
     settings: Preferences
+    inference: InferenceOut
+    presets: list[Preset]
     projects: list[Project]
     pins: list[Pin]
     threads: dict[str, ThreadMeta]
@@ -203,7 +213,9 @@ class Backend:
         connect: Connect | None = None,
     ) -> None:
         self.settings = settings
-        self.model = model or settings.model
+        self._test_model = model
+        self._default = Inference.parse(settings.model)
+        self._built: tuple[Inference, str | None, Model] | None = None
         self.store = Store(settings.database)
         self.clusters = ClusterRegistry(settings.clusters_dir)
         self.active: set[str] = set()  # threads with a run in progress
@@ -242,6 +254,21 @@ class Backend:
     def preferences(self) -> Preferences:
         return self.store.preferences(field_selection=self.settings.field_selection)
 
+    def inference(self) -> Inference:
+        return self.store.inference() or self._default
+
+    def model(self, chosen: Inference) -> str | Model:
+        """The client for a choice, kept while neither the choice nor the token changes."""
+        if self._test_model is not None:
+            return self._test_model
+        token = chosen.token()
+        if self._built is None or self._built[:2] != (chosen, token):
+            try:
+                self._built = (chosen, token, chosen.build())
+            except MissingTokenError as e:
+                raise HTTPException(400, f"{e}. Set it, or change it in Settings") from e
+        return self._built[2]
+
     def thread(self, thread_id: str) -> Thread:
         thread = self.store.get_thread(thread_id)
         if thread is None:
@@ -260,11 +287,12 @@ class Backend:
     async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
         asking = SafeAdapter[RunDeps, str].build_run_input(await request.body())
         thread = self.thread(asking.thread_id)
+        inference = self.inference()
         adapter = await SafeAdapter[RunDeps, str].from_request(
             request,
             agent=build_agent(
-                self.model,
-                model_settings(self.settings.model),
+                self.model(inference),
+                inference.settings(),
                 # Not the current setting: the history holds calls to the tools it started with.
                 field_selection=thread.field_selection,
             ),
@@ -275,7 +303,7 @@ class Backend:
             raise HTTPException(
                 409, f"This conversation is bound to {thread.context} / {thread.namespace}"
             )
-        if thread.context not in self.store.acknowledged(self.settings.model):
+        if thread.context not in self.store.acknowledged(inference.label):
             raise HTTPException(403, "Confirm sending this cluster's data to the model first")
         if thread.id in self.active:
             raise HTTPException(409, "This conversation is still answering")
@@ -304,7 +332,7 @@ class Backend:
         earlier = self.store.get_messages(thread.id)
         history = _history(self.store.get_model_history(thread.id))
         asked: Message = {"id": last.id, "role": "user", "content": last.content}
-        run = self.store.start_run(thread.id, self.settings.model, last.id)
+        run = self.store.start_run(thread.id, inference.label, last.id)
         last.content = scoped_question(last.content, thread, run.started_at, sharing.off())
         adapter.run_input.messages = [last]
         return adapter.streaming_response(
@@ -360,6 +388,33 @@ class Backend:
             run.warnings = deps.warnings
             self.store.save_turn(run, [*turn.earlier, turn.asked, *answer], new_history)
             log("run.end", run=run.id, status=status, usage=run.usage and run.usage.model_dump())
+
+
+def _add_settings_routes(app: FastAPI, backend: Backend) -> None:
+    store = backend.store
+
+    @app.put("/api/inference", status_code=204)
+    def choose_inference(body: dict[str, Any]) -> None:
+        try:
+            store.set_inference(Inference.model_validate(body))
+        except ValidationError as e:
+            # Only the messages: the errors also hold the input, which could be a pasted token.
+            found = [str(error["msg"]).removeprefix("Value error, ") for error in e.errors()]
+            raise HTTPException(400, ". ".join(dict.fromkeys(found))) from None
+
+    @app.put("/api/settings/{name}", status_code=204)
+    def change_setting(name: Setting, body: Switch) -> None:
+        store.set_preference(name, body.on)
+
+    @app.post("/api/clusters/{name}/acknowledge", status_code=204)
+    def acknowledge(name: str, body: ModelNamed | None = None) -> None:
+        backend.cluster(name)
+        model = backend.inference().label
+        if body and body.model != model:
+            raise HTTPException(409, "The model was changed in Settings. Ask again")
+        store.acknowledge(name, model)
+
+    _ = (choose_inference, change_setting, acknowledge)
 
 
 def create_app(
@@ -419,28 +474,24 @@ def create_app(
                 run.usage.cost_usd = estimated_cost(run)
             if entry := threads.get(run.thread_id):
                 entry.runs.append(run)
+        inference = backend.inference()
         return Meta(
-            model=settings.model,
+            model=inference.label,
             contexts=backend.clusters.names(),
-            acknowledged=sorted(store.acknowledged(settings.model)),
+            acknowledged=sorted(store.acknowledged(inference.label)),
             settings=backend.preferences(),
+            inference=InferenceOut(
+                **inference.model_dump(), token_found=inference.token() is not None
+            ),
+            presets=PRESETS,
             projects=store.list_projects(),
             pins=store.list_pins(),
             threads=threads,
         )
 
-    @app.put("/api/settings/{name}", status_code=204)
-    def change_setting(name: Setting, body: Switch) -> None:
-        store.set_preference(name, body.on)
-
     @app.get("/api/clusters/{name}")
     async def cluster_info(name: str) -> ClusterInfo:
         return await backend.cluster_info(name)
-
-    @app.post("/api/clusters/{name}/acknowledge", status_code=204)
-    def acknowledge(name: str) -> None:
-        backend.cluster(name)
-        store.acknowledge(name, settings.model)
 
     @app.post("/api/threads/{thread_id}/project", status_code=204)
     def move_thread(thread_id: str, body: Move) -> None:
@@ -467,6 +518,8 @@ def create_app(
     def delete_pin(pin_id: str) -> None:
         store.delete_pin(pin_id)
 
+    _add_settings_routes(app, backend)
+
     # Chat ----------------------------------------------------------------------------------
 
     @app.post("/api/chat")
@@ -474,8 +527,8 @@ def create_app(
         return await backend.chat(request, scope)
 
     _ = (list_threads, create_thread, get_messages, update_thread, delete_thread, meta)
-    _ = (cluster_info, acknowledge, move_thread, create_project, rename_project, delete_project)
-    _ = (create_pin, delete_pin, change_setting, chat)
+    _ = (cluster_info, move_thread, create_project, rename_project, delete_project)
+    _ = (create_pin, delete_pin, chat)
 
     if settings.web_dist.is_dir():
         app.mount("/", StaticFiles(directory=settings.web_dist, html=True), name="web")

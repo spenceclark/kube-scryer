@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { request, type Meta } from "./api";
 
 /**
- * Cluster data goes to a hosted model, so the first question to each cluster asks first.
+ * Cluster data goes to a model, so the first question to each cluster asks first.
  * The server enforces the same rule; this is the dialog for it.
  */
 type Pending = { context: string; model: string; settle: (allowed: boolean) => void };
@@ -22,7 +22,9 @@ export async function ensureAcknowledged(context: string): Promise<void> {
   );
   set(null);
   if (!allowed) throw new Error("Not sent: you chose not to share this cluster's data");
-  await request("POST", `/api/clusters/${encodeURIComponent(context)}/acknowledge`);
+  await request("POST", `/api/clusters/${encodeURIComponent(context)}/acknowledge`, {
+    model: meta.model,
+  });
 }
 
 export function ConsentDialog() {

@@ -24,6 +24,7 @@ class Settings:
     """
 
     home: Path = field(default_factory=lambda: _env_path("KS_HOME", Path.home() / ".kubescryer"))
+    # PROVIDER:MODEL, until the user chooses on the Settings page.
     model: str = field(
         default_factory=lambda: os.environ.get("KS_MODEL", "anthropic:claude-sonnet-5")
     )
@@ -46,19 +47,18 @@ class Settings:
         return self.home / "clusters"
 
 
-def load_user_api_key() -> None:
-    """On Windows, pick up ANTHROPIC_API_KEY from the user environment if this shell lacks it.
-
-    A shell started before the variable was set does not see it, which looks like a missing key.
-    """
-    if os.environ.get("ANTHROPIC_API_KEY") or os.name != "nt":
-        return
+def read_env(name: str) -> str | None:
+    """An environment variable. On Windows also one that was set after this process's shell started,
+    which would otherwise look like a missing key."""
+    if value := os.environ.get(name):
+        return value
+    if os.name != "nt":
+        return None
     import winreg  # noqa: PLC0415  (Windows only)
 
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
-            value, _ = winreg.QueryValueEx(key, "ANTHROPIC_API_KEY")
+            value, _ = winreg.QueryValueEx(key, name)
     except OSError:
-        return
-    if isinstance(value, str) and value:
-        os.environ["ANTHROPIC_API_KEY"] = value
+        return None
+    return value if isinstance(value, str) and value else None
