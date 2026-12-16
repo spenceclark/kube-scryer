@@ -1,8 +1,0 @@
-readonly can-i list pods -A: yes
-readonly can-i list deployments.apps -A: yes
-readonly can-i list deployments.apps -n chaos: yes
-readonly can-i list deployments.apps -n restricted: yes
-scoped can-i list pods -A: no
-scoped can-i list deployments.apps -A: no
-scoped can-i list deployments.apps -n chaos: yes
-scoped can-i list deployments.apps -n restricted: no

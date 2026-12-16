@@ -44,9 +44,9 @@ The current kubectl context on this machine is a real cluster. The spike never t
   - a minimal environment whose `KUBECONFIG` is that file, with `HOME`/`USERPROFILE` pointed at an empty folder so there is no default `~/.kube/config` to fall back to;
   - a check that refuses to start unless the kubeconfig holds only the kind context.
 - `probe.py` aborts if `namespaces_list` doesn't show the fixture namespaces.
-- `~/.kube/config` had the same sha256 prefix (`9181ec2546537b7d`) and current context before and after the spike (`evidence/real-kubeconfig-baseline.txt`).
+- `~/.kube/config` had the same sha256 prefix (`9181ec2546537b7d`) and current context before and after the spike.
 
-The default kind image (Kubernetes 1.37) failed to start here (`evidence/kind-create-fail-k8s1.37-cgroupv1.txt`). The likely cause is that Kubernetes 1.35+ refuses cgroup v1 by default and this Docker Desktop runs cgroup v1. With 1.34.11 the cluster was ready in 12 s.
+The default kind image (Kubernetes 1.37) failed to start here. The likely cause is that Kubernetes 1.35+ refuses cgroup v1 by default and this Docker Desktop runs cgroup v1. With 1.34.11 the cluster was ready in 12 s.
 
 ## Fixtures (the oracle)
 
@@ -80,13 +80,15 @@ All profiles use `read_only = true`, `toolsets = ["core"]` and `denied_resources
 
 ## Results
 
+The scripts write their raw output to `evidence/`. It is not committed, because it holds names and addresses of the clusters.
+
 | Criterion | Result | Evidence |
 |---|---|---|
-| Inventory and status questions answered correctly from real cluster data | **Pass** | Claude answered 5 of 5 correctly: unavailable deployments with reasons, services without ready endpoints, requests per deployment and in total (850m / 736Mi exact), forbidden namespace, Secret refusal. `evidence/ask-*.json` |
+| Inventory and status questions answered correctly from real cluster data | **Pass** | Claude answered 5 of 5 correctly: unavailable deployments with reasons, services without ready endpoints, requests per deployment and in total (850m / 736Mi exact), forbidden namespace, Secret refusal. |
 | Tool output can be bounded and transformed without excessive context | **Pass, with care** | In table mode the JSON the model receives is small: 7 shop pods = 1,208 tokens, 3 deployments = 391. `limit`/`continue` pagination works (2 + 5 = all 7 pods, no duplicates). But list output lacks some fields (see findings). |
 | Missing capabilities and permission errors are explicit | **Partial** | Exception found later: all-namespace lists by a scoped identity can return one namespace as a success (see "Cluster-wide lists can be silently partial"). Otherwise: RBAC denials quote the user, verb, resource and namespace. Secrets: `resource not allowed: /v1, Kind=Secret`. Missing metrics: `metrics API is not available` (only when the compatibility filter is off; by default the tools are hidden). |
-| Read-only and scope restrictions hold in negative tests | **Pass** | Write tools (`pods_delete`, `resources_create_or_update`, `pods_run`, `pods_exec`, `resources_scale`) are not registered: `unknown tool`. Secret get/list denied in every profile, including as cluster-admin. Restricted and kube-system namespaces and all-namespace lists are forbidden for the reader. The shop namespace's resourceVersions were identical before and after (`evidence/state-*.txt`). |
-| Correctness vs kubectl and the oracle | **MCP 11/14** (kubectl 8/8) | MCP output matched for deployment readiness 5/5, pagination, Pending reason and owner in pod detail. Its 3 failures are gaps, not wrong data: EndpointSlice lists show not-ready addresses, list items have no requests or owner. kubectl confirmed the fixtures. `evidence/compare.txt` |
+| Read-only and scope restrictions hold in negative tests | **Pass** | Write tools (`pods_delete`, `resources_create_or_update`, `pods_run`, `pods_exec`, `resources_scale`) are not registered: `unknown tool`. Secret get/list denied in every profile, including as cluster-admin. Restricted and kube-system namespaces and all-namespace lists are forbidden for the reader. The shop namespace's resourceVersions were identical before and after. |
+| Correctness vs kubectl and the oracle | **MCP 11/14** (kubectl 8/8) | MCP output matched for deployment readiness 5/5, pagination, Pending reason and owner in pod detail. Its 3 failures are gaps, not wrong data: EndpointSlice lists show not-ready addresses, list items have no requests or owner. kubectl confirmed the fixtures. |
 | Context escape | **Pass** | `context: "other-cluster"` returned `context "other-cluster" does not exist`: the server can only reach contexts in the kubeconfig it was given. |
 
 ### Tool capability matrix (reader profile, table mode)
@@ -126,7 +128,7 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
 
 ### Data-shape findings
 
-- **The model sees `structuredContent`, not the text.** Every result carries both. Pydantic AI forwards the JSON `structuredContent` when present, so all sizes and checks here use that JSON (`evidence/samples/*/*.json`). In table mode its items have the same columns as the text table.
+- **The model sees `structuredContent`, not the text.** Every result carries both. Pydantic AI forwards the JSON `structuredContent` when present, so all sizes and checks here use that JSON. In table mode its items have the same columns as the text table.
 - **Keep `list_output = "table"`.** YAML mode is inconsistent. Deployment lists grow about 9× (391 → 3,607 tokens) with full objects. Pod lists shrink (1,208 → 725 tokens) because they become a summary with no Ready or Restarts column, so readiness is lost.
 - **Table lists lack resource requests and limits.** Sizing questions need a `resources_get` per deployment (or YAML lists), which is why the requests question above used 37k input tokens. For a `ResourceAllocation` view, add our own typed tool.
 - **EndpointSlice table lists not-ready addresses.** It shows checkout's two addresses with no readiness. Claude got the right answer by choosing the legacy `v1/Endpoints` kind, which lists only ready addresses. The Endpoints API is deprecated, so readiness should come from a tool that reads `conditions.ready`.
@@ -148,7 +150,7 @@ The 11 tool schemas are 18 kB. A one-tool question cost about 11k input tokens o
 
 ## Re-run on the DOKS demo cluster (15 December 2026)
 
-Run against `infra/demo-cluster` (Kubernetes 1.37.2, 4 nodes, 96 pods, metrics-server on) after about 20 minutes of soak, with both of its read-only identities. Script: `server/doks.py`; evidence: `evidence/doks/`. **The verdict stands: GO. The app must add its own access check and fan-out (next section).**
+Run against `infra/demo-cluster` (Kubernetes 1.37.2, 4 nodes, 96 pods, metrics-server on) after about 20 minutes of soak, with both of its read-only identities. Script: `server/doks.py`. **The verdict stands: GO. The app must add its own access check and fan-out (next section).**
 
 **Probes.** 50 of 54 gave the expected result (27 calls per identity). The 4 failures are one problem: the scoped identity's cluster-wide lists (next section).
 
@@ -194,9 +196,9 @@ When an identity may not list across all namespaces, the MCP server does not alw
 
 Deployments, EndpointSlices and events behave the same way, and nothing in the result says it is partial.
 
-**This misled Claude in 5 of 5 runs on DOKS.** It said every deployment in the cluster was available while 9 in `batch` and `chaos` were not (`evidence/doks/ask-scoped-unready.json`, `scoped-repeat-*`). The instructions told it to fan out if a call was forbidden, but the call never looked forbidden. In the single kind run (`evidence/demo-fixtures-on-kind/`) it did query each namespace, at 26.6 s and 122k tokens.
+**This misled Claude in 5 of 5 runs on DOKS.** It said every deployment in the cluster was available while 9 in `batch` and `chaos` were not. The instructions told it to fan out if a call was forbidden, but the call never looked forbidden. In the single kind run it did query each namespace, at 26.6 s and 122k tokens.
 
-**For the app:** never pass an all-namespaces call from a scoped identity to the MCP server. Check access first: `kubectl auth can-i list pods -A` (a SelfSubjectAccessReview) correctly answered "no" for the scoped identity and "yes" for the cluster-wide one (`evidence/doks/can-i.txt`). If the answer is no, fan out per namespace in our own code and show which namespaces could not be read. This fix has not been built or tested yet.
+**For the app:** never pass an all-namespaces call from a scoped identity to the MCP server. Check access first: `kubectl auth can-i list pods -A` (a SelfSubjectAccessReview) correctly answered "no" for the scoped identity and "yes" for the cluster-wide one. If the answer is no, fan out per namespace in our own code and show which namespaces could not be read. This fix has not been built or tested yet.
 
 ## Not verified / gaps
 

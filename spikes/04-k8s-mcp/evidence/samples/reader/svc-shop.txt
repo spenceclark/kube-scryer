@@ -1,4 +1,0 @@
-NAMESPACE   APIVERSION   KIND      NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR       LABELS
-shop        v1           Service   checkout   ClusterIP   10.96.36.116    <none>        80/TCP    10m   app=checkout   <none>
-shop        v1           Service   legacy     ClusterIP   10.96.150.227   <none>        80/TCP    10m   app=legacy     <none>
-shop        v1           Service   web        ClusterIP   10.96.223.214   <none>        80/TCP    10m   app=web        <none>

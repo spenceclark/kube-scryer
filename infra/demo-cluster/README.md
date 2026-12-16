@@ -75,7 +75,7 @@ about namespaces the identity can read.
 
 First run on DOKS on 16 December 2026: `demo up` took 13.2 minutes, and Prometheus used about 150
 MiB after 15 minutes. `dev/validate_history.py` compares history with the cluster itself, and all 38
-checks passed (`evidence/history-check.txt`): the scoped identity never saw `restricted`, every shop
+checks passed: the scoped identity never saw `restricted`, every shop
 deployment was found under its own name, and the restarts of `crashloop`, memory
 and steady CPU matched the live values. Destroying
 a cluster that has Prometheus is not tested yet.
@@ -132,8 +132,7 @@ workloads/   Helm: Online Boutique, podinfo; the shop Ingress; every k8s/<ns>/<a
              through kubernetes_manifest (manifests.tf healthy, chaos.tf faults).
 k8s/         Plain YAML, one folder per app. Images pinned by digest.
 scripts/     demo.py (uv run demo ...)
-evidence/    Plans, apply logs, coverage snapshots, checks and the teardown check from the
-             first build run.
+evidence/    Output of `demo verify`. Not committed: it holds names and addresses.
 ```
 
 The Kubernetes and Helm providers get the cluster endpoint, CA and token from the
@@ -151,8 +150,8 @@ its v2 image). A second plan after the build showed no changes in any stack.
 
 Two full build runs on 15 December 2026. Run 1 found and fixed the problems listed under
 deviations; run 2 was a clean `uv run demo up` / `uv run demo down` with no manual step. After
-about 20 minutes of soak **all 20 fault workloads showed their intended state in both runs**
-(`evidence/chaos-check-t2-14h32.txt`, `evidence/chaos-check-run2-t1.txt`). The table shows run 2.
+about 20 minutes of soak **all 20 fault workloads showed their intended state in both runs**.
+The table shows run 2.
 
 | Workload | Where | What it demonstrates | Observed |
 | --- | --- | --- | --- |
@@ -180,20 +179,19 @@ about 20 minutes of soak **all 20 fault workloads showed their intended state in
 Healthy side, same run: Online Boutique (11 services, load generator) and podinfo served through
 ingress-nginx on `shop.<ip>.nip.io` and `podinfo.<ip>.nip.io` (HTTP 200). `db-migrate` Completed
 (after retries while postgres started), `pi-indexed` completed indexes 0-5, and its third pod made
-the batch pool **autoscale to 2 nodes and back to 1** (both runs; `evidence/autoscale-run2.txt`). `pg-backup` wrote a dump to the Retain volume
+the batch pool **autoscale to 2 nodes and back to 1** (both runs). `pg-backup` wrote a dump to the Retain volume
 every 15 minutes, `report` ran every 5 minutes, `suspended-cron` never ran. `node-probe` ran on all
 nodes including batch, `fluent-bit` on the 3 workers only. The NetworkPolicy in `data` blocked
-chaos → postgres and allowed shop → postgres (`evidence/netpol-and-backup.txt`).
+chaos → postgres and allowed shop → postgres.
 
-Read-only identity (`evidence/rbac-readonly.txt`, with the generated kubeconfig, not
-impersonation): pods, logs, events, ConfigMaps, nodes, PVs, StorageClasses and `kubectl top` are
+Read-only identity (with the generated kubeconfig, not impersonation): pods, logs, events, ConfigMaps, nodes, PVs, StorageClasses and `kubectl top` are
 allowed; Secrets in every namespace, everything in `restricted`, `get pods -A` and any write are
 forbidden. That run had only the per-namespace identity, now `kubescryer-scoped`; the cluster-wide
 `kubescryer-readonly` was added afterwards (see Deviations).
 
 ### Measured requests
 
-`kubectl describe nodes` with everything running (`evidence/node-requests-t1.txt`):
+`kubectl describe nodes` with everything running:
 
 | Node pool | Allocatable per node | Requests | Actual use (`kubectl top`) |
 | --- | --- | --- | --- |
@@ -206,20 +204,20 @@ CPU and 0.45 GiB, data 0.16 CPU and 0.34 GiB, chaos 0.05 CPU and 0.16 GiB. Limit
 overcommitted (up to 264% of CPU on one worker), which is fine for a demo. The workers have room
 for the HPA scale-ups, so the spec's sizing holds and no resize is needed.
 
-Timings, run 2 (`uv run demo up`, `evidence/10-run2-demo-up.txt`): cluster 9.1 min, platform
+Timings, run 2 (`uv run demo up`): cluster 9.1 min, platform
 1.1 min, workloads 1.5 min, **11.7 min in all**. Run 1's cluster stack took 9m15s; its workloads
 apply hit Helm's 15 minute timeout before the Online Boutique fix (see deviations).
 
-Teardown, run 2 (`uv run demo down`, `evidence/11*-run2-demo-down.txt`): the platform destroy
+Teardown, run 2 (`uv run demo down`): the platform destroy
 failed on the metrics-server Helm release (see below), `demo down` fell back to destroying the
 cluster directly and emptying the upper states, waited about 1.5 minutes for DigitalOcean to delete
 the droplets, then deleted **five orphaned volumes** (postgres 10 GiB, `backups` 5 GiB, three
 valkey 1 GiB) that the cluster destroy had left. About 5 minutes in all. The check
-(`evidence/teardown-verify-20261215T152218Z.txt`) found **no clusters, droplets, volumes, load
+found **no clusters, droplets, volumes, load
 balancers, snapshots, reserved IPs or firewalls in the account** (only the two default VPCs, as
 before), all three states empty, and no `do-ams3-scryer-demo` context; `~/.kube/config` was
 identical to before the run, with `do-ams3-tally` still current. (Run 1's `kubectl config delete-*`
-re-serialised the file: two cosmetic lines, `evidence/kubeconfig-diff-run1.txt`.)
+re-serialised the file: two cosmetic lines.)
 
 Known issue: **the metrics-server release never uninstalls through Terraform.** Its objects and
 APIService are deleted, then Helm reports "failed to delete release" and leaves the release record

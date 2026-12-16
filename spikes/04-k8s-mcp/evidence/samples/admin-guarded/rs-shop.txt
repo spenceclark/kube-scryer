@@ -1,4 +1,0 @@
-NAMESPACE   APIVERSION   KIND         NAME                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                       SELECTOR                                    LABELS
-shop        apps/v1      ReplicaSet   api-bf587f48d         2         2         2       10m   api          registry.k8s.io/pause:3.10   app=api,pod-template-hash=bf587f48d         app=api,pod-template-hash=bf587f48d,tier=backend
-shop        apps/v1      ReplicaSet   checkout-65cfcf8f65   2         2         0       10m   checkout     registry.k8s.io/pause:3.10   app=checkout,pod-template-hash=65cfcf8f65   app=checkout,pod-template-hash=65cfcf8f65,tier=backend
-shop        apps/v1      ReplicaSet   web-6bd9c89c4f        3         3         3       10m   web          registry.k8s.io/pause:3.10   app=web,pod-template-hash=6bd9c89c4f        app=web,pod-template-hash=6bd9c89c4f,tier=frontend

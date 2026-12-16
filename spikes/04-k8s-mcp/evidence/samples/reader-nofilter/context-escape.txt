@@ -1,1 +1,0 @@
-target "other-cluster": unknown target: failed to create kubernetes rest config from kubeconfig: context "other-cluster" does not exist

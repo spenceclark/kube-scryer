@@ -1,9 +1,0 @@
-# Baseline re-check after run 1, 2026-12-15T14:43:05Z
-$ doctl compute reserved-ip list
-IP    Region    Droplet ID    Droplet Name    Project ID
-$ doctl compute firewall list --format ID,Name
-ID    Name
-$ doctl vpcs list --format ID,Name,Region,Default
-ID                                      Name            Region    Default
-78aa7c22-d0fc-487b-b750-e175051c35ef    default-ams3    ams3      true
-bf711d70-89e5-4aac-af1a-707149bf9c16    default-lon1    lon1      true

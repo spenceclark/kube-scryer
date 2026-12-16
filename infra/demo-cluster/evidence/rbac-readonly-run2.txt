@@ -1,4 +1,0 @@
-get pods -n shop           ALLOWED
-get pods -n restricted     DENIED
-get secrets -n data        DENIED
-get pods -A                DENIED

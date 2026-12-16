@@ -1,2 +1,0 @@
-NAMESPACE    APIVERSION   KIND         NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                       SELECTOR    LABELS
-restricted   apps/v1      Deployment   vault   1/1     1            1           10m   vault        registry.k8s.io/pause:3.10   app=vault   app=vault
