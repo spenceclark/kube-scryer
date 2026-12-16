@@ -1,0 +1,460 @@
+{
+ "arms": [
+  "generic-off",
+  "generic-on"
+ ],
+ "figures": {
+  "input_tokens": {
+   "all_runs": [
+    137868,
+    88697,
+    -0.36
+   ],
+   "median_of_question_changes": -0.17,
+   "p95": [
+    386311,
+    225318
+   ],
+   "by_question": {
+    "unavailable": [
+     67757,
+     60545,
+     -0.11
+    ],
+    "images": [
+     223739,
+     62166,
+     -0.72
+    ],
+    "restarts": [
+     100279,
+     105190,
+     0.05
+    ],
+    "requests": [
+     366476,
+     121319,
+     -0.67
+    ],
+    "endpoints": [
+     280391,
+     86288,
+     -0.69
+    ],
+    "certificates": [
+     138287,
+     77105,
+     -0.44
+    ],
+    "new-field": [
+     48433,
+     52628,
+     0.09
+    ],
+    "sections": [
+     187465,
+     155360,
+     -0.17
+    ],
+    "follow-up": [
+     84695,
+     100436,
+     0.19
+    ]
+   }
+  },
+  "tool_result_bytes": {
+   "all_runs": [
+    17010,
+    7539,
+    -0.56
+   ],
+   "median_of_question_changes": -0.39,
+   "p95": [
+    26720,
+    16581
+   ],
+   "by_question": {
+    "unavailable": [
+     13305,
+     6547,
+     -0.51
+    ],
+    "images": [
+     20133,
+     7223,
+     -0.64
+    ],
+    "restarts": [
+     20298,
+     13807,
+     -0.32
+    ],
+    "requests": [
+     25905,
+     9540,
+     -0.63
+    ],
+    "endpoints": [
+     23378,
+     7539,
+     -0.68
+    ],
+    "certificates": [
+     6795,
+     4114,
+     -0.39
+    ],
+    "new-field": [
+     2169,
+     2884,
+     0.33
+    ],
+    "sections": [
+     17956,
+     11039,
+     -0.39
+    ],
+    "follow-up": [
+     4194,
+     4538,
+     0.08
+    ]
+   }
+  },
+  "sent_cluster_bytes": {
+   "all_runs": [
+    98378,
+    50709,
+    -0.48
+   ],
+   "median_of_question_changes": -0.52,
+   "p95": [
+    314707,
+    139321
+   ],
+   "by_question": {
+    "unavailable": [
+     51743,
+     25051,
+     -0.52
+    ],
+    "images": [
+     194448,
+     25118,
+     -0.87
+    ],
+    "restarts": [
+     94993,
+     72160,
+     -0.24
+    ],
+    "requests": [
+     290706,
+     50709,
+     -0.83
+    ],
+    "endpoints": [
+     240514,
+     29490,
+     -0.88
+    ],
+    "certificates": [
+     49958,
+     14801,
+     -0.7
+    ],
+    "new-field": [
+     6088,
+     8760,
+     0.44
+    ],
+    "sections": [
+     151898,
+     79409,
+     -0.48
+    ],
+    "follow-up": [
+     98378,
+     78783,
+     -0.2
+    ]
+   }
+  },
+  "first_visual": {
+   "all_runs": [
+    27.23,
+    19.35,
+    -0.29
+   ],
+   "median_of_question_changes": -0.04,
+   "p95": [
+    133.24,
+    118.99
+   ],
+   "by_question": {
+    "unavailable": [
+     9.03,
+     10.81,
+     0.2
+    ],
+    "images": [
+     48.74,
+     24.32,
+     -0.5
+    ],
+    "restarts": [
+     16.27,
+     23.62,
+     0.45
+    ],
+    "requests": [
+     133.24,
+     118.99,
+     -0.11
+    ],
+    "endpoints": [
+     29.75,
+     26.71,
+     -0.1
+    ],
+    "certificates": [
+     28.81,
+     17.76,
+     -0.38
+    ],
+    "new-field": [
+     7.39,
+     9.05,
+     0.22
+    ],
+    "sections": [
+     32.74,
+     31.51,
+     -0.04
+    ],
+    "follow-up": [
+     9.69,
+     11.26,
+     0.16
+    ]
+   }
+  },
+  "seconds": {
+   "all_runs": [
+    31.53,
+    23.01,
+    -0.27
+   ],
+   "median_of_question_changes": -0.03,
+   "p95": [
+    138.58,
+    122.08
+   ],
+   "by_question": {
+    "unavailable": [
+     11.49,
+     14.25,
+     0.24
+    ],
+    "images": [
+     54.87,
+     29.34,
+     -0.47
+    ],
+    "restarts": [
+     19.94,
+     28.05,
+     0.41
+    ],
+    "requests": [
+     138.58,
+     122.08,
+     -0.12
+    ],
+    "endpoints": [
+     34.27,
+     29.48,
+     -0.14
+    ],
+    "certificates": [
+     31.91,
+     19.34,
+     -0.39
+    ],
+    "new-field": [
+     9.11,
+     10.47,
+     0.15
+    ],
+    "sections": [
+     42.41,
+     41.1,
+     -0.03
+    ],
+    "follow-up": [
+     13.02,
+     13.42,
+     0.03
+    ]
+   }
+  },
+  "cost_usd": {
+   "all_runs": [
+    0.0664,
+    0.0546,
+    -0.18
+   ],
+   "median_of_question_changes": -0.21,
+   "p95": [
+    0.2563,
+    0.1809
+   ],
+   "by_question": {
+    "unavailable": [
+     0.0419,
+     0.0333,
+     -0.21
+    ],
+    "images": [
+     0.139,
+     0.0626,
+     -0.55
+    ],
+    "restarts": [
+     0.066,
+     0.0689,
+     0.04
+    ],
+    "requests": [
+     0.2495,
+     0.1809,
+     -0.27
+    ],
+    "endpoints": [
+     0.1186,
+     0.0591,
+     -0.5
+    ],
+    "certificates": [
+     0.0728,
+     0.0458,
+     -0.37
+    ],
+    "new-field": [
+     0.0218,
+     0.0237,
+     0.09
+    ],
+    "sections": [
+     0.1033,
+     0.091,
+     -0.12
+    ],
+    "follow-up": [
+     0.0355,
+     0.042,
+     0.18
+    ]
+   }
+  },
+  "tool_calls": {
+   "all_runs": [
+    7,
+    6,
+    -0.14
+   ],
+   "median_of_question_changes": -0.09,
+   "p95": [
+    17,
+    11
+   ],
+   "by_question": {
+    "unavailable": [
+     4,
+     4,
+     0.0
+    ],
+    "images": [
+     11,
+     4,
+     -0.64
+    ],
+    "restarts": [
+     5,
+     6,
+     0.2
+    ],
+    "requests": [
+     16,
+     7,
+     -0.56
+    ],
+    "endpoints": [
+     16,
+     6,
+     -0.62
+    ],
+    "certificates": [
+     11,
+     6,
+     -0.45
+    ],
+    "new-field": [
+     4,
+     4,
+     0.0
+    ],
+    "sections": [
+     11,
+     10,
+     -0.09
+    ],
+    "follow-up": [
+     2,
+     4,
+     1.0
+    ]
+   }
+  }
+ },
+ "generic-off": {
+  "runs": 27,
+  "correct": 23,
+  "correct_as_written": 23,
+  "nothing_drawn": 0,
+  "runs_that_sent_a_canary": 17,
+  "failed_calls": 21,
+  "cost_usd": 2.62,
+  "field_requests": 0,
+  "bytes_read_from_kubernetes": 0,
+  "bytes_sent_after_selection": 0,
+  "median_reduction": null,
+  "first_visual_with_a_schema_download": null,
+  "first_visual_without": [
+   27.23,
+   27
+  ]
+ },
+ "generic-on": {
+  "runs": 27,
+  "correct": 24,
+  "correct_as_written": 26,
+  "nothing_drawn": 0,
+  "runs_that_sent_a_canary": 0,
+  "failed_calls": 4,
+  "cost_usd": 1.91,
+  "field_requests": 96,
+  "bytes_read_from_kubernetes": 5104859,
+  "bytes_sent_after_selection": 155957,
+  "median_reduction": 0.944,
+  "first_visual_with_a_schema_download": [
+   13.075,
+   12
+  ],
+  "first_visual_without": [
+   27.94,
+   15
+  ]
+ }
+}

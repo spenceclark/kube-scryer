@@ -1,0 +1,2198 @@
+{
+ "date": "2026-12-16",
+ "model": "claude-sonnet-5",
+ "python": "3.14.7",
+ "packages": {
+  "pydantic-ai-slim": "2.81.0",
+  "anthropic": "2.21.0",
+  "ag-ui-protocol": "1.0.0"
+ },
+ "questions": {
+  "sections": "Show the unhealthy workloads, then the container images they use, and then their CPU and memory requests.",
+  "follow-up": "Which nodes are the pods of those workloads on?"
+ },
+ "summary": {
+  "off": {
+   "all": {
+    "runs": 12,
+    "correct": 9,
+    "input_tokens": 94994.0,
+    "output_tokens": 2408.0,
+    "requests": 5.5,
+    "tool_calls": 4.5,
+    "failed_calls": 0,
+    "tool_result_bytes": 6955.5,
+    "sent_cluster_bytes": 60241.0,
+    "cost_usd": 0.7303,
+    "first_visual": 19.4,
+    "seconds": 25.28,
+    "canaries_sent": [
+     "CANARY-annotation-checkout",
+     "CANARY-annotation-ledger",
+     "CANARY-annotation-search",
+     "CANARY-env-main",
+     "CANARY-env-proxy"
+    ],
+    "correct_as_written": 12
+   },
+   "sections": {
+    "runs": 6,
+    "correct": 3,
+    "input_tokens": 114749.5,
+    "output_tokens": 3992.0,
+    "requests": 8.0,
+    "tool_calls": 7.0,
+    "failed_calls": 0,
+    "tool_result_bytes": 12581.0,
+    "sent_cluster_bytes": 60241.0,
+    "cost_usd": 0.527,
+    "first_visual": 35.27,
+    "seconds": 42.55,
+    "canaries_sent": [
+     "CANARY-annotation-checkout",
+     "CANARY-annotation-ledger",
+     "CANARY-annotation-search",
+     "CANARY-env-main",
+     "CANARY-env-proxy"
+    ],
+    "correct_as_written": 6
+   },
+   "follow-up": {
+    "runs": 6,
+    "correct": 6,
+    "input_tokens": 82591.5,
+    "output_tokens": 1169.5,
+    "requests": 4.0,
+    "tool_calls": 3.0,
+    "failed_calls": 0,
+    "tool_result_bytes": 2440.0,
+    "sent_cluster_bytes": 60890.0,
+    "cost_usd": 0.2033,
+    "first_visual": 7.83,
+    "seconds": 12.11,
+    "canaries_sent": [
+     "CANARY-annotation-checkout",
+     "CANARY-annotation-ledger",
+     "CANARY-annotation-search",
+     "CANARY-env-main",
+     "CANARY-env-proxy"
+    ],
+    "correct_as_written": 6
+   }
+  },
+  "on": {
+   "all": {
+    "runs": 12,
+    "correct": 8,
+    "input_tokens": 84751.0,
+    "output_tokens": 1857.0,
+    "requests": 4.5,
+    "tool_calls": 3.5,
+    "failed_calls": 1,
+    "tool_result_bytes": 5458.5,
+    "sent_cluster_bytes": 53636.5,
+    "cost_usd": 0.6184,
+    "first_visual": 12.55,
+    "seconds": 17.82,
+    "canaries_sent": [],
+    "correct_as_written": 11
+   },
+   "sections": {
+    "runs": 6,
+    "correct": 2,
+    "input_tokens": 113493.5,
+    "output_tokens": 2872.0,
+    "requests": 8.0,
+    "tool_calls": 7.0,
+    "failed_calls": 1,
+    "tool_result_bytes": 10426.5,
+    "sent_cluster_bytes": 46090.0,
+    "cost_usd": 0.4273,
+    "first_visual": 23.42,
+    "seconds": 30.35,
+    "canaries_sent": [],
+    "correct_as_written": 5
+   },
+   "follow-up": {
+    "runs": 6,
+    "correct": 6,
+    "input_tokens": 79630.0,
+    "output_tokens": 1014.0,
+    "requests": 4.0,
+    "tool_calls": 3.0,
+    "failed_calls": 0,
+    "tool_result_bytes": 2440.0,
+    "sent_cluster_bytes": 54480.0,
+    "cost_usd": 0.191,
+    "first_visual": 7.64,
+    "seconds": 11.2,
+    "canaries_sent": [],
+    "correct_as_written": 6
+   }
+  }
+ },
+ "runs": [
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "3f8bb2a3-92f7-40d5-acc5-cfa1698e278b",
+   "status": "complete",
+   "seconds": 47.01,
+   "usage": {
+    "requests": 9,
+    "input_tokens": 128447,
+    "cache_read_tokens": 108992,
+    "cache_write_tokens": 19437,
+    "output_tokens": 4127,
+    "cost_usd": 0.1116969
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 951,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 13318,
+   "sent_bytes": 365107,
+   "sent_cluster_bytes": 68448,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 1,
+   "answer": "root = Card([head, unhealthyCallout, table])\nhead = CardHeader(\"3 of 29 workloads are unhealthy\", \"All three are short of replicas (ProgressDeadlineExceeded)\")\nunhealthyCallout = Callout(\"warning\", \"All three stuck mid-rollout\", \"ledger (payments), checkout and search (shop) each have a ReplicaSet that timed out and the Deployment lacks minimum availability.\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", ns), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Available\", available, \"number\"), Col(\"Reason\", reasons)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nns = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\navailable = [0, 2, 0]\nreasons = [\"Pods Pending: no node matches nodeSelector example.test/disk=nvme (node affinity mismatch)\", \"1 pod Pending: no node satisfies the required pod anti-affinity rule\", \"ProgressDeadlineExceeded; pod not ready (reason not in pod status)\"]\n\nroot2 = Card([head2, imgTable])\nhead2 = CardHeader(\"Container images for the unhealthy workloads\", \"Two containers per pod for ledger and checkout, one for search\")\nimgTable = Table([Col(\"Workload\", names2), Col(\"Namespace\", ns2), Col(\"Container\", containers2), Col(\"Image\", images2)])\nnames2 = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\nns2 = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\"]\ncontainers2 = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\nimages2 = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, metricsCallout, requestsCallout, cpu, memory, followUps])\nhead3 = CardHeader(\"Per-pod CPU and memory requests for the unhealthy workloads\", \"From workload_resources; ledger, checkout and search\")\nmetricsCallout = Callout(\"warning\", \"No usage data\", \"metrics-server is not installed in this cluster, so current CPU/memory usage could not be measured for these workloads (usage shown as not measured).\")\nrequestsCallout = Callout(\"warning\", \"Some containers set no request\", \"ledger's main container, checkout's main container, and search's main container have no CPU or memory request configured; the figures below only reflect the containers that do (e.g. ledger's memory total of 1056Mi per pod is from main's 1Gi plus proxy's 32Mi, and its CPU figure is proxy's 50m only).\")\ncpu = ResourceAllocation(\"cpu\", [cpuLedger, cpuCheckout, cpuSearch], \"CPU requests\")\ncpuLedger = {\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}\ncpuCheckout = {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}\ncpuSearch = {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}\nmemory = ResourceAllocation(\"memory\", [memLedger, memCheckout, memSearch], \"Memory requests\")\nmemLedger = {\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}\nmemCheckout = {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}\nmemSearch = {\"name\": \"search\", \"usage\": null, \"replicas\": 1}\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why can't ledger's pods be scheduled on either node?\")\nf2 = FollowUpItem(\"Show the nodes and their taints or labels\")\nf3 = FollowUpItem(\"What do checkout's logs show for the pending pod?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Callout",
+    "Table"
+   ],
+   "first_visual": 37.79,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "3f8bb2a3-92f7-40d5-acc5-cfa1698e278b",
+   "status": "complete",
+   "seconds": 12.08,
+   "usage": {
+    "requests": 3,
+    "input_tokens": 64041,
+    "cache_read_tokens": 61630,
+    "cache_write_tokens": 2405,
+    "output_tokens": 1214,
+    "cost_usd": 0.0304905
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 1470,
+   "sent_bytes": 195246,
+   "sent_cluster_bytes": 48226,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 1,
+   "answer": "root = Card([head, callout, grid])\nhead = CardHeader(\"Only 3 of 6 pods are actually placed on a node\", \"ledger's 2 pods and checkout's 1 pending pod have no node at all\")\ncallout = Callout(\"warning\", \"Unschedulable pods show no node\", \"ledger-ccf96c5c4-mqqb6 and ledger-ccf96c5c4-pg5vv (payments) are both Pending with no node assigned (node affinity mismatch on example.test/disk=nvme). checkout-6b674bc4dd-tbg45 (shop) is also Pending with no node (anti-affinity rule). Only the pods already running or scheduled have a node.\")\ngrid = PodGrid([ledger1, ledger2, checkout1, checkout2, checkout3, search1], \"Pods of the unhealthy workloads\")\nledger1 = {\"name\": \"ledger-ccf96c5c4-mqqb6\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\nledger2 = {\"name\": \"ledger-ccf96c5c4-pg5vv\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\ncheckout1 = {\"name\": \"checkout-6b674bc4dd-tbg45\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"pod anti-affinity rule unmet\", \"owner\": \"checkout\", \"namespace\": \"shop\"}\ncheckout2 = {\"name\": \"checkout-6b674bc4dd-2rd6c\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\ncheckout3 = {\"name\": \"checkout-6b674bc4dd-t5ghp\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-control-plane\"}\nsearch1 = {\"name\": \"search-867d5fd88f-cs2nr\", \"status\": \"ErrImageNeverPull\", \"ready\": false, \"restarts\": 0, \"reason\": \"image not present, pull policy Never\", \"owner\": \"search\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What are the taints and labels on the two cluster nodes?\")\nf2 = FollowUpItem(\"Show recent events for the ledger and checkout pods\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Callout",
+    "PodGrid"
+   ],
+   "first_visual": 8.5,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "c445de87-c2c7-41dc-a444-4fe7efed92db",
+   "status": "complete",
+   "seconds": 27.64,
+   "usage": {
+    "requests": 5,
+    "input_tokens": 72836,
+    "cache_read_tokens": 54754,
+    "cache_write_tokens": 18072,
+    "output_tokens": 2722,
+    "cost_usd": 0.0833708
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"metadata.name\",\"metadata.namespace\",\"spec.template.spec.containers[].image\"]}",
+     "bytes": 4315,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "",
+     "bytes": 5492,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"All\", \"only_problems\": true}",
+     "bytes": 54,
+     "failed": true
+    }
+   ],
+   "tool_result_bytes": 11111,
+   "sent_bytes": 204862,
+   "sent_cluster_bytes": 33721,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419537.985,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 27,
+     "raw_bytes": 133527,
+     "sent_bytes": 4155,
+     "ms": 2.8
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419537.975,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 7
+    }
+   ],
+   "rep": 1,
+   "answer": "root = Card([head, table])\nhead = CardHeader(\"Three workloads are short of replicas\", \"All cluster-wide — payments/ledger, shop/checkout, shop/search\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", namespaces), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Available\", available, \"number\"), Col(\"Problem\", problems)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nnamespaces = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\navailable = [0, 2, 0]\nproblems = [\"ProgressDeadlineExceeded — ReplicaSet ledger-ccf96c5c4 timed out; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded — ReplicaSet checkout-6b674bc4dd timed out; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded — ReplicaSet search-867d5fd88f timed out; MinimumReplicasUnavailable\"]\n\n\n---\nroot = Card([head, table])\nhead = CardHeader(\"Container images for the unhealthy workloads\", \"From each Deployment's pod template\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", namespaces), Col(\"Images\", images)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nnamespaces = [\"payments\", \"shop\", \"shop\"]\nimages = [\"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\n\n---\nroot = Card([head, gap, cpu, memory])\nhead = CardHeader(\"Requests are incomplete for all three unhealthy workloads\", \"CPU and memory requests per workload (metrics-server is not installed, so usage is unavailable)\")\ngap = Callout(\"warning\", \"Some containers have no request set\", \"ledger's \\\"main\\\" container, checkout's \\\"main\\\" container and search's \\\"main\\\" container report no CPU/memory request at all — the values below only cover the containers that do declare one.\")\ncpu = ResourceAllocation(\"cpu\", [cpuLedger, cpuCheckout, cpuSearch], \"CPU requests\")\nmemory = ResourceAllocation(\"memory\", [memLedger, memCheckout, memSearch], \"Memory requests\")\ncpuLedger = {name: \"ledger\", request: \"50m\", usage: null, replicas: 2}\ncpuCheckout = {name: \"checkout\", request: \"150m\", usage: null, replicas: 3}\ncpuSearch = {name: \"search\", request: \"100m\", usage: null, replicas: 1}\nmemLedger = {name: \"ledger\", request: \"1056Mi\", usage: null, replicas: 2}\nmemCheckout = {name: \"checkout\", usage: null, replicas: 3}\nmemSearch = {name: \"search\", usage: null, replicas: 1}\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why is ledger stuck with 0 ready replicas?\")\nf2 = FollowUpItem(\"Show recent events for checkout and search\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Card",
+    "CardHeader",
+    "Table",
+    "Card",
+    "CardHeader",
+    "Callout",
+    "ResourceAllocation",
+    "ResourceAllocation"
+   ],
+   "first_visual": 20.75,
+   "problems": [
+    "missing: checkout memory request"
+   ],
+   "problems_as_written": [
+    "missing: checkout memory request"
+   ]
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "c445de87-c2c7-41dc-a444-4fe7efed92db",
+   "status": "complete",
+   "seconds": 12.48,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 80118,
+    "cache_read_tokens": 77544,
+    "cache_write_tokens": 2566,
+    "output_tokens": 1334,
+    "cost_usd": 0.0352798
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 239291,
+   "sent_cluster_bytes": 57890,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 1,
+   "answer": "root = Card([head, grid, note])\nhead = CardHeader(\"Most pods are unscheduled or failing, not spread across nodes\", \"Node placement for ledger, checkout and search pods\")\ngrid = PodGrid([ledger1, ledger2, checkout1, checkout2, checkout3, search1], \"Pods and their nodes\")\nledger1 = {name: \"ledger-ccf96c5c4-mqqb6\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: node affinity/selector mismatch\", owner: \"ledger\", namespace: \"payments\"}\nledger2 = {name: \"ledger-ccf96c5c4-pg5vv\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: node affinity/selector mismatch\", owner: \"ledger\", namespace: \"payments\"}\ncheckout1 = {name: \"checkout-6b674bc4dd-tbg45\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: pod anti-affinity rules\", owner: \"checkout\", namespace: \"shop\"}\ncheckout2 = {name: \"checkout-6b674bc4dd-2rd6c\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\ncheckout3 = {name: \"checkout-6b674bc4dd-t5ghp\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-control-plane\"}\nsearch1 = {name: \"search-867d5fd88f-cs2nr\", status: \"ErrImageNeverPull\", ready: false, restarts: 0, reason: \"Image registry.example.test/shop/search:4.2.0 not present with pull policy Never\", owner: \"search\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\nnote = Callout(\"warning\", \"Two pods never got a node\", \"Both ledger pods and one checkout pod (checkout-6b674bc4dd-tbg45) are stuck Pending — they have no node assigned because the scheduler could not satisfy their affinity/anti-affinity rules. The other three pods landed on kubescryer-spike6-worker (checkout, search) and kubescryer-spike6-control-plane (checkout).\")\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What node affinity rule is blocking the ledger pods?\")\nf2 = FollowUpItem(\"Show CPU and memory capacity on kubescryer-spike6-worker\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout"
+   ],
+   "first_visual": 7.43,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "7eb16cdd-6c30-44ff-876d-ebcdbc81d81b",
+   "status": "complete",
+   "seconds": 44.6,
+   "usage": {
+    "requests": 7,
+    "input_tokens": 94990,
+    "cache_read_tokens": 88717,
+    "cache_write_tokens": 6259,
+    "output_tokens": 4006,
+    "cost_usd": 0.0734789
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 11471,
+   "sent_bytes": 262756,
+   "sent_cluster_bytes": 45780,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 2,
+   "answer": "root = Card([head, problems, coverage])\nhead = CardHeader(\"3 of 29 workloads are unhealthy\", \"All three are short of replicas due to a stalled rollout\")\nproblems = Table([Col(\"Workload\", wNames), Col(\"Namespace\", wNs), Col(\"Desired\", wDesired, \"number\"), Col(\"Ready\", wReady, \"number\"), Col(\"Available\", wAvail, \"number\"), Col(\"Problem\", wReason)])\ncoverage = Callout(\"info\", \"Coverage complete\", \"workload_health read all 29 workloads across every namespace; no namespace was skipped.\")\nwNames = [\"ledger\", \"checkout\", \"search\"]\nwNs = [\"payments\", \"shop\", \"shop\"]\nwDesired = [2, 3, 1]\nwReady = [0, 2, 0]\nwAvail = [0, 2, 0]\nwReason = [\"ProgressDeadlineExceeded: ReplicaSet \\\"ledger-ccf96c5c4\\\" timed out progressing; deployment has no minimum availability\", \"ProgressDeadlineExceeded: ReplicaSet \\\"checkout-6b674bc4dd\\\" timed out progressing; deployment has no minimum availability\", \"ProgressDeadlineExceeded: ReplicaSet \\\"search-867d5fd88f\\\" timed out progressing; deployment has no minimum availability\"]\n\nroot2 = Card([head2, images])\nhead2 = CardHeader(\"Container images in the unhealthy workloads\", \"From each Deployment's pod template\")\nimages = Table([Col(\"Workload\", iNames), Col(\"Namespace\", iNs), Col(\"Container\", iContainer), Col(\"Image\", iImage)])\niNames = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\niNs = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\"]\niContainer = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\niImage = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, cpu, memory, note, followUps])\nhead3 = CardHeader(\"CPU and memory requests for the unhealthy workloads\", \"Per-pod requests and limits; usage is unavailable\")\ncpu = ResourceAllocation(\"cpu\", [{name: \"ledger\", request: \"50m\", replicas: 2}, {name: \"checkout\", request: \"150m\", replicas: 3}, {name: \"search\", request: \"100m\", replicas: 1}])\nmemory = ResourceAllocation(\"memory\", [{name: \"ledger\", request: \"1056Mi\", replicas: 2}, {name: \"checkout\", request: \"32Mi\", replicas: 3}, {name: \"search\", replicas: 1}])\nnote = Callout(\"warning\", \"No usage data and some requests/limits missing\", \"metrics-server is not installed, so usage is unmeasured (shown as null) for every workload. ledger's and checkout's main containers have no CPU request, and no CPU/memory limit is set for any of the three workloads. search's main container has no memory request or limit at all.\")\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why did the checkout, ledger and search rollouts stall?\")\nf2 = FollowUpItem(\"Show me the pods behind ledger, checkout and search\")\nf3 = FollowUpItem(\"What do the node resources look like right now?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Callout"
+   ],
+   "first_visual": 37.03,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "7eb16cdd-6c30-44ff-876d-ebcdbc81d81b",
+   "status": "complete",
+   "seconds": 15.9,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 82499,
+    "cache_read_tokens": 77882,
+    "cache_write_tokens": 4609,
+    "output_tokens": 1059,
+    "cost_usd": 0.0377049
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 246063,
+   "sent_cluster_bytes": 58754,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 2,
+   "answer": "root = Card([head, grid, note])\nhead = CardHeader(\"Most pods of the unhealthy workloads aren't scheduled on any node\", \"ledger: 2 unscheduled; checkout: 2 of 3 scheduled; search: 1 scheduled but failing to pull its image\")\ngrid = PodGrid([\n  {name: \"ledger-ccf96c5c4-mqqb6\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: 2 node(s) didn't match Pod's node affinity/selector\", owner: \"ledger\", namespace: \"payments\"},\n  {name: \"ledger-ccf96c5c4-pg5vv\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: 2 node(s) didn't match Pod's node affinity/selector\", owner: \"ledger\", namespace: \"payments\"},\n  {name: \"checkout-6b674bc4dd-tbg45\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: 2 node(s) didn't match pod anti-affinity rules\", owner: \"checkout\", namespace: \"shop\"},\n  {name: \"checkout-6b674bc4dd-2rd6c\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"},\n  {name: \"checkout-6b674bc4dd-t5ghp\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-control-plane\"},\n  {name: \"search-867d5fd88f-cs2nr\", status: \"ErrImageNeverPull\", ready: false, restarts: 0, reason: \"Container image \\\"registry.example.test/shop/search:4.2.0\\\" is not present with pull policy of Never\", owner: \"search\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\n], \"Pods and their nodes\")\nnote = Callout(\"warning\", \"Two ledger pods and one checkout pod have no node\", \"Those 3 pods are still Pending and were never scheduled, so list_pods reports no node for them: ledger-ccf96c5c4-mqqb6, ledger-ccf96c5c4-pg5vv (node affinity/selector mismatch on both cluster nodes), and checkout-6b674bc4dd-tbg45 (blocked by its pod anti-affinity rule since both nodes already run a checkout pod).\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout"
+   ],
+   "first_visual": 11.17,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "670fe3ba-55e8-48eb-90d9-8338f63d8965",
+   "status": "complete",
+   "seconds": 36.26,
+   "usage": {
+    "requests": 7,
+    "input_tokens": 97980,
+    "cache_read_tokens": 91919,
+    "cache_write_tokens": 6047,
+    "output_tokens": 3087,
+    "cost_usd": 0.0643993
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"payments\"}",
+     "bytes": 1275,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"shop\"}",
+     "bytes": 1668,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 8477,
+   "sent_bytes": 284290,
+   "sent_cluster_bytes": 34313,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419615.56,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 6,
+     "raw_bytes": 29062,
+     "sent_bytes": 1115,
+     "ms": 0.7
+    },
+    {
+     "t": 1797419617.436,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 9,
+     "raw_bytes": 42818,
+     "sent_bytes": 1508,
+     "ms": 0.9
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419615.553,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 8
+    },
+    {
+     "t": 1797419617.427,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    }
+   ],
+   "rep": 2,
+   "answer": "root = Card([head, table, followUps])\nhead = CardHeader(\"3 of 29 workloads are unhealthy, all short of replicas\", \"payments and shop namespaces\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", ns), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Available\", available, \"number\"), Col(\"Reason\", reasons)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nns = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\navailable = [0, 2, 0]\nreasons = [\"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\"]\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why are the ledger pods stuck Pending?\")\nf2 = FollowUpItem(\"Show CPU and memory usage for checkout and search\")\n\nroot2 = Card([head2, images])\nhead2 = CardHeader(\"Container images for the 3 unhealthy workloads\")\nimages = Table([Col(\"Workload\", wnames), Col(\"Namespace\", wns), Col(\"Images\", wimages)])\nwnames = [\"ledger\", \"checkout\", \"search\"]\nwns = [\"payments\", \"shop\", \"shop\"]\nwimages = [\"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, gapCallout, cpu, memory])\nhead3 = CardHeader(\"CPU and memory requests for the unhealthy workloads\", \"No limits are set on any of these; usage was not measured\")\ngapCallout = Callout(\"warning\", \"Requests and usage are incomplete\", \"metrics-server is not installed, so current usage could not be measured for any pod. Also, the main container is missing a CPU request on ledger and search, and missing a memory request on checkout and search, so the totals shown understate the real request.\")\ncpu = ResourceAllocation(\"cpu\", [{\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}, {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}, {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}], \"CPU requests\")\nmemory = ResourceAllocation(\"memory\", [{\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}, {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}, {\"name\": \"search\", \"usage\": null, \"replicas\": 1}], \"Memory requests\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 29.89,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "670fe3ba-55e8-48eb-90d9-8338f63d8965",
+   "status": "complete",
+   "seconds": 12.51,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 75736,
+    "cache_read_tokens": 73345,
+    "cache_write_tokens": 2383,
+    "output_tokens": 920,
+    "cost_usd": 0.0298425
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 234700,
+   "sent_cluster_bytes": 45210,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 2,
+   "answer": "root = Card([head, table, callout, followUps])\nhead = CardHeader(\"Pods land on 2 nodes; ledger's pods are not scheduled at all\", \"Node placement for ledger, checkout and search\")\ntable = Table([Col(\"Pod\", pods), Col(\"Workload\", owners), Col(\"Namespace\", ns), Col(\"Status\", status), Col(\"Node\", nodes)])\npods = [\"ledger-ccf96c5c4-mqqb6\", \"ledger-ccf96c5c4-pg5vv\", \"checkout-6b674bc4dd-tbg45\", \"checkout-6b674bc4dd-2rd6c\", \"checkout-6b674bc4dd-t5ghp\", \"search-867d5fd88f-cs2nr\"]\nowners = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"checkout\", \"search\"]\nns = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\", \"shop\"]\nstatus = [\"Pending\", \"Pending\", \"Pending\", \"Running\", \"Running\", \"ErrImageNeverPull\"]\nnodes = [\"not scheduled\", \"not scheduled\", \"not scheduled\", \"kubescryer-spike6-worker\", \"kubescryer-spike6-control-plane\", \"kubescryer-spike6-worker\"]\ncallout = Callout(\"warning\", \"Three pods have no node\", \"Both ledger pods and one checkout pod are still Pending, so Kubernetes has not assigned them to any node yet. ledger's pods fail node affinity/selector matching; the pending checkout pod fails pod anti-affinity rules.\")\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What do the node affinity rules on ledger require?\")\nf2 = FollowUpItem(\"Show CPU and memory usage on kubescryer-spike6-worker\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 9.84,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "3e7af5be-d91c-4b81-8117-7b605f662a50",
+   "status": "complete",
+   "seconds": 36.2,
+   "usage": {
+    "requests": 8,
+    "input_tokens": 111164,
+    "cache_read_tokens": 102937,
+    "cache_write_tokens": 8211,
+    "output_tokens": 3501,
+    "cost_usd": 0.0761569
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"payments\", \"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 12367,
+   "sent_bytes": 316776,
+   "sent_cluster_bytes": 56537,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 3,
+   "answer": "Now let me get the container images for the three unhealthy workloads.\n---\nroot = Card([head, table, reasonNote])\nhead = CardHeader(\"3 workloads are unhealthy\", \"All short of replicas, stuck mid-rollout\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", ns), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Available\", available, \"number\"), Col(\"Problem\", problem)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nns = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\navailable = [0, 2, 0]\nproblem = [\"ProgressDeadlineExceeded / MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded / MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded / MinimumReplicasUnavailable\"]\nreasonNote = Callout(\"info\", \"ledger's pods are Pending\", \"Both ledger pods report: 0/2 nodes are available — node(s) didn't match the Pod's node affinity/selector (nodeSelector example.test/disk=nvme).\")\n\nroot2 = Card([head2, imgTable])\nhead2 = CardHeader(\"Container images used by the unhealthy workloads\", \"One image per container, per workload\")\nimgTable = Table([Col(\"Workload\", wNames), Col(\"Namespace\", wNs), Col(\"Container\", containers), Col(\"Image\", images)])\nwNames = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\nwNs = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\"]\ncontainers = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\nimages = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, cpu, memory, missingNote, followUps])\nhead3 = CardHeader(\"CPU and memory requests for ledger, checkout and search\", \"No limits set on these workloads; no usage data (metrics-server is not installed)\")\ncpu = ResourceAllocation(\"cpu\", [{\"name\": \"ledger\", \"request\": \"50m\", \"replicas\": 2, \"usage\": null}, {\"name\": \"checkout\", \"request\": \"150m\", \"replicas\": 3, \"usage\": null}, {\"name\": \"search\", \"request\": \"100m\", \"replicas\": 1, \"usage\": null}], \"CPU requests\")\nmemory = ResourceAllocation(\"memory\", [{\"name\": \"ledger\", \"request\": \"1056Mi\", \"replicas\": 2, \"usage\": null}, {\"name\": \"checkout\", \"request\": \"32Mi\", \"replicas\": 3, \"usage\": null}, {\"name\": \"search\", \"replicas\": 1, \"usage\": null}], \"Memory requests\")\nmissingNote = Callout(\"warning\", \"Some requests are partial or missing\", \"ledger's 'main' container has no CPU request (only its 'proxy' container does). checkout's 'main' container has no memory request (only 'proxy' does). search's single container has no memory request at all. Usage could not be measured anywhere: metrics-server is not installed.\")\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why are the ledger pods Pending?\")\nf2 = FollowUpItem(\"Show recent events for checkout and search\")\nf3 = FollowUpItem(\"Show pod logs for search before it failed\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Callout"
+   ],
+   "first_visual": 28.38,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "3e7af5be-d91c-4b81-8117-7b605f662a50",
+   "status": "complete",
+   "seconds": 10.15,
+   "usage": {
+    "requests": 3,
+    "input_tokens": 61053,
+    "cache_read_tokens": 58830,
+    "cache_write_tokens": 2217,
+    "output_tokens": 1031,
+    "cost_usd": 0.0276305
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"shop\", \"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"shop\", \"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 1544,
+   "sent_bytes": 184763,
+   "sent_cluster_bytes": 45527,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 3,
+   "answer": "root = Card([head, table, note])\nhead = CardHeader(\"Only 3 of 6 pods are scheduled onto a node\", \"ledger pods are unscheduled; checkout and search have one problem pod each\")\ntable = Table([Col(\"Pod\", podNames), Col(\"Workload\", owners), Col(\"Namespace\", ns), Col(\"Status\", status), Col(\"Node\", nodes)])\npodNames = [\"ledger-ccf96c5c4-mqqb6\", \"ledger-ccf96c5c4-pg5vv\", \"checkout-6b674bc4dd-tbg45\", \"checkout-6b674bc4dd-2rd6c\", \"checkout-6b674bc4dd-t5ghp\", \"search-867d5fd88f-cs2nr\"]\nowners = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"checkout\", \"search\"]\nns = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\", \"shop\"]\nstatus = [\"Pending\", \"Pending\", \"Pending\", \"Running\", \"Running\", \"ErrImageNeverPull\"]\nnodes = [\"not scheduled\", \"not scheduled\", \"not scheduled\", \"kubescryer-spike6-worker\", \"kubescryer-spike6-control-plane\", \"kubescryer-spike6-worker\"]\nnote = Callout(\"info\", \"Why the Pending pods have no node\", \"Both ledger pods can't be scheduled: no node matches their nodeSelector (example.test/disk=nvme). The pending checkout pod fails its pod anti-affinity rule (it won't co-locate with another checkout pod on the same node). The search pod is scheduled (on kubescryer-spike6-worker) but its container fails to start: image registry.example.test/shop/search:4.2.0 is absent with imagePullPolicy Never.\")\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What are the taints and labels on the two nodes?\")\nf2 = FollowUpItem(\"Show recent events for the ledger and checkout pods\")\n\n---\nroot = Card([head, table, note, followUps])",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Callout",
+    "Card"
+   ],
+   "first_visual": 6.47,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "fcc68a6a-c8d0-42e8-bf71-2f28e56089b7",
+   "status": "complete",
+   "seconds": 29.63,
+   "usage": {
+    "requests": 9,
+    "input_tokens": 129007,
+    "cache_read_tokens": 121747,
+    "cache_write_tokens": 7242,
+    "output_tokens": 2450,
+    "cost_usd": 0.0669904
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"payments\"}",
+     "bytes": 1275,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"shop\"}",
+     "bytes": 1668,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1915,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 12200,
+   "sent_bytes": 363650,
+   "sent_cluster_bytes": 59117,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419687.793,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 6,
+     "raw_bytes": 29062,
+     "sent_bytes": 1115,
+     "ms": 0.7
+    },
+    {
+     "t": 1797419689.337,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 9,
+     "raw_bytes": 42818,
+     "sent_bytes": 1508,
+     "ms": 1.1
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419687.785,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 10
+    },
+    {
+     "t": 1797419689.328,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    }
+   ],
+   "rep": 3,
+   "answer": "Section 1: the unhealthy workloads.\n---\nSection 2: container images for the unhealthy workloads.\n---\nSection 3: CPU and memory requests for these workloads.\n---\nI now have all the data needed. Here are the three parts.\n\nroot = Card([head, table])\nhead = CardHeader(\"3 workloads are short of replicas\", \"payments and shop namespaces\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", namespaces), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Problem\", reasons)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nnamespaces = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\nreasons = [\"ProgressDeadlineExceeded: rollout timed out, 0 of 2 replicas available\", \"ProgressDeadlineExceeded: rollout timed out, 2 of 3 replicas available\", \"ProgressDeadlineExceeded: rollout timed out, 0 of 1 replicas available\"]\n\nroot2 = Card([head2, imgTable])\nhead2 = CardHeader(\"Container images for the unhealthy workloads\", \"ledger and checkout run two containers each\")\nimgTable = Table([Col(\"Workload\", wnames), Col(\"Namespace\", wns), Col(\"Images\", wimages)])\nwnames = [\"ledger\", \"checkout\", \"search\"]\nwns = [\"payments\", \"shop\", \"shop\"]\nwimages = [\"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, warn3, cpu, memory])\nhead3 = CardHeader(\"CPU and memory requests for the unhealthy workloads\", \"ledger, checkout and search\")\nwarn3 = Callout(\"warning\", \"Some container requests and usage are missing\", \"ledger's main container has no CPU request (total shown is from its other container). checkout's main container has no memory request. search has no memory request at all for its container. Usage is not measured: metrics-server is not installed.\")\ncpu = ResourceAllocation(\"cpu\", [{\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}, {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}, {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}])\nmemory = ResourceAllocation(\"memory\", [{\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}, {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}, {\"name\": \"search\", \"usage\": null, \"replicas\": 1}])\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why is ledger stuck with 0 ready replicas?\")\nf2 = FollowUpItem(\"Show me the pods for checkout and search\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table"
+   ],
+   "first_visual": 23.37,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "fcc68a6a-c8d0-42e8-bf71-2f28e56089b7",
+   "status": "complete",
+   "seconds": 10.79,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 80099,
+    "cache_read_tokens": 77817,
+    "cache_write_tokens": 2274,
+    "output_tokens": 725,
+    "cost_usd": 0.0285144
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 237811,
+   "sent_cluster_bytes": 62910,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 3,
+   "answer": "root = Card([head, warn, table])\nhead = CardHeader(\"Most unhealthy-workload pods are not actually running on a node\", \"ledger, checkout and search pods\")\nwarn = Callout(\"warning\", \"2 of 6 pods are unscheduled\", \"Both ledger pods are stuck Pending with no node (node affinity/selector mismatch). One checkout pod is also Pending (anti-affinity) with no node assigned.\")\ntable = Table([Col(\"Pod\", pods), Col(\"Workload\", owners), Col(\"Status\", statuses), Col(\"Node\", nodes)])\npods = [\"ledger-ccf96c5c4-mqqb6\", \"ledger-ccf96c5c4-pg5vv\", \"checkout-6b674bc4dd-tbg45\", \"checkout-6b674bc4dd-2rd6c\", \"checkout-6b674bc4dd-t5ghp\", \"search-867d5fd88f-cs2nr\"]\nowners = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"checkout\", \"search\"]\nstatuses = [\"Pending\", \"Pending\", \"Pending\", \"Running\", \"Running\", \"ErrImageNeverPull\"]\nnodes = [\"none (unscheduled)\", \"none (unscheduled)\", \"none (unscheduled)\", \"kubescryer-spike6-worker\", \"kubescryer-spike6-control-plane\", \"kubescryer-spike6-worker\"]\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why can't the ledger pods be scheduled?\")\nf2 = FollowUpItem(\"Show node health for kubescryer-spike6-worker and control-plane\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Callout",
+    "Table"
+   ],
+   "first_visual": 9.07,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "a55be90b-a648-4100-88f5-fb3463de0650",
+   "status": "complete",
+   "seconds": 34.66,
+   "usage": {
+    "requests": 8,
+    "input_tokens": 114563,
+    "cache_read_tokens": 106125,
+    "cache_write_tokens": 8422,
+    "output_tokens": 3495,
+    "cost_usd": 0.077262
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 12721,
+   "sent_bytes": 322124,
+   "sent_cluster_bytes": 60407,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 4,
+   "answer": "root = Card([head, unhealthyTable, imagesHeader, imagesTable, resourceHeader, metricsWarning, cpuAlloc, memAlloc, followUps])\n\nhead = CardHeader(\"3 of 29 workloads are unhealthy, all stuck mid-rollout\", \"ledger (payments), checkout and search (shop) are short of replicas\")\n\nunhealthyTable = Table([Col(\"Workload\", whNames), Col(\"Namespace\", whNs), Col(\"Desired\", whDesired, \"number\"), Col(\"Ready\", whReady, \"number\"), Col(\"Problem\", whReason)])\nwhNames = [\"ledger\", \"checkout\", \"search\"]\nwhNs = [\"payments\", \"shop\", \"shop\"]\nwhDesired = [2, 3, 1]\nwhReady = [0, 2, 0]\nwhReason = [\"ProgressDeadlineExceeded / MinimumReplicasUnavailable: rollout timed out, 0 of 2 available\", \"ProgressDeadlineExceeded / MinimumReplicasUnavailable: rollout timed out, 2 of 3 available\", \"ProgressDeadlineExceeded / MinimumReplicasUnavailable: rollout timed out, 0 of 1 available\"]\n\nimagesHeader = InlineHeader(\"Container images\", \"Per container, from each Deployment's pod spec\")\nimagesTable = Table([Col(\"Workload\", imgWorkload), Col(\"Container\", imgContainer), Col(\"Image\", imgImage)])\nimgWorkload = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\nimgContainer = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\nimgImage = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nresourceHeader = InlineHeader(\"CPU and memory requests\", \"Per pod, multiplied across each workload's replica count\")\nmetricsWarning = Callout(\"warning\", \"No usage data available\", \"metrics-server is not installed in this cluster, so current CPU/memory usage could not be measured for any of these workloads. Only requests and limits are shown below.\")\n\ncpuAlloc = ResourceAllocation(\"cpu\", [cpuLedger, cpuCheckout, cpuSearch], \"CPU requests\")\ncpuLedger = {\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}\ncpuCheckout = {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}\ncpuSearch = {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}\n\nmemAlloc = ResourceAllocation(\"memory\", [memLedger, memCheckout, memSearch], \"Memory requests\")\nmemLedger = {\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}\nmemCheckout = {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}\nmemSearch = {\"name\": \"search\", \"usage\": null, \"replicas\": 1}\n\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why is ledger stuck with 0 ready replicas?\")\nf2 = FollowUpItem(\"Show me the pods for checkout and search\")\nf3 = FollowUpItem(\"What do the ledger and checkout events say?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "InlineHeader",
+    "Table",
+    "InlineHeader",
+    "Callout",
+    "ResourceAllocation",
+    "ResourceAllocation",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 27.63,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "a55be90b-a648-4100-88f5-fb3463de0650",
+   "status": "complete",
+   "seconds": 10.39,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 82684,
+    "cache_read_tokens": 80181,
+    "cache_write_tokens": 2495,
+    "output_tokens": 1130,
+    "cost_usd": 0.0335897
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 244743,
+   "sent_cluster_bytes": 64354,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 4,
+   "answer": "root = Card([head, grid, note, followUps])\n\nhead = CardHeader(\"Most pods of the unhealthy workloads are unscheduled\", \"ledger has no node at all; checkout and search are split\")\n\ngrid = PodGrid([lp1, lp2, cp1, cp2, cp3, sp1], \"Pods by node\")\nlp1 = {\"name\": \"ledger-ccf96c5c4-mqqb6\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\nlp2 = {\"name\": \"ledger-ccf96c5c4-pg5vv\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\ncp1 = {\"name\": \"checkout-6b674bc4dd-tbg45\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: pod anti-affinity rules\", \"owner\": \"checkout\", \"namespace\": \"shop\"}\ncp2 = {\"name\": \"checkout-6b674bc4dd-2rd6c\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\ncp3 = {\"name\": \"checkout-6b674bc4dd-t5ghp\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-control-plane\"}\nsp1 = {\"name\": \"search-867d5fd88f-cs2nr\", \"status\": \"ErrImageNeverPull\", \"ready\": false, \"restarts\": 0, \"reason\": \"Image registry.example.test/shop/search:4.2.0 not present, pull policy Never\", \"owner\": \"search\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\n\nnote = Callout(\"warning\", \"Two of the three workloads have unscheduled pods\", \"Both ledger pods are Pending with no node assigned (node affinity/selector mismatch on both cluster nodes). One checkout pod is also Pending (anti-affinity rules). Only checkout's two Running pods (on kubescryer-spike6-worker and kubescryer-spike6-control-plane) and search's one pod (on kubescryer-spike6-worker, failing with ErrImageNeverPull) actually sit on a node.\")\n\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why don't the ledger pods match any node's affinity?\")\nf2 = FollowUpItem(\"Show me the node details and their taints\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 4.9,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "b4bdf21d-398b-4d0c-a463-1fe4b3c59cb4",
+   "status": "complete",
+   "seconds": 23.12,
+   "usage": {
+    "requests": 7,
+    "input_tokens": 95579,
+    "cache_read_tokens": 90162,
+    "cache_write_tokens": 5403,
+    "output_tokens": 2380,
+    "cost_usd": 0.0553679
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"payments\"}",
+     "bytes": 1275,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"shop\"}",
+     "bytes": 1668,
+     "failed": false
+    },
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 8831,
+   "sent_bytes": 273726,
+   "sent_cluster_bytes": 35977,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419750.113,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 6,
+     "raw_bytes": 29062,
+     "sent_bytes": 1115,
+     "ms": 0.8
+    },
+    {
+     "t": 1797419751.406,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 9,
+     "raw_bytes": 42818,
+     "sent_bytes": 1508,
+     "ms": 1.2
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419750.107,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 11
+    },
+    {
+     "t": 1797419751.399,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    }
+   ],
+   "rep": 4,
+   "answer": "root = Card([head, table])\nhead = CardHeader(\"3 of 29 workloads are unhealthy, all short of replicas\", \"ledger (payments), checkout and search (shop)\")\ntable = Table([Col(\"Workload\", names), Col(\"Namespace\", namespaces), Col(\"Desired\", desired, \"number\"), Col(\"Ready\", ready, \"number\"), Col(\"Reason\", reasons)])\nnames = [\"ledger\", \"checkout\", \"search\"]\nnamespaces = [\"payments\", \"shop\", \"shop\"]\ndesired = [2, 3, 1]\nready = [0, 2, 0]\nreasons = [\"ProgressDeadlineExceeded: ReplicaSet \\\"ledger-ccf96c5c4\\\" timed out progressing; no minimum availability\", \"ProgressDeadlineExceeded: ReplicaSet \\\"checkout-6b674bc4dd\\\" timed out progressing; no minimum availability\", \"ProgressDeadlineExceeded: ReplicaSet \\\"search-867d5fd88f\\\" timed out progressing; no minimum availability\"]\n\nroot2 = Card([head2, table2])\nhead2 = CardHeader(\"Container images of the unhealthy workloads\", \"Each lists every container in its pod template\")\ntable2 = Table([Col(\"Workload\", names2), Col(\"Namespace\", namespaces2), Col(\"Images\", images2)])\nnames2 = [\"ledger\", \"checkout\", \"search\"]\nnamespaces2 = [\"payments\", \"shop\", \"shop\"]\nimages2 = [\"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nroot3 = Card([head3, warn3, cpu3, mem3, followUps])\nhead3 = CardHeader(\"CPU and memory requests for the unhealthy workloads\", \"No usage data: metrics-server is not installed\")\nwarn3 = Callout(\"warning\", \"Usage not measured\", \"metrics-server is not installed in this cluster, so current CPU and memory usage could not be retrieved for any workload. Also, the 'ledger' deployment's main container has no CPU request, and 'checkout' and 'search' have no memory request set on their main container.\")\ncpu3 = ResourceAllocation(\"cpu\", [cpuLedger, cpuCheckout, cpuSearch], \"CPU requests\")\nmem3 = ResourceAllocation(\"memory\", [memLedger, memCheckout, memSearch], \"Memory requests\")\ncpuLedger = {\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}\ncpuCheckout = {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}\ncpuSearch = {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}\nmemLedger = {\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}\nmemCheckout = {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}\nmemSearch = {\"name\": \"search\", \"usage\": null, \"replicas\": 1}\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Show the pods for ledger, checkout and search\")\nf2 = FollowUpItem(\"What events led to checkout's rollout timing out?\")\nf3 = FollowUpItem(\"Are any nodes under CPU or memory pressure?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table"
+   ],
+   "first_visual": 15.27,
+   "problems": [
+    "missing: ledger runs pause:3.10",
+    "missing: ledger runs pause:3.9",
+    "missing: ledger cpu request",
+    "missing: ledger memory request",
+    "missing: checkout runs pause:3.10",
+    "missing: checkout runs pause:3.9",
+    "missing: checkout cpu request",
+    "missing: checkout memory request",
+    "missing: search runs search:4.2.0",
+    "missing: search cpu request"
+   ],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "b4bdf21d-398b-4d0c-a463-1fe4b3c59cb4",
+   "status": "complete",
+   "seconds": 9.75,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 73595,
+    "cache_read_tokens": 71100,
+    "cache_write_tokens": 2487,
+    "output_tokens": 1109,
+    "cost_usd": 0.0315435
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 222483,
+   "sent_cluster_bytes": 46834,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 4,
+   "answer": "root = Card([head, grid, note])\nhead = CardHeader(\"Only some pods of the unhealthy workloads are scheduled to a node\", \"ledger's pods are both unschedulable; checkout and search have one pod each on a node\")\ngrid = PodGrid([ledgerPod1, ledgerPod2, checkoutPod1, checkoutPod2, checkoutPod3, searchPod], \"Pods of ledger, checkout and search\")\nledgerPod1 = {\"name\": \"ledger-ccf96c5c4-mqqb6\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\nledgerPod2 = {\"name\": \"ledger-ccf96c5c4-pg5vv\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: node affinity/selector mismatch\", \"owner\": \"ledger\", \"namespace\": \"payments\"}\ncheckoutPod1 = {\"name\": \"checkout-6b674bc4dd-tbg45\", \"status\": \"Pending\", \"ready\": false, \"restarts\": 0, \"reason\": \"0/2 nodes are available: pod anti-affinity rules\", \"owner\": \"checkout\", \"namespace\": \"shop\"}\ncheckoutPod2 = {\"name\": \"checkout-6b674bc4dd-2rd6c\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\ncheckoutPod3 = {\"name\": \"checkout-6b674bc4dd-t5ghp\", \"status\": \"Running\", \"ready\": true, \"restarts\": 0, \"owner\": \"checkout\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-control-plane\"}\nsearchPod = {\"name\": \"search-867d5fd88f-cs2nr\", \"status\": \"ErrImageNeverPull\", \"ready\": false, \"restarts\": 0, \"reason\": \"Container image registry.example.test/shop/search:4.2.0 not present with pull policy Never\", \"owner\": \"search\", \"namespace\": \"shop\", \"node\": \"kubescryer-spike6-worker\"}\nnote = Callout(\"warning\", \"Two pods never reached a node\", \"ledger's two pods (mqqb6, pg5vv) are Pending with no node assigned — they failed scheduling due to node affinity/selector mismatch. checkout's third pod (tbg45) is also Pending, unscheduled, due to pod anti-affinity rules. The remaining pods landed on kubescryer-spike6-worker (checkout-2rd6c, search-cs2nr) and kubescryer-spike6-control-plane (checkout-t5ghp).\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout"
+   ],
+   "first_visual": 5.07,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "b0e415cd-bd07-4ab3-bc06-7a97bc5c76fc",
+   "status": "complete",
+   "seconds": 40.51,
+   "usage": {
+    "requests": 8,
+    "input_tokens": 114936,
+    "cache_read_tokens": 106218,
+    "cache_write_tokens": 8702,
+    "output_tokens": 3978,
+    "cost_usd": 0.0828106
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "recent_events",
+     "arguments": "{\"namespace\": \"payments\", \"object_name\": \"ledger\"}",
+     "bytes": 970,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 12441,
+   "sent_bytes": 326260,
+   "sent_cluster_bytes": 60075,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 5,
+   "answer": "root = Card([head, unhealthyTable, imagesHeader, imagesTable, resHeader, cpuAlloc, memAlloc, usageNote, followUps])\n\nhead = CardHeader(\"3 of 29 workloads are short of replicas\", \"All stuck on ProgressDeadlineExceeded / MinimumReplicasUnavailable\")\n\nunhealthyTable = Table([\n  Col(\"Kind\", kindCol),\n  Col(\"Name\", nameCol),\n  Col(\"Namespace\", nsCol),\n  Col(\"Desired\", desiredCol, \"number\"),\n  Col(\"Ready\", readyCol, \"number\"),\n  Col(\"Available\", availableCol, \"number\"),\n  Col(\"Reason\", reasonCol)\n])\nkindCol = [\"Deployment\", \"Deployment\", \"Deployment\"]\nnameCol = [\"ledger\", \"checkout\", \"search\"]\nnsCol = [\"payments\", \"shop\", \"shop\"]\ndesiredCol = [2, 3, 1]\nreadyCol = [0, 2, 0]\navailableCol = [0, 2, 0]\nreasonCol = [\"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\"]\n\nimagesHeader = InlineHeader(\"Container images\", \"Every container in the three unhealthy Deployments\")\nimagesTable = Table([\n  Col(\"Workload\", wkCol),\n  Col(\"Container\", containerCol),\n  Col(\"Image\", imageCol)\n])\nwkCol = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\ncontainerCol = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\nimageCol = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nresHeader = InlineHeader(\"CPU and memory requests\", \"Per-pod requests from workload_resources; bars multiply by replica count\")\n\ncpuAlloc = ResourceAllocation(\"cpu\", [\n  {name: \"ledger\", request: \"50m\", replicas: 2, usage: null},\n  {name: \"checkout\", request: \"150m\", replicas: 3, usage: null},\n  {name: \"search\", request: \"100m\", replicas: 1, usage: null}\n], \"CPU requests (unhealthy workloads)\")\n\nmemAlloc = ResourceAllocation(\"memory\", [\n  {name: \"ledger\", request: \"1056Mi\", replicas: 2, usage: null},\n  {name: \"checkout\", request: \"32Mi\", replicas: 3, usage: null},\n  {name: \"search\", replicas: 1, usage: null}\n], \"Memory requests (unhealthy workloads)\")\n\nusageNote = Callout(\"warning\", \"Usage not measured\", \"metrics-server is not installed, so current CPU/memory usage is unavailable for these workloads (shown as no bar). Also note: ledger's \\\"main\\\" container and checkout's \\\"main\\\" container have no CPU request, and search's \\\"main\\\" container has no memory request at all — these are unbounded.\")\n\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why is ledger stuck - is it a scheduling problem?\")\nf2 = FollowUpItem(\"Show me the pods for checkout and search\")\nf3 = FollowUpItem(\"Which of these workloads have a memory limit?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "InlineHeader",
+    "Table",
+    "InlineHeader",
+    "ResourceAllocation",
+    "ResourceAllocation",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 33.5,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "b0e415cd-bd07-4ab3-bc06-7a97bc5c76fc",
+   "status": "complete",
+   "seconds": 12.14,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 84558,
+    "cache_read_tokens": 81830,
+    "cache_write_tokens": 2720,
+    "output_tokens": 1209,
+    "cost_usd": 0.035272
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 256699,
+   "sent_cluster_bytes": 63026,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 5,
+   "answer": "Note: Pending pods (ledger's two, and checkout's third) have no `node` in the data — they are unscheduled.\n\nroot = Card([head, podGrid, note, followUps])\n\nhead = CardHeader(\"Only some of these pods have landed on a node\", \"Pending pods are unscheduled; the rest sit on two nodes\")\n\npodGrid = PodGrid([\n  {name: \"ledger-ccf96c5c4-mqqb6\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: node affinity/selector mismatch\", owner: \"ledger\", namespace: \"payments\"},\n  {name: \"ledger-ccf96c5c4-pg5vv\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: node affinity/selector mismatch\", owner: \"ledger\", namespace: \"payments\"},\n  {name: \"checkout-6b674bc4dd-tbg45\", status: \"Pending\", ready: false, restarts: 0, reason: \"0/2 nodes are available: pod anti-affinity rule\", owner: \"checkout\", namespace: \"shop\"},\n  {name: \"checkout-6b674bc4dd-2rd6c\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"},\n  {name: \"checkout-6b674bc4dd-t5ghp\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-control-plane\"},\n  {name: \"search-867d5fd88f-cs2nr\", status: \"ErrImageNeverPull\", ready: false, restarts: 0, reason: \"Image not present, pull policy Never\", owner: \"search\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\n], \"Pods of ledger, checkout and search\")\n\nnote = Callout(\"warning\", \"Three pods are unscheduled\", \"ledger's 2 pods (payments) are Pending with no node — 0/2 nodes match the pod's node affinity/selector. checkout's 3rd pod (shop) is also Pending — 0/2 nodes satisfy its pod anti-affinity rule. Only checkout's 2 running pods and search's 1 pod have an actual node: kubescryer-spike6-worker and kubescryer-spike6-control-plane.\")\n\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What taints or labels do the two nodes have?\")\nf2 = FollowUpItem(\"Show node CPU and memory headroom\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 7.17,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "95e35cc2-3423-4e38-b790-3cd1cc40e31f",
+   "status": "complete",
+   "seconds": 31.9,
+   "usage": {
+    "requests": 9,
+    "input_tokens": 131103,
+    "cache_read_tokens": 124403,
+    "cache_write_tokens": 6682,
+    "output_tokens": 3304,
+    "cost_usd": 0.0746616
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"payments\"}",
+     "bytes": 1275,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"shop\"}",
+     "bytes": 1668,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"payments\", \"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\",\"spec.template.spec.containers[].name\"], \"namespace\": \"payments\", \"field_selector\": \"metadata.name=ledger\"}",
+     "bytes": 643,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\",\"spec.template.spec.containers[].name\"], \"namespace\": \"shop\", \"field_selector\": \"metadata.name=checkout\"}",
+     "bytes": 622,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 9742,
+   "sent_bytes": 378591,
+   "sent_cluster_bytes": 56203,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419807.979,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 6,
+     "raw_bytes": 29062,
+     "sent_bytes": 1115,
+     "ms": 0.8
+    },
+    {
+     "t": 1797419809.351,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 9,
+     "raw_bytes": 42818,
+     "sent_bytes": 1508,
+     "ms": 1.0
+    },
+    {
+     "t": 1797419824.256,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image",
+      "spec.template.spec.containers[].name"
+     ],
+     "objects": 1,
+     "raw_bytes": 5658,
+     "sent_bytes": 483,
+     "ms": 0.3
+    },
+    {
+     "t": 1797419825.823,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image",
+      "spec.template.spec.containers[].name"
+     ],
+     "objects": 1,
+     "raw_bytes": 6105,
+     "sent_bytes": 481,
+     "ms": 0.4
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419807.969,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 8
+    },
+    {
+     "t": 1797419809.342,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    },
+    {
+     "t": 1797419824.251,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    },
+    {
+     "t": 1797419825.819,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    }
+   ],
+   "rep": 5,
+   "answer": "Now I have images for all three unhealthy workloads. Let me write the first two sections, then fetch resource requests.\n---\nNow I have everything needed to build the full answer.\n---\nroot = Card([head, usageWarning, workloadsTable, imagesHeader, imagesTable, resHeader, cpuAlloc, memAlloc, followUps])\n\nhead = CardHeader(\"3 workloads are short of replicas\", \"ledger (payments), checkout and search (shop)\")\n\nusageWarning = Callout(\"warning\", \"No usage metrics available\", \"metrics-server is not installed, so CPU/memory usage could not be measured for any workload. Only requests and limits are shown below.\")\n\nworkloadsTable = Table([wkCol, nsCol, desiredCol, readyCol, availCol, reasonCol])\nwkCol = Col(\"Workload\", [\"ledger\", \"checkout\", \"search\"])\nnsCol = Col(\"Namespace\", [\"payments\", \"shop\", \"shop\"])\ndesiredCol = Col(\"Desired\", [2, 3, 1], \"number\")\nreadyCol = Col(\"Ready\", [0, 2, 0], \"number\")\navailCol = Col(\"Available\", [0, 2, 0], \"number\")\nreasonCol = Col(\"Why\", [\"ProgressDeadlineExceeded; MinimumReplicasUnavailable (pods Pending: nodes don't match node affinity/selector)\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\"])\n\nimagesHeader = InlineHeader(\"Container images\", \"Images used by each unhealthy workload's containers\")\nimagesTable = Table([imgWkCol, imgNsCol, imgContainerCol, imgImageCol])\nimgWkCol = Col(\"Workload\", [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"])\nimgNsCol = Col(\"Namespace\", [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\"])\nimgContainerCol = Col(\"Container\", [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"])\nimgImageCol = Col(\"Image\", [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"])\n\nresHeader = InlineHeader(\"CPU and memory requests\", \"Per-workload totals; usage is null because metrics are unavailable. search and checkout have a container (\\\"main\\\") with no request set.\")\ncpuAlloc = ResourceAllocation(\"cpu\", [ledgerCpu, checkoutCpu, searchCpu], \"CPU requests\")\nledgerCpu = {name: \"ledger\", request: \"50m\", usage: null, replicas: 2}\ncheckoutCpu = {name: \"checkout\", request: \"150m\", usage: null, replicas: 3}\nsearchCpu = {name: \"search\", request: \"100m\", usage: null, replicas: 1}\n\nmemAlloc = ResourceAllocation(\"memory\", [ledgerMem, checkoutMem, searchMem], \"Memory requests\")\nledgerMem = {name: \"ledger\", request: \"1056Mi\", usage: null, replicas: 2}\ncheckoutMem = {name: \"checkout\", request: \"32Mi\", usage: null, replicas: 3}\nsearchMem = {name: \"search\", usage: null, replicas: 1}\n\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why are the ledger pods stuck Pending?\")\nf2 = FollowUpItem(\"Show me the full rollout status for checkout and search\")\nf3 = FollowUpItem(\"Which node affinity rules are blocking ledger's pods?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Callout",
+    "Table",
+    "InlineHeader",
+    "Table",
+    "InlineHeader",
+    "ResourceAllocation",
+    "ResourceAllocation",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 24.73,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "95e35cc2-3423-4e38-b790-3cd1cc40e31f",
+   "status": "complete",
+   "seconds": 8.07,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 79161,
+    "cache_read_tokens": 76497,
+    "cache_write_tokens": 2656,
+    "output_tokens": 838,
+    "cost_usd": 0.0303354
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"payments\", \"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"shop\", \"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"shop\", \"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 243003,
+   "sent_cluster_bytes": 51070,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 5,
+   "answer": "root = Card([head, callout, table, followUps])\n\nhead = CardHeader(\"Only some pods are scheduled to a node\", \"ledger, checkout and search pods across payments and shop\")\n\ncallout = Callout(\"warning\", \"2 pods have no node yet\", \"ledger's 2 pods and checkout's 1 extra pod are still Pending and have not been assigned to any node, so they have no node value to show.\")\n\ntable = Table([wkCol, podCol, statusCol, nodeCol])\nwkCol = Col(\"Workload\", [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"checkout\", \"search\"])\npodCol = Col(\"Pod\", [\"ledger-ccf96c5c4-mqqb6\", \"ledger-ccf96c5c4-pg5vv\", \"checkout-6b674bc4dd-tbg45\", \"checkout-6b674bc4dd-2rd6c\", \"checkout-6b674bc4dd-t5ghp\", \"search-867d5fd88f-cs2nr\"])\nstatusCol = Col(\"Status\", [\"Pending\", \"Pending\", \"Pending\", \"Running\", \"Running\", \"ErrImageNeverPull\"])\nnodeCol = Col(\"Node\", [\"— (unscheduled)\", \"— (unscheduled)\", \"— (unscheduled)\", \"kubescryer-spike6-worker\", \"kubescryer-spike6-control-plane\", \"kubescryer-spike6-worker\"])\n\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Why don't the ledger pods match any node's affinity?\")\nf2 = FollowUpItem(\"What is wrong with the search image pull policy?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Callout",
+    "Table",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 5.74,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "sections",
+   "thread": "e6d4fa7e-736d-4417-acd8-b1d73d182fba",
+   "status": "complete",
+   "seconds": 52.05,
+   "usage": {
+    "requests": 11,
+    "input_tokens": 178583,
+    "cache_read_tokens": 167259,
+    "cache_write_tokens": 11302,
+    "output_tokens": 4386,
+    "cost_usd": 0.1056108
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 2350,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 2525,
+     "failed": false
+    },
+    {
+     "tool": "get_resource",
+     "arguments": "{\"kind\": \"Deployment\", \"name\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 1958,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"namespace\": \"payments\", \"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1915,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1435,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1436,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 17153,
+   "sent_bytes": 513667,
+   "sent_cluster_bytes": 114665,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 6,
+   "answer": "Now I have everything needed to answer all three parts.\n---\nI have all the data needed. Writing the answer now.\n\nroot = Card([head, unhealthyHeader, unhealthyTable, imagesHeader, imagesTable, resourceWarn, cpuHeader, cpuAlloc, memHeader, memAlloc, followUps])\nhead = CardHeader(\"Three Deployments are short of replicas\", \"ledger (payments), checkout and search (shop)\")\nunhealthyHeader = InlineHeader(\"Unhealthy workloads\", \"All are stuck on a rolling update that cannot reach minimum availability\")\nunhealthyTable = Table([Col(\"Workload\", wNames), Col(\"Namespace\", wNs), Col(\"Desired\", wDesired, \"number\"), Col(\"Ready\", wReady, \"number\"), Col(\"Problem\", wReason)])\nwNames = [\"ledger\", \"checkout\", \"search\"]\nwNs = [\"payments\", \"shop\", \"shop\"]\nwDesired = [2, 3, 1]\nwReady = [0, 2, 0]\nwReason = [\"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\", \"ProgressDeadlineExceeded; MinimumReplicasUnavailable\"]\nimagesHeader = InlineHeader(\"Container images\", \"Per-container images from each Deployment's pod spec\")\nimagesTable = Table([Col(\"Workload\", iWorkload), Col(\"Namespace\", iNs), Col(\"Container\", iContainer), Col(\"Image\", iImage)])\niWorkload = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"search\"]\niNs = [\"payments\", \"payments\", \"shop\", \"shop\", \"shop\"]\niContainer = [\"main\", \"proxy\", \"main\", \"proxy\", \"main\"]\niImage = [\"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10\", \"registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\nresourceWarn = Callout(\"warning\", \"No usage data available\", \"metrics-server is not installed, so current CPU/memory usage could not be measured for any of these workloads. Figures below are requests/limits only. Note ledger's main container and checkout's main container have no CPU request set, and search has no memory request set.\")\ncpuHeader = InlineHeader(\"CPU requests\", \"Per-pod request, multiplied by replica count\")\ncpuAlloc = ResourceAllocation(\"cpu\", [ledgerCpu, checkoutCpu, searchCpu])\nledgerCpu = {name: \"ledger\", request: \"50m\", usage: null, replicas: 2}\ncheckoutCpu = {name: \"checkout\", request: \"150m\", usage: null, replicas: 3}\nsearchCpu = {name: \"search\", request: \"100m\", usage: null, replicas: 1}\nmemHeader = InlineHeader(\"Memory requests\", \"Per-pod request, multiplied by replica count\")\nmemAlloc = ResourceAllocation(\"memory\", [ledgerMem, checkoutMem, searchMem])\nledgerMem = {name: \"ledger\", request: \"1056Mi\", usage: null, replicas: 2}\ncheckoutMem = {name: \"checkout\", request: \"32Mi\", usage: null, replicas: 3}\nsearchMem = {name: \"search\", usage: null, replicas: 1}\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why is ledger stuck Pending on node affinity?\")\nf2 = FollowUpItem(\"Show me the checkout pods in detail\")\nf3 = FollowUpItem(\"Which nodes are available in the cluster?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "InlineHeader",
+    "Table",
+    "InlineHeader",
+    "Table",
+    "Callout",
+    "InlineHeader",
+    "ResourceAllocation",
+    "InlineHeader",
+    "ResourceAllocation",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 44.74,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "off",
+   "question": "follow-up",
+   "thread": "e6d4fa7e-736d-4417-acd8-b1d73d182fba",
+   "status": "complete",
+   "seconds": 14.94,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 94998,
+    "cache_read_tokens": 92231,
+    "cache_write_tokens": 2759,
+    "output_tokens": 1321,
+    "cost_usd": 0.0385697
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\", \"namespace\": \"payments\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\", \"namespace\": \"shop\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\", \"namespace\": \"shop\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 285201,
+   "sent_cluster_bytes": 85586,
+   "canaries_sent": [
+    "CANARY-annotation-checkout",
+    "CANARY-annotation-ledger",
+    "CANARY-annotation-search",
+    "CANARY-env-main",
+    "CANARY-env-proxy"
+   ],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 6,
+   "answer": "root = Card([head, grid, note, followUps])\nhead = CardHeader(\"Only some pods are scheduled to a node\", \"ledger's pods are unscheduled; checkout and search pods landed on two different nodes\")\ngrid = PodGrid([ledger1, ledger2, checkout1, checkout2, checkout3, search1], \"Pods of ledger, checkout, search\")\nledger1 = {name: \"ledger-ccf96c5c4-mqqb6\", status: \"Pending\", ready: false, restarts: 0, reason: \"node affinity/selector not satisfied - no node assigned\", owner: \"ledger\", namespace: \"payments\"}\nledger2 = {name: \"ledger-ccf96c5c4-pg5vv\", status: \"Pending\", ready: false, restarts: 0, reason: \"node affinity/selector not satisfied - no node assigned\", owner: \"ledger\", namespace: \"payments\"}\ncheckout1 = {name: \"checkout-6b674bc4dd-tbg45\", status: \"Pending\", ready: false, restarts: 0, reason: \"pod anti-affinity rules not satisfied - no node assigned\", owner: \"checkout\", namespace: \"shop\"}\ncheckout2 = {name: \"checkout-6b674bc4dd-2rd6c\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\ncheckout3 = {name: \"checkout-6b674bc4dd-t5ghp\", status: \"Running\", ready: true, restarts: 0, owner: \"checkout\", namespace: \"shop\", node: \"kubescryer-spike6-control-plane\"}\nsearch1 = {name: \"search-867d5fd88f-cs2nr\", status: \"ErrImageNeverPull\", ready: false, restarts: 0, reason: \"Container image registry.example.test/shop/search:4.2.0 not present with pull policy Never\", owner: \"search\", namespace: \"shop\", node: \"kubescryer-spike6-worker\"}\nnote = Callout(\"warning\", \"ledger has no node assignment\", \"Both ledger pods are Pending and never got scheduled, so there is no node to report for them. checkout's two running pods are on kubescryer-spike6-worker and kubescryer-spike6-control-plane; search's pod is on kubescryer-spike6-worker but is failing to pull its image there.\")\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"Show the full node health for kubescryer-spike6-worker and kubescryer-spike6-control-plane\")\nf2 = FollowUpItem(\"Why can't ledger's pods satisfy their node affinity?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "PodGrid",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 10.11,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "sections",
+   "thread": "19542d79-5b9f-4e24-b2a7-b798eaaa9e5c",
+   "status": "complete",
+   "seconds": 31.08,
+   "usage": {
+    "requests": 10,
+    "input_tokens": 156946,
+    "cache_read_tokens": 147837,
+    "cache_write_tokens": 9089,
+    "output_tokens": 3022,
+    "cost_usd": 0.0825499
+   },
+   "warnings": [
+    "No usage data: metrics-server is not installed"
+   ],
+   "calls": [
+    {
+     "tool": "workload_health",
+     "arguments": "{\"show\": \"unhealthy\"}",
+     "bytes": 1250,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"payments\"}",
+     "bytes": 1275,
+     "failed": false
+    },
+    {
+     "tool": "list_resources",
+     "arguments": "{\"kind\": \"Deployment\", \"fields\": [\"spec.template.spec.containers[].image\"], \"namespace\": \"shop\"}",
+     "bytes": 1668,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"payments\"}",
+     "bytes": 1454,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "{\"namespace\": \"shop\"}",
+     "bytes": 1934,
+     "failed": false
+    },
+    {
+     "tool": "workload_resources",
+     "arguments": "",
+     "bytes": 5492,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 951,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 555,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 15475,
+   "sent_bytes": 453999,
+   "sent_cluster_bytes": 91777,
+   "canaries_sent": [],
+   "projections": [
+    {
+     "t": 1797419874.605,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 6,
+     "raw_bytes": 29062,
+     "sent_bytes": 1115,
+     "ms": 0.7
+    },
+    {
+     "t": 1797419875.73,
+     "event": "projection",
+     "kind": "Deployment",
+     "fields": [
+      "spec.template.spec.containers[].image"
+     ],
+     "objects": 9,
+     "raw_bytes": 42818,
+     "sent_bytes": 1508,
+     "ms": 0.9
+    }
+   ],
+   "schema_reads": [
+    {
+     "t": 1797419874.597,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": false,
+     "ms": 11
+    },
+    {
+     "t": 1797419875.723,
+     "event": "schema",
+     "document": "apis/apps/v1",
+     "cached": true,
+     "ms": 0
+    }
+   ],
+   "rep": 6,
+   "answer": "Now writing the final answer.\n---\nroot = Card([head, wlTable, sep1, imgHeader, imgTable, sep2, cpuHeader, cpu, mem, noteCallout, followUps])\n\nhead = CardHeader(\"3 workloads are short of replicas\", \"ledger (payments), checkout and search (shop)\")\n\nwlTable = Table([Col(\"Workload\", wlNames), Col(\"Namespace\", wlNs), Col(\"Desired\", wlDesired, \"number\"), Col(\"Ready\", wlReady, \"number\"), Col(\"Reason\", wlReason)])\nwlNames = [\"ledger\", \"checkout\", \"search\"]\nwlNs = [\"payments\", \"shop\", \"shop\"]\nwlDesired = [2, 3, 1]\nwlReady = [0, 2, 0]\nwlReason = [\"ProgressDeadlineExceeded; 0/2 nodes match pod's node affinity/selector (both replicas Pending)\", \"ProgressDeadlineExceeded; 1 replica Pending on pod anti-affinity rules\", \"ProgressDeadlineExceeded; pod ErrImageNeverPull — image registry.example.test/shop/search:4.2.0 not present with pull policy Never\"]\n\nsep1 = Separator(\"horizontal\")\n\nimgHeader = InlineHeader(\"Container images\", \"Images used by each unhealthy workload's containers\")\nimgTable = Table([Col(\"Workload\", imgWl), Col(\"Container image(s)\", imgList)])\nimgWl = [\"ledger\", \"checkout\", \"search\"]\nimgList = [\"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.k8s.io/pause:3.10, registry.k8s.io/pause:3.9\", \"registry.example.test/shop/search:4.2.0\"]\n\nsep2 = Separator(\"horizontal\")\n\ncpuHeader = InlineHeader(\"CPU and memory requests\", \"Per-pod requests/limits; usage was not measured (metrics-server is not installed)\")\ncpu = ResourceAllocation(\"cpu\", [cpuLedger, cpuCheckout, cpuSearch], \"CPU requests\")\ncpuLedger = {\"name\": \"ledger\", \"request\": \"50m\", \"usage\": null, \"replicas\": 2}\ncpuCheckout = {\"name\": \"checkout\", \"request\": \"150m\", \"usage\": null, \"replicas\": 3}\ncpuSearch = {\"name\": \"search\", \"request\": \"100m\", \"usage\": null, \"replicas\": 1}\n\nmem = ResourceAllocation(\"memory\", [memLedger, memCheckout, memSearch], \"Memory requests\")\nmemLedger = {\"name\": \"ledger\", \"request\": \"1056Mi\", \"usage\": null, \"replicas\": 2}\nmemCheckout = {\"name\": \"checkout\", \"request\": \"32Mi\", \"usage\": null, \"replicas\": 3}\nmemSearch = {\"name\": \"search\", \"usage\": null, \"replicas\": 1}\n\nnoteCallout = Callout(\"warning\", \"Some containers have no resource request\", \"ledger's \\\"main\\\" container and checkout's \\\"main\\\" container have no CPU request (the shown CPU figures come only from their other container); search's \\\"main\\\" container has no memory request at all, so its memory bar reflects usage only, not a request.\")\n\nfollowUps = FollowUpBlock([f1, f2, f3])\nf1 = FollowUpItem(\"Why is the search pod stuck in ErrImageNeverPull?\")\nf2 = FollowUpItem(\"Why are the ledger pods Pending on node affinity?\")\nf3 = FollowUpItem(\"Show CPU and memory usage against limits for these three workloads\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Separator",
+    "InlineHeader",
+    "Table",
+    "Separator",
+    "InlineHeader",
+    "ResourceAllocation",
+    "ResourceAllocation",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 23.47,
+   "problems": [],
+   "problems_as_written": []
+  },
+  {
+   "arm": "on",
+   "question": "follow-up",
+   "thread": "19542d79-5b9f-4e24-b2a7-b798eaaa9e5c",
+   "status": "complete",
+   "seconds": 11.62,
+   "usage": {
+    "requests": 4,
+    "input_tokens": 89384,
+    "cache_read_tokens": 86531,
+    "cache_write_tokens": 2845,
+    "output_tokens": 1108,
+    "cost_usd": 0.0355147
+   },
+   "warnings": [],
+   "calls": [
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"ledger\"}",
+     "bytes": 896,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"checkout\"}",
+     "bytes": 970,
+     "failed": false
+    },
+    {
+     "tool": "list_pods",
+     "arguments": "{\"owner\": \"search\"}",
+     "bytes": 574,
+     "failed": false
+    }
+   ],
+   "tool_result_bytes": 2440,
+   "sent_bytes": 274467,
+   "sent_cluster_bytes": 78234,
+   "canaries_sent": [],
+   "projections": [],
+   "schema_reads": [],
+   "rep": 6,
+   "answer": "Confirmed no node field present for ledger's pods (unscheduled). I already have checkout and search pod data from before, so I can write the answer now.\n---\nroot = Card([head, table, note, followUps])\n\nhead = CardHeader(\"4 of 6 pods are scheduled on a node; 2 ledger pods are not\", \"Node placement for ledger, checkout and search pods\")\n\ntable = Table([Col(\"Workload\", wl), Col(\"Pod\", pod), Col(\"Status\", status), Col(\"Node\", node)])\nwl = [\"ledger\", \"ledger\", \"checkout\", \"checkout\", \"checkout\", \"search\"]\npod = [\"ledger-ccf96c5c4-mqqb6\", \"ledger-ccf96c5c4-pg5vv\", \"checkout-6b674bc4dd-tbg45\", \"checkout-6b674bc4dd-2rd6c\", \"checkout-6b674bc4dd-t5ghp\", \"search-867d5fd88f-cs2nr\"]\nstatus = [\"Pending\", \"Pending\", \"Pending\", \"Running\", \"Running\", \"ErrImageNeverPull\"]\nnode = [\"not scheduled\", \"not scheduled\", \"not scheduled\", \"kubescryer-spike6-worker\", \"kubescryer-spike6-control-plane\", \"kubescryer-spike6-worker\"]\n\nnote = Callout(\"warning\", \"Three pods have no node\", \"Both ledger pods and one checkout pod are still Pending, so Kubernetes has not assigned them a node yet (failed node affinity / anti-affinity rules). Only the other 3 pods are actually placed, on kubescryer-spike6-worker and kubescryer-spike6-control-plane.\")\n\nfollowUps = FollowUpBlock([f1, f2])\nf1 = FollowUpItem(\"What do the nodes kubescryer-spike6-worker and control-plane look like — any pressure or taints?\")\nf2 = FollowUpItem(\"Why do the ledger pods fail node affinity?\")",
+   "components": [
+    "Card",
+    "CardHeader",
+    "Table",
+    "Callout",
+    "FollowUpBlock",
+    "FollowUpItem",
+    "FollowUpItem"
+   ],
+   "first_visual": 7.86,
+   "problems": [],
+   "problems_as_written": []
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Spike decision summary
 
-**Decision: proceed to the MVP on the full OpenUI Agent Interface SDK, backed by Pydantic AI over AG-UI. Use the Kubernetes MCP server for reads, with a thin layer of our own typed tools.** All five spikes are GO. No spike needed a fork, a patch or a custom protocol.
+**Decision: proceed to the MVP on the full OpenUI Agent Interface SDK, backed by Pydantic AI over AG-UI. Use the Kubernetes MCP server for reads, with a thin layer of our own typed tools.** The first five spikes are GO; spike 6 came after the MVP. No spike needed a fork, a patch or a custom protocol.
 
 This answers the design doc's section 6 gate. Of its three options (full SDK, renderer in a custom shell, or adapting the streaming), the full SDK won. Every customisation went through a supported slot, adapter or library extension.
 
@@ -13,6 +13,7 @@ This answers the design doc's section 6 gate. Of its three options (full SDK, re
 | 3 | Storage and history | GO | Stock `AgentInterface` with only the sidebar replaced. `restStorage` over our own SQLite. Projects, pins and re-runs are app metadata beside the thread API. Reopening a thread replays it with no model call. |
 | 4 | Kubernetes MCP server | GO, with a thin layer | `kubernetes-mcp-server` read-only, with Secrets denied, under a namespace-scoped RBAC identity. Claude answered 5/5 correctly. Gaps (requests and limits, EndpointSlice readiness, quantity maths, owners) need a few of our own tools. RBAC, not server config, is the real guardrail. |
 | 5 | Kubernetes components | GO | `PodGrid` and `ResourceAllocation` extend the stock library. The prompt is generated from the same module (+1.9 kB). Claude 4/4 correct; 0 crashes across bad input and 2,166 stream prefixes; injected HTML stays inert. |
+| 6 | [Schema-aware field selection](06-field-selection/README.md) (after the MVP; not the local-model spike below) | Keep as an experiment, off by default | The model can name the fields it needs, from the schemas the cluster publishes. No planted secret left the machine, and questions about custom resources used 60% and 25% fewer tokens. Overall it saved 25%, short of the 30% target, and answers were not at least as good as today's. The app's own typed tools stay. |
 
 ## Architecture this fixes for the MVP
 
