@@ -86,7 +86,9 @@ def main() -> None:
         report[arm] = {
             "runs": len(mine),
             "correct": sum(not r["problems"] for r in mine),
-            "correct_as_written": sum(not r.get("problems_as_written", [1]) for r in mine),
+            "correct_as_written": sum(
+                not r.get("problems_as_written", r["problems"]) for r in mine
+            ),
             "nothing_drawn": sum(r["first_visual"] is None for r in mine),
             "runs_that_sent_a_canary": sum(bool(r["canaries_sent"]) for r in mine),
             "failed_calls": sum(c.get("failed", False) for r in mine for c in r["calls"]),

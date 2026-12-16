@@ -13,6 +13,7 @@ const load = (name) => import(pathToFileURL(require.resolve(name)).href);
 const { createServer } = await load("vite");
 const vite = await createServer({ root: web, logLevel: "error", server: { middlewareMode: true }, ssr: { noExternal: [/@openuidev/] } });
 const { library } = await vite.ssrLoadModule("/src/library.ts");
+const { programs } = await vite.ssrLoadModule("/src/programs.ts");
 const { createParser } = await vite.ssrLoadModule("@openuidev/react-lang");
 const parser = createParser(library.toJSONSchema());
 
@@ -74,9 +75,11 @@ function walk(node, trail, out) {
 
 function look(text) {
   const out = { records: [], components: [], text: [], invalid: 0 };
-  const result = parser.parse(text);
-  if (result.root) walk(result.root, [], out);
-  out.invalid = (result.meta?.errors ?? []).length;
+  for (const program of programs(text)) {
+    const result = parser.parse(program);
+    if (result.root) walk(result.root, [], out);
+    out.invalid += (result.meta?.errors ?? []).length;
+  }
   return out;
 }
 

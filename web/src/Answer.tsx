@@ -10,6 +10,7 @@ import type { AssistantMessageComponent } from "@openuidev/react-ui";
 import type { Run } from "./api";
 import { library } from "./library";
 import { useMeta } from "./meta";
+import { programs } from "./programs";
 import { dollars, summary, total } from "./totals";
 
 /** The last section of an answer, with what the whole answer took below it. */
@@ -17,6 +18,7 @@ export const Answer: AssistantMessageComponent = ({ message, isStreaming }) => {
   const processMessage = useThread((s) => s.processMessage);
   const streaming = isStreaming ?? false;
   const { content } = parseMessage(message.content ?? "", { streaming });
+  const parts = programs(content ?? "");
 
   // Clicking a follow-up asks it. The library has no forms or custom actions.
   const act = (event: ActionEvent) => {
@@ -29,8 +31,18 @@ export const Answer: AssistantMessageComponent = ({ message, isStreaming }) => {
   return (
     <div className="openui-shell-thread-message-assistant openui-shell-thread-message-assistant--without-logo">
       <div className="openui-shell-thread-message-assistant__content">
-        {content && (
-          <Renderer response={content} library={library} isStreaming={streaming} onAction={act} />
+        {parts.length > 0 && (
+          <div className="ks-sections">
+            {parts.map((program, i) => (
+              <Renderer
+                key={i}
+                response={program}
+                library={library}
+                isStreaming={streaming && i === parts.length - 1}
+                onAction={act}
+              />
+            ))}
+          </div>
         )}
         {!streaming && <Totals answerId={message.id} />}
       </div>

@@ -30,7 +30,6 @@ from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
 from kubescryer.log import log
 from kubescryer.pricing import estimated_cost
-from kubescryer.sections import one_program_per_message
 from kubescryer.security import LocalOnlyMiddleware
 from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
 from kubescryer.tools import RunDeps
@@ -306,7 +305,7 @@ class Backend:
                 timeout=RUN_TIMEOUT_SECONDS,
                 on_complete=on_complete,
             )
-            async for event in one_program_per_message(events):
+            async for event in events:
                 recorder.record(event)
                 yield event
             status = "error" if recorder.failed or new_history is None else "complete"

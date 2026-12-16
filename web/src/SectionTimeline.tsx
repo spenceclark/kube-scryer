@@ -1,6 +1,7 @@
 import { Renderer } from "@openuidev/react-lang";
 import { TimelineEntry, type ToolCallTimelineComponent } from "@openuidev/react-ui";
 import { library } from "./library";
+import { programs } from "./programs";
 
 /**
  * Renders every text segment written between tool calls as its own visual section, in order.
@@ -11,9 +12,11 @@ export const SectionTimeline: ToolCallTimelineComponent = ({ steps, isLast }) =>
   <div className="ks-sections">
     {steps.map((step) =>
       step.type === "text" ? (
-        <section key={`text-${step.id}`}>
-          <Renderer response={step.text} library={library} isStreaming={false} />
-        </section>
+        programs(step.text).map((program, i) => (
+          <section key={`text-${step.id}-${i}`}>
+            <Renderer response={program} library={library} isStreaming={false} />
+          </section>
+        ))
       ) : (
         <TimelineEntry key={step.activity.id} activity={step.activity} isLast={isLast} />
       ),

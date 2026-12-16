@@ -79,7 +79,7 @@ so the model fetches each object, and all of it is sent:
 
 ## The wrong answers
 
-A program checked every drawn answer against `kubectl`. Because many failed answers held the right values, I then judged all of them a second time "as written", with two drawing faults repaired in every setup alike. That second check was added after seeing the results, so the first one is the headline.
+A program checked every drawn answer against `kubectl`. Because many failed answers held the right values, I then judged all of them a second time "as written", with two drawing faults repaired in every setup alike. That second check was added after seeing the results, so the first one is the headline. **The app has since been fixed and draws both kinds of answer**, so the second check is now what `run.py` does; the script that made it is in the history at `13be83d`.
 
 | | Today | Setting on | Own tools hidden, off | Own tools hidden, on |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ What went wrong in the first two columns, over 39 runs each:
 
 | Cause | Today | Setting on |
 |---|---|---|
-| Later sections written as `root2`, `root3`, which the app does not draw | 4 | 5 |
+| Later sections written as `root2`, `root3`, which the app did not draw | 4 | 5 |
 | Blank answer, from an apostrophe in the sentence before the program | 0 | 2 |
 | A table column written without its data | 0 | 2 |
 | A tool call in the middle of a program, which cut it in two | 1 | 0 |
@@ -145,9 +145,10 @@ The plan asked for more hiding than this, based on an old decision. The comparis
 
 ## Risks
 
-1. **Two ways an answer goes missing, with or without this setting.** Found here, not fixed here:
-   - An unmatched quote in a sentence before the program (`ledger's pods…`) makes the whole answer blank. Confirmed with the app's own renderer: without the apostrophe the same answer appears, and adding "It's done." to a good answer blanks it.
-   - A second program named `root2` is dropped. `sections.py` only splits on `root`.
+1. **Two ways an answer went missing, with or without this setting. Both are fixed** in `web/src/programs.ts`:
+   - An unmatched quote in a sentence before the program (`ledger's pods…`) made the whole answer blank. Confirmed with the app's own renderer: without the apostrophe the same answer appeared, and adding "It's done." to a good answer blanked it.
+   - A second program named `root2` was dropped.
+   - Of the 132 recorded answers, the 13 affected ones now appear in full and the other 119 look exactly as before.
 2. **A custom resource can hold a credential in an ordinary field.** A field called `password` is not a Secret, so it can be read, with or without this setting. The app's redaction does not catch it.
 3. **Field selection is not anonymisation.** Requested values still go to the model provider.
 4. **One model was tested.** Claude Sonnet 5 often repeated calls in every setup, which adds most of the noise.
@@ -155,7 +156,7 @@ The plan asked for more hiding than this, based on an old decision. The comparis
 ## Recommendation
 
 1. **Keep the setting, off by default, and keep the app's own tools.** Do not replace them with field selection.
-2. **Fix the two drawing faults first.** They hurt every setup and blur any further comparison.
+2. **Fix the two drawing faults first.** Done; they hurt every setup and blurred the comparison.
 3. **Smallest next spike: filter and count on the local machine.** Let a field request take a simple condition and a group-by count. "Images by namespace" and the totals question are expensive because of the number of rows, which selection cannot reduce. Then repeat this comparison; that is the point to reconsider the default.
 
 ## Run it
@@ -167,7 +168,6 @@ bash spikes/06-field-selection/cluster/up.sh
 uv run --project server python spikes/06-field-selection/cluster/manifests.py update | kubectl --kubeconfig spikes/06-field-selection/.local/admin.kubeconfig --context kind-kubescryer-spike6 apply -f -
 uv run --project server python spikes/06-field-selection/eval/run.py --reps 3
 # the repeats: --reps 6 --arms off on --only sections follow-up --out FILE
-uv run --project server python spikes/06-field-selection/eval/rejudge.py spikes/06-field-selection/.local/results.json
 uv run --project server python spikes/06-field-selection/eval/compare.py spikes/06-field-selection/.local/results.json
 bash spikes/06-field-selection/cluster/down.sh   # also deletes .local
 ```
