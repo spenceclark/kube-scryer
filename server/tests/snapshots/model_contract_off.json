@@ -290,10 +290,49 @@
   },
   {
    "name": "node_health",
-   "description": "Every node: ready state, pressure conditions, taints, allocatable CPU and memory, current\nusage, and what its pods request. Nodes are shared by the whole cluster.",
+   "description": "Every node: ready state, conditions that are not as they should be, taints, allocatable CPU\nand memory, current usage, and what its pods request. Nodes are shared by the whole cluster.",
    "parameters": {
     "additionalProperties": false,
     "properties": {},
+    "type": "object"
+   }
+  },
+  {
+   "name": "describe_item",
+   "description": "Everything about ONE pod, workload (\"app\") or node, in the parts an InfoPanel takes: status,\nhealth, CPU and memory, restarts or replicas, facts, conditions, labels and related objects.\nStart with this when the question is about one such object. For any other kind use get_resource.\nIt knows only the present, so never conclude from it that something always or never happened.",
+   "parameters": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "description": "Workload is a Deployment, StatefulSet, DaemonSet, Job or CronJob; it finds which.",
+      "enum": [
+       "Pod",
+       "Workload",
+       "Node"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "The object's name. For a Pod the start of its name or its workload's name also works.",
+      "type": "string"
+     },
+     "namespace": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Its namespace, if known. Omit to look in the user's whole scope."
+     }
+    },
+    "required": [
+     "kind",
+     "name"
+    ],
     "type": "object"
    }
   },

@@ -1,5 +1,6 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { podHealth, type Health } from "./health";
 
 // Status is a free string: real clusters report CrashLoopBackOff, ImagePullBackOff, Evicted,
 // OOMKilled, ... An enum would reject them. Unknown values get a neutral style.
@@ -20,19 +21,6 @@ export const PodGridSchema = z.object({
 });
 
 type Pod = z.infer<typeof PodSchema>;
-type Health = "ok" | "warn" | "bad" | "done" | "unknown";
-
-const BAD = /crashloop|error|fail|backoff|oomkilled|evicted|errimage|invalidimage|createcontainer|terminat/i;
-
-export function podHealth(pod: Partial<Pod>): Health {
-  const status = typeof pod.status === "string" ? pod.status : "";
-  if (BAD.test(status) || BAD.test(pod.reason ?? "")) return "bad";
-  if (/^(succeeded|completed)$/i.test(status)) return "done";
-  if (/^running$/i.test(status)) return pod.ready === false ? "warn" : "ok";
-  if (/pending|containercreating|init|unschedulable|notready/i.test(status)) return "warn";
-  return "unknown";
-}
-
 const LABEL: Record<Health, string> = {
   ok: "Ready",
   warn: "Not ready",

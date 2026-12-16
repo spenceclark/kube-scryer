@@ -20,6 +20,7 @@ from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset, ToolsetTool, WrapperToolset
 
 from kubescryer.cluster import history, views
+from kubescryer.cluster import item as parts_of
 from kubescryer.cluster.client import Json, KubeError, collection, sub
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
 from kubescryer.cluster.redact import document, text
@@ -60,6 +61,7 @@ WRAP_UP = (
     "You have made {used} of {budget} lookups. If you can answer, write the program NOW. Do not "
     "look up more to confirm what you already know."
 )
+NO_NODE_PODS = "Pods per node need every namespace; this scope does not cover them all"
 SPENT = (
     "The lookup budget for this question is spent and this call was not made. Write the answer now "
     "from the results you have, and say in it what you did not look into."
@@ -497,36 +499,52 @@ async def recent_events(
     }
 
 
-async def node_health(ctx: Ctx) -> Json:
-    """Every node: ready state, pressure conditions, taints, allocatable CPU and memory, current
-    usage, and what its pods request. Nodes are shared by the whole cluster."""
-    nodes = await ctx.deps.session.api.list("/api/v1/nodes")
-    usage: dict[str, Json] = {}
-    unavailable: str | None = None
+async def _node_usage(ctx: Ctx) -> tuple[dict[str, Json], str | None]:
+    """Usage per node, or why there is none."""
     try:
         metrics = await ctx.deps.session.api.list("/apis/metrics.k8s.io/v1beta1/nodes")
-        usage = {str(m["metadata"]["name"]): cast(Json, m["usage"]) for m in metrics.items}
     except KubeError as e:
-        unavailable = "metrics-server is not installed" if e.status == 404 else str(e)
-        ctx.deps.warn(f"No node usage data: {unavailable}")
+        reason = "metrics-server is not installed" if e.status == 404 else str(e)
+        ctx.deps.warn(f"No node usage data: {reason}")
+        return {}, reason
+    return {str(m["metadata"]["name"]): cast(Json, m["usage"]) for m in metrics.items}, None
 
+
+async def _all_pods(ctx: Ctx) -> list[Json] | None:
+    """Every pod of the cluster, or None when the scope or the identity's access is smaller."""
+    if ctx.deps.namespace is not None:
+        return None
+    pods = await ctx.deps.gather("", "v1", "pods", None)
+    return pods.items if pods.cluster_wide and not pods.truncated else None
+
+
+def _requests_by_node(pods: Iterable[Json]) -> dict[str, dict[str, Decimal]]:
+    """What the unfinished pods of each node request, and how many they are."""
     requested: dict[str, dict[str, Decimal]] = {}
-    note: str | None = "Requests per node need every namespace; this scope does not cover them all"
-    if ctx.deps.namespace is None:
-        pods = await ctx.deps.gather("", "v1", "pods", None)
-        if pods.cluster_wide and not pods.truncated:
-            note = None
-        for pod in pods.items if note is None else []:
-            if sub(pod, "status").get("phase") in {"Succeeded", "Failed"}:
-                continue
-            node = str(sub(pod, "spec").get("nodeName"))
-            needs = views.pod_resources(cast(Json, pod["spec"]))
-            entry = requested.setdefault(
-                node, {"cpu": Decimal(0), "memory": Decimal(0), "pods": Decimal(0)}
-            )
-            entry["pods"] += 1
-            for name in ("cpu", "memory"):
-                entry[name] += needs.request[name] or Decimal(0)
+    for pod in pods:
+        if sub(pod, "status").get("phase") in {"Succeeded", "Failed"}:
+            continue
+        node = str(sub(pod, "spec").get("nodeName"))
+        needs = views.pod_resources(cast(Json, pod["spec"]))
+        zero = {"cpu": Decimal(0), "memory": Decimal(0), "pods": Decimal(0)}
+        entry = requested.setdefault(node, zero)
+        entry["pods"] += 1
+        for name in ("cpu", "memory"):
+            entry[name] += needs.request[name] or Decimal(0)
+    return requested
+
+
+def _taints(node: Json) -> list[str]:
+    return [f"{t['key']}:{t['effect']}" for t in views.dicts(sub(node, "spec").get("taints"))]
+
+
+async def node_health(ctx: Ctx) -> Json:
+    """Every node: ready state, conditions that are not as they should be, taints, allocatable CPU
+    and memory, current usage, and what its pods request. Nodes are shared by the whole cluster."""
+    nodes = await ctx.deps.session.api.list("/api/v1/nodes")
+    usage, unavailable = await _node_usage(ctx)
+    pods = await _all_pods(ctx)
+    requested = _requests_by_node(pods or [])
 
     rows: list[Json] = []
     for node in nodes.items:
@@ -536,17 +554,17 @@ async def node_health(ctx: Ctx) -> Json:
             "name": name,
             "ready": conditions.get("Ready", {}).get("status") == "True",
             "problems": [
-                t for t, c in conditions.items() if t != "Ready" and c.get("status") == "True"
+                t
+                for t, c in conditions.items()
+                if t != "Ready" and c.get("status") == str(not parts_of.is_good(t))
             ],
             "cordoned": bool(sub(node, "spec").get("unschedulable")),
-            "taints": [
-                f"{t['key']}:{t['effect']}" for t in views.dicts(sub(node, "spec").get("taints"))
-            ],
+            "taints": _taints(node),
         }
         for resource in ("cpu", "memory"):
             capacity = parse(node["status"]["allocatable"].get(resource))
             used = parse(usage.get(name, {}).get(resource))
-            asked = requested.get(name, {}).get(resource, Decimal(0)) if note is None else None
+            asked = requested.get(name, {}).get(resource, Decimal(0)) if pods is not None else None
             row[resource] = {
                 "allocatable": FORMAT[resource](capacity),
                 "usage": FORMAT[resource](used),
@@ -554,12 +572,267 @@ async def node_health(ctx: Ctx) -> Json:
                 "requested": FORMAT[resource](asked),
                 "requested_percent": percent(asked, capacity),
             }
-        row["pods"] = int(requested.get(name, {}).get("pods", 0)) if note is None else None
+        row["pods"] = int(requested.get(name, {}).get("pods", 0)) if pods is not None else None
         rows.append(row)
     return {
         "usage_unavailable": unavailable,
-        "requests_unavailable": note,
+        "requests_unavailable": NO_NODE_PODS if pods is None else None,
         **capped(ctx, rows, "nodes"),
+    }
+
+
+@dataclass
+class _Around:
+    """What was read to describe one pod or workload."""
+
+    ctx: Ctx
+    namespace: str | None
+    parts: list[Gathered] = field(default_factory=list[Gathered])
+    not_read: list[str] = field(default_factory=list[str])
+
+    async def read(self, group: str, version: str, resource: str) -> list[Json]:
+        found = await self.ctx.deps.gather(group, version, resource, self.namespace)
+        self.parts.append(found)
+        return found.items
+
+    async def extra(self, group: str, version: str, resource: str) -> list[Json]:
+        """Nice to have: the item is still worth showing when this cannot be read."""
+        try:
+            return await self.read(group, version, resource)
+        except KubeError:
+            self.not_read.append(resource)
+            return []
+
+    async def traffic(self, namespace: str, pod_labels: Json) -> list[Json]:
+        """The Ingresses and Services in front of pods with these labels."""
+        services = await self.extra("", "v1", "services")
+        names = parts_of.selecting(services, namespace, pod_labels)
+        ingresses = await self.extra("networking.k8s.io", "v1", "ingresses") if names else []
+        routes = parts_of.routing(ingresses, namespace, names)
+        found = [("Ingress", routes), ("Service", names)]
+        return [{"kind": kind, "name": parts_of.listed(n)} for kind, n in found if n]
+
+    def result(self, item: Json) -> Json:
+        missing: Json = {"not_read": self.not_read} if self.not_read else {}
+        return {"coverage": coverage(*self.parts), **missing, "item": views.compact(item)}
+
+
+async def describe_item(
+    ctx: Ctx, kind: Literal["Pod", "Workload", "Node"], name: str, namespace: str | None = None
+) -> Json:
+    """Everything about ONE pod, workload ("app") or node, in the parts an InfoPanel takes: status,
+    health, CPU and memory, restarts or replicas, facts, conditions, labels and related objects.
+    Start with this when the question is about one such object. For any other kind use get_resource.
+    It knows only the present, so never conclude from it that something always or never happened.
+
+    Args:
+        kind: Workload is a Deployment, StatefulSet, DaemonSet, Job or CronJob; it finds which.
+        name: The object's name. For a Pod the start of its name or its workload's name also works.
+        namespace: Its namespace, if known. Omit to look in the user's whole scope.
+    """
+    if kind == "Node":
+        return await _describe_node(ctx, name)
+    around = _Around(ctx, ctx.deps.narrow(namespace))
+    return await (_describe_pod if kind == "Pod" else _describe_workload)(around, name)
+
+
+def _choose(found: list[Json], what: str, name: str) -> Json | None:
+    """The only one, or None when the model has to choose between several."""
+    if not found:
+        raise KubeError(NOT_FOUND, f"No {what} called {name!r} where this identity can read")
+    return found[0] if len(found) == 1 else None
+
+
+async def _describe_pod(around: _Around, name: str) -> Json:
+    pods = await around.read("", "v1", "pods")
+    found = (
+        [p for p in pods if views.key(p)[1] == name]
+        or [p for p in pods if views.owner(p)[1] == name]
+        or [p for p in pods if views.key(p)[1].startswith(name)]
+    )
+    pod = _choose(found, "pod", name)
+    if pod is None:
+        rows = [views.pod_row(p) for p in found]
+        shown = capped(around.ctx, rows, "pods")
+        return {"coverage": coverage(*around.parts), "several_match": len(rows), **shown}
+    row, spec, status = views.pod_row(pod), sub(pod, "spec"), sub(pod, "status")
+    where, exact = views.key(pod)
+    usage, unavailable = await _metrics(around.ctx, where)
+    health = parts_of.pod_health(row)
+    owner, owner_name = views.owner(pod)
+    related = await around.traffic(where, sub(views.meta(pod), "labels"))
+    if owner:
+        related.append({"kind": owner, "name": owner_name})
+    related.append({"kind": "Pod", "name": exact, "health": health, "current": True})
+    if node := spec.get("nodeName"):
+        related.append({"kind": "Node", "name": node})
+    stats = parts_of.usage_stats(usage.get((where, exact)), views.pod_resources(spec))
+    return around.result(
+        {
+            "kind": "Pod",
+            "name": exact,
+            "namespace": where,
+            "status": row["status"] if health != "warn" else _not_ready(str(row["status"])),
+            "health": health,
+            "reason": row.get("reason"),
+            "stats": [parts_of.restart_stat(pod), *stats],
+            "usage_unavailable": unavailable,
+            "related": related,
+            "facts": parts_of.facts(
+                image=parts_of.images(spec),
+                started=parts_of.moment(status.get("startTime")),
+                pod_ip=status.get("podIP"),
+                quality_of_service=status.get("qosClass"),
+            ),
+            # A finished pod is not ready, and that is fine.
+            "conditions": [] if health == "done" else parts_of.conditions(pod),
+            "labels": parts_of.labels(pod),
+        }
+    )
+
+
+def _not_ready(status: str) -> str:
+    return "Running, not ready" if status == "Running" else status
+
+
+async def _describe_workload(around: _Around, name: str) -> Json:
+    found: list[Json] = []
+    for kind, group, resource in [*WORKLOADS, ("CronJob", "batch", "cronjobs")]:
+        items = await around.read(group, "v1", resource)
+        found += [{**i, "kind": kind} for i in items if views.key(i)[1] == name]
+    workload = _choose(found, "Deployment, StatefulSet, DaemonSet, Job or CronJob", name)
+    if workload is None:
+        rows = [dict(zip(("namespace", "name"), views.key(w), strict=True)) for w in found]
+        rows = [{"kind": w["kind"], **row} for w, row in zip(found, rows, strict=True)]
+        return {"coverage": coverage(*around.parts), "several_match": len(rows), "rows": rows}
+    kind, where = str(workload["kind"]), views.key(workload)[0]
+    spec, status = sub(workload, "spec"), sub(workload, "status")
+    scheduled = kind == "CronJob"
+    template = sub(sub(sub(spec, "jobTemplate"), "spec") if scheduled else spec, "template")
+    pod_spec = sub(template, "spec")
+
+    pods = [p for p in await around.extra("", "v1", "pods") if views.key(p)[0] == where]
+    pods = [p for p in pods if _belongs(p, kind, name)]
+    usage, unavailable = await _metrics(around.ctx, where)
+    samples = [s for p in pods if (s := usage.get(views.key(p)))]
+    average = (
+        {r: sum((s[r] for s in samples), Decimal(0)) / len(samples) for r in ("cpu", "memory")}
+        if samples
+        else None
+    )
+    related = (
+        []
+        if kind in {"Job", "CronJob"}
+        else await around.traffic(where, sub(sub(template, "metadata"), "labels"))
+    )
+    row: Json = {}
+    if scheduled:
+        state = ("Suspended", "unknown") if spec.get("suspend") else ("Scheduled", "ok")
+        stats: list[Json] = [
+            {"title": "Running now", "value": str(len(status.get("active") or []))}
+        ]
+    else:
+        row = views.workload_row(kind, workload)
+        state = parts_of.workload_state(row)
+        stats = (
+            [{"title": "Failed pods", "value": str(row["failed_pods"])}]
+            if kind == "Job"
+            else [{"title": "Replicas ready", "value": f"{row['ready']}/{row['desired']}"}]
+        )
+    related.append({"kind": kind, "name": name, "health": state[1], "current": True})
+    if len(pods) == 1:
+        health = parts_of.pod_health(views.pod_row(pods[0]))
+        related.append({"kind": "Pod", "name": views.key(pods[0])[1], "health": health})
+    scalers = await around.extra("autoscaling", "v2", "horizontalpodautoscalers")
+    stats += parts_of.usage_stats(average, views.pod_resources(pod_spec), each=len(pods) > 1)
+    unknown = "pods" in around.not_read
+    return around.result(
+        {
+            "kind": kind,
+            "name": name,
+            "namespace": where,
+            "status": state[0],
+            "health": state[1],
+            "reason": row.get("reason"),
+            "stats": stats,
+            "usage_unavailable": unavailable,
+            "related": related,
+            "pods": None if unknown else parts_of.pod_counts([views.pod_row(p) for p in pods]),
+            "facts": parts_of.facts(
+                image=parts_of.images(pod_spec),
+                autoscaler=parts_of.autoscaler(scalers, where, kind, name),
+                schedule=spec.get("schedule"),
+                last_run=parts_of.moment(status.get("lastScheduleTime")),
+                update_strategy=(sub(spec, "strategy") or sub(spec, "updateStrategy")).get("type"),
+                created=parts_of.moment(views.meta(workload).get("creationTimestamp")),
+            ),
+            "conditions": parts_of.conditions(workload),
+            "labels": parts_of.labels(workload),
+        }
+    )
+
+
+def _belongs(pod: Json, kind: str, name: str) -> bool:
+    """`views.owner` names the CronJob for the pods of its Jobs, so a Job is matched by label."""
+    if kind == "Job":
+        return sub(views.meta(pod), "labels").get("batch.kubernetes.io/job-name") == name
+    return views.owner(pod) == (kind, name)
+
+
+async def _describe_node(ctx: Ctx, name: str) -> Json:
+    nodes = await ctx.deps.session.api.list("/api/v1/nodes")
+    found = [n for n in nodes.items if n["metadata"]["name"] == name]
+    node = _choose(found, "node", name)
+    assert node is not None  # names of nodes are unique
+    usage, unavailable = await _node_usage(ctx)
+    everything = await _all_pods(ctx)
+    pods = [p for p in everything or [] if sub(p, "spec").get("nodeName") == name]
+    requested = _requests_by_node(pods).get(name, {})
+    status, info = sub(node, "status"), sub(sub(node, "status"), "nodeInfo")
+    conditions = parts_of.conditions(node)
+    ready = any(c["name"] == "Ready" and c["ok"] for c in conditions)
+    cordoned = bool(sub(node, "spec").get("unschedulable"))
+    stats: list[Json] = []
+    for resource, title in (("cpu", "CPU"), ("memory", "Memory")):
+        stat: Json = {"title": title, "resource": resource}
+        stat["usage"] = FORMAT[resource](parse(usage.get(name, {}).get(resource)))
+        if everything is not None:
+            stat["request"] = FORMAT[resource](requested.get(resource, Decimal(0)))
+        stat["total"] = FORMAT[resource](parse(sub(status, "allocatable").get(resource)))
+        stats.append(stat)
+    if everything is not None:
+        room = f"room for {sub(status, 'allocatable').get('pods')}"
+        active = str(int(requested.get("pods", 0)))
+        stats.append(
+            {"title": "Active pods", "value": active, "notes": [room, "finished ones not counted"]}
+        )
+    words = ("Ready" if ready else "Not ready") + (", cordoned" if cordoned else "")
+    fine = all(c["ok"] for c in conditions) and not cordoned
+    kinds = sub(views.meta(node), "labels")
+    return {
+        "usage_unavailable": unavailable,
+        "pods_unavailable": NO_NODE_PODS if everything is None else None,
+        "item": views.compact(
+            {
+                "kind": "Node",
+                "name": name,
+                "status": words,
+                "health": "bad" if not ready else "ok" if fine else "warn",
+                "stats": stats,
+                "pods": parts_of.pod_counts([views.pod_row(p) for p in pods])
+                if everything is not None
+                else None,
+                "facts": parts_of.facts(
+                    size=kinds.get("node.kubernetes.io/instance-type"),
+                    zone=kinds.get("topology.kubernetes.io/zone"),
+                    kubelet=info.get("kubeletVersion"),
+                    system=info.get("osImage"),
+                    taints=", ".join(_taints(node)) or "none",
+                ),
+                "conditions": conditions,
+                "labels": parts_of.labels(node),
+            }
+        ),
     }
 
 
@@ -811,6 +1084,7 @@ def build_toolset(
             service_endpoints,
             recent_events,
             node_health,
+            describe_item,
             *generic,
             pod_logs,
         ]

@@ -47,3 +47,12 @@ App controls and lists use Inter, even when they show a cluster or namespace nam
 - High information density, calm visual hierarchy.
 - Charts use blue and cyan as primary colours; warm colours (warning, danger) only for alerts.
 - Use glow sparingly, only for active or streaming states.
+
+## Info panel
+
+Answers about one object use `InfoPanel` ([web/src/k8s/InfoPanel.tsx](../web/src/k8s/InfoPanel.tsx)): a frame with a name, status and one-line finding, around blocks that the model picks and orders.
+
+- The app decides colours, never the model. The model can only make a status look worse, not better.
+- Cyan is usage and azure is what was requested. A ring turns red from 90% of the limit.
+- "Not measured" is a dashed ring and `n/a`, never zero.
+- Labels are pills, and long lists fold after six.

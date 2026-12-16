@@ -82,8 +82,21 @@ Text(variant?: "text" | "number", value: string, subtext?: string, subtextVarian
 BoldText(variant?: "text" | "number", value: string, subtext?: string, subtextVariant?: "text" | "number" | "metric", size?: "xs" | "sm" | "md" | "lg") — Emphasized (bold) text line with optional subtext. variant 'number' uses tabular number styling; subtextVariant 'metric' colors a leading +/- subtext green/red.
 IconText(icon: Icon, iconVariant?: "neutral" | "info" | "success" | "warning" | "danger" | "inverted" | "filled" | "soft", iconSize?: "xs" | "s" | "m" | "l" | "xl" | "sm" | "md" | "lg", title: string, subtitle?: string, bold?: boolean, layout?: "horizontal" | "vertical") — An icon badge with a title and optional subtitle, laid out horizontally or vertically. iconVariant sets the badge color.
 
+### Info panel
+InfoPanel(kind: string, name: string, status: string, summary: string, blocks?: (PanelStats | PanelRelated | PanelPods | PanelFacts | PanelConditions | PanelLabels)[], namespace?: string, health?: "ok" | "warn" | "bad" | "done" | "unknown") — A panel about ONE object of any kind: its name, status and a one-line finding, above the blocks that matter for the question. Status and health verbatim from the tool result.
+PanelStats(stats?: {title: string, value?: string, notes?: string[], resource?: "cpu" | "memory", usage?: string, request?: string, limit?: string, total?: string}[]) — Two to four big numbers. With `resource` it is a ring of usage and request against the limit (or a node's total): pass the quantities verbatim, and usage null when not measured. Otherwise `value` is the number, such as "54" or "1/3", with short notes. Colours are automatic.
+PanelRelated(items?: {kind: string, name: string, health?: "ok" | "warn" | "bad" | "done" | "unknown", current?: boolean}[], title?: string) — The chain of objects around the item, in the order of the tool result, such as Ingress, Service, Deployment, Pod, Node. `current` marks the item itself. The user can click the others.
+PanelPods(pods: {failing?: number, not_ready?: number, ready?: number, completed?: number, problems?: {name: string, namespace?: string, status?: string, ready?: boolean, reason?: string}[]}, title?: string) — Every pod of a node or workload as one coloured cell, from the counts in `pods` of the tool result, with the pods in trouble named below. Never count or list healthy pods yourself.
+PanelFacts(facts?: {name: string, value: string}[]) — Short facts side by side, such as image, node, IP or schedule. Values verbatim.
+PanelConditions(conditions?: {name: string, ok?: boolean, reason?: string}[]) — The item's conditions as ticks and crosses, with the reason of those that are not ok. Pass `ok` exactly as the tool gives it: it already knows which conditions are good when true.
+PanelLabels(labels?: string[]) — The item's labels as pills, each "key=value" as the tool gives it. Pass all of them: long lists fold.
+- describe_item returns an `item` whose parts fit these blocks: copy `stats`, `related`, `pods`, `facts`, `conditions` and `labels` into them. Leave out a block whose part is absent.
+- Usual order for a pod or workload: stats, related, pods (when there are several), facts, conditions, labels. For a node: stats, pods, facts, conditions, labels.
+- Adapt it to the question: put what it asks about first, choose the stats and facts that bear on it, add one from another tool, and drop blocks that do not help. A general question gets all of them.
+- For a kind that describe_item does not know, such as a Service or a PersistentVolumeClaim, fill the same blocks from get_resource. Pass a condition only when you are sure whether it is ok.
+
 ### Other
-Card(children: (TextContent | CardHeader | Callout | CodeBlock | Separator | HorizontalBarChart | PieChart | SingleStackedBarChart | AreaChart | BarChart | LineChart | Table | TagBlock | InlineHeader | EntityList | SnippetCardBlock | ListBlock | FollowUpBlock | SectionBlock | Tabs | PodGrid | ResourceAllocation)[], sources?: {url?: string, title: string, sourceName: string}[]) — Vertical container for all content in a chat response. Children stack top to bottom automatically. Optional sources ([{ title, sourceName, url }]) render as a Sources strip at the bottom and back inline [n] citations in TextContent.
+Card(children: (TextContent | CardHeader | Callout | CodeBlock | Separator | HorizontalBarChart | PieChart | SingleStackedBarChart | AreaChart | BarChart | LineChart | Table | TagBlock | InlineHeader | EntityList | SnippetCardBlock | ListBlock | FollowUpBlock | SectionBlock | Tabs | PodGrid | ResourceAllocation | InfoPanel)[], sources?: {url?: string, title: string, sourceName: string}[]) — Vertical container for all content in a chat response. Children stack top to bottom automatically. Optional sources ([{ title, sourceName, url }]) render as a Sources strip at the bottom and back inline [n] citations in TextContent.
 PodGrid(pods?: {name: string, status: string, ready?: boolean, restarts?: number, reason?: string, owner?: string, namespace?: string, node?: string}[], title?: string) — Grid of pod tiles coloured by health (ready, not ready, failing, completed), grouped by owner workload. Use for replica health and pod status questions. Pass every pod from the tool result with its real status string (e.g. Running, Pending, CrashLoopBackOff), ready flag, restarts, reason, owner workload, and namespace when several are shown; never invent pods.
 ResourceAllocation(resource: "cpu" | "memory", rows?: {name: string, request?: string, limit?: string, usage?: string, replicas?: number}[], title?: string) — Per-workload bars of resource requests, limits and current usage for ONE resource (cpu or memory). Pass quantities exactly as Kubernetes reports them (e.g. "250m", "0.5", "256Mi", "0.5Gi"); the component parses units and adds up the rows shown. Set usage to null when it was not measured (never 0), and leave out an absent request or limit. Set replicas so totals multiply per-pod requests. Use two ResourceAllocation components for CPU and memory.
 
@@ -117,6 +130,19 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 Always write the root = Card(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+One object and why it fails, so what explains that comes first:
+
+root = Card([panel, logs, followUps])
+panel = InfoPanel("Pod", "cart-7d9-x1", "CrashLoopBackOff", "It runs out of memory within a minute of starting.", [stats, facts, related, conditions, labels], "shop", "bad")
+stats = PanelStats([{title: "Restarts", value: "12", notes: ["last exit 137 (OOMKilled)", "2026-01-05 09:14 UTC"]}, {title: "Memory", resource: "memory", usage: null, request: "128Mi", limit: "256Mi"}])
+facts = PanelFacts([{name: "Image", value: "cart:2.1"}, {name: "Started", value: "2026-01-05 08:02 UTC"}])
+related = PanelRelated([{kind: "Service", name: "cart"}, {kind: "Deployment", name: "cart"}, {kind: "Pod", name: "cart-7d9-x1", health: "bad", current: true}, {kind: "Node", name: "pool-a1"}])
+conditions = PanelConditions([{name: "Ready", ok: false, reason: "ContainersNotReady: containers with unready status: [main]"}, {name: "Scheduled", ok: true}])
+labels = PanelLabels(["app=cart", "pod-template-hash=7d9"])
+logs = CodeBlock("text", "loading the catalogue")
+followUps = FollowUpBlock([f1])
+f1 = FollowUpItem("How did the memory of cart change in the last hour?")
 
 Workload health with partial access:
 
@@ -158,7 +184,8 @@ Before finishing, walk your output and verify:
 
 - Show only values from tool results. When a value is missing, say so; never estimate it.
 - Every program is a single Card. It is the only layout container.
-- Start the first Card with a CardHeader that states the finding, not the topic.
+- A question about one pod, workload, node or other object: InfoPanel, first in the Card. Its summary states the finding, so it replaces the CardHeader. Below it goes only what it cannot hold, such as logs, a chart, a Callout or a short explanation. Never repeat what the panel shows.
+- Any other answer starts with a CardHeader that states the finding, not the topic.
 - Pod or replica health: PodGrid, with status strings verbatim from the tool result. Pass namespace when the scope is every namespace. For more than 40 pods show the problem pods and state the counts.
 - Requests, limits or usage of workloads or pods: ResourceAllocation, one per resource, with the tool's quantities verbatim. Never convert units or add quantities up yourself. Before you write that everything has headroom, check every usage_percent_of_limit.
 - Other comparisons: Table. Charts only for plain numbers that a tool returned; use HorizontalBarChart for long names. Never chart a value the tool did not measure.
