@@ -71,8 +71,13 @@ Nothing is exposed outside the cluster. KubeScryer queries it through the API se
 kubeconfigs above say where it is (`platform/prometheus-operated:9090`). The readonly and scoped
 identities may send GET requests to that one service. Prometheus has no access control of its own,
 so **the scoped token could be used to read metrics of `restricted`**; KubeScryer itself only asks
-about namespaces the identity can read. Not yet run on DOKS: validated with `terraform validate`
-and `helm template` only.
+about namespaces the identity can read.
+
+First run on DOKS on 16 December 2026: `demo up` took 13.2 minutes, and Prometheus used about 150
+MiB after 15 minutes. `dev/validate_history.py` compares history with the cluster itself, and all 36
+checks passed (`evidence/history-check.txt`): the scoped identity never saw `restricted`, every shop
+deployment was found under its own name, and the restarts of `crashloop` matched its pod. Destroying
+a cluster that has Prometheus is not tested yet.
 
 Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that
 gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty

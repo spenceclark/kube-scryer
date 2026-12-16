@@ -166,7 +166,7 @@ def test_the_window_is_bounded(minutes: int) -> None:
     span = window(minutes, NOW)
     assert span.points <= MAX_POINTS + 1
     assert span.step >= 60
-    assert 0 <= NOW.timestamp() - span.times[-1] < span.step
+    assert 0 <= NOW.timestamp() - span.times[-1] < 60  # a long period must not hide the last hour
 
 
 def test_the_prometheus_address_survives_registration(tmp_path: Path) -> None:

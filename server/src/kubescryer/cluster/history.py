@@ -60,13 +60,14 @@ def _memory(where: str, step: int) -> str:
 
 def _restarts(where: str, step: int) -> str:
     # The difference between two readings, not increase(): that misses a restart that falls between
-    # the last sample of one interval and the first of the next. A new pod counts from its first
-    # reading, so restarts from before Prometheus started are never shown as new.
+    # the last sample of one interval and the first of the next. A pod with no earlier reading
+    # counts from its first one, so restarts from before Prometheus started are never shown as new.
     metric = f"kube_pod_container_status_restarts_total{{{where}}}"
     by = "max by (namespace, pod, container)"
     now = f"{by} (last_over_time({metric}[{step}s]))"
     before = f"{by} (last_over_time({metric}[{max(step, 600)}s] offset {step}s))"
-    return f"sum by (namespace, pod) (clamp_min({now} - {before}, 0) or 0 * {now})"
+    first = f"{by} (min_over_time({metric}[{step}s]))"
+    return f"sum by (namespace, pod) (clamp_min({now} - {before}, 0) or ({now} - {first}))"
 
 
 def _replicas(kind: str, metric: str) -> Query:
@@ -142,11 +143,11 @@ class Window:
 
 
 def window(minutes: int, now: datetime) -> Window:
-    """A grid of at most MAX_POINTS + 1 times that ends at the last whole step."""
+    """At most MAX_POINTS + 1 times, ending this minute: the latest samples matter most."""
     seconds = max(MIN_MINUTES, min(minutes, MAX_MINUTES)) * 60
     step = max(MIN_STEP, math.ceil(seconds / MAX_POINTS / 60) * 60)
     count = seconds // step
-    end = int(now.timestamp()) // step * step
+    end = int(now.timestamp()) // 60 * 60
     return Window(end - count * step, step, count + 1)
 
 

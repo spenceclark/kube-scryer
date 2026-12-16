@@ -1,0 +1,36 @@
+ok   Prometheus itself does know about restricted
+ok   readonly: cpu by workload: 41 series, 3,934 characters
+ok   readonly: cpu by pod: 80 series, 4,281 characters
+ok   readonly: cpu by namespace: 7 series, 2,826 characters
+ok   readonly: memory by workload: 43 series, 3,934 characters
+ok   readonly: memory by pod: 85 series, 4,300 characters
+ok   readonly: memory by namespace: 7 series, 2,848 characters
+ok   readonly: restarts by workload: 52 series, 3,482 characters
+ok   readonly: restarts by pod: 105 series, 3,941 characters
+ok   readonly: restarts by namespace: 7 series, 2,462 characters
+ok   readonly: available_replicas by workload: 49 series, 3,692 characters
+ok   readonly: available_replicas by pod: 49 series, 3,692 characters
+ok   readonly: available_replicas by namespace: 49 series, 3,692 characters
+ok   scoped: cpu by workload: 40 series, 3,934 characters
+ok   scoped: cpu by pod: 79 series, 4,281 characters
+ok   scoped: cpu by namespace: 6 series, 2,519 characters
+ok   scoped: memory by workload: 42 series, 3,934 characters
+ok   scoped: memory by pod: 84 series, 4,300 characters
+ok   scoped: memory by namespace: 6 series, 2,541 characters
+ok   scoped: restarts by workload: 51 series, 3,482 characters
+ok   scoped: restarts by pod: 104 series, 3,941 characters
+ok   scoped: restarts by namespace: 6 series, 2,219 characters
+ok   scoped: available_replicas by workload: 48 series, 3,692 characters
+ok   scoped: available_replicas by pod: 48 series, 3,692 characters
+ok   scoped: available_replicas by namespace: 48 series, 3,692 characters
+ok   readonly sees restricted
+ok   scoped never sees restricted: cpu
+ok   scoped never sees restricted: memory
+ok   scoped never sees restricted: restarts
+ok   scoped never sees restricted: available_replicas
+ok   restricted is a reported gap
+ok   looked up all 16 shop deployments by name
+ok   latest replicas match kubectl (history, now): all
+ok   crashloop restarts: 7 in history, 7 on the pod
+ok   scoped POST gives 403
+ok   scoped GET gives 200
