@@ -47,6 +47,10 @@ class LocalOnlyMiddleware:
                 out["Content-Security-Policy"] = CSP
                 out["X-Content-Type-Options"] = "nosniff"
                 out["Referrer-Policy"] = "no-referrer"
+                if out.get("content-type", "").startswith("text/html"):
+                    # Without this, browsers may keep showing the page of an older build, and
+                    # its cookie from a server that has since restarted.
+                    out["Cache-Control"] = "no-cache"
                 if not scope["path"].startswith("/api/"):
                     out.append(
                         "Set-Cookie",

@@ -100,10 +100,13 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-setup pre { padding: 12px 14px; overflow-x: auto; font-size: var(--ks-text-sm); background: var(--ks-surface); border: 1px solid var(--ks-border); border-radius: var(--ks-radius-sm); }
 
 /* Keep the header usable when the window is narrow. */
-.openui-agent-thread-header.openui-agent-thread-header { background: var(--openui-foreground); }
+/* The stock header floats over the conversation. Give it its own row, so answers stop at its edge. */
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel.openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) > .openui-agent-thread-header { position: relative; flex-shrink: 0; z-index: 3; background: var(--openui-foreground); border-bottom: 1px solid var(--ks-border); }
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel.openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)):has(> .openui-agent-thread-header) { --openui-agent-floating-top: 0px; }
 @media (max-width: 1280px) {
-  .openui-agent-thread-header.openui-agent-thread-header { display: flex; justify-content: space-between; }
-  .openui-agent-thread-header__center { position: absolute; top: 44px; left: 10px; }
+  .openui-agent-thread-header.openui-agent-thread-header { display: flex; flex-wrap: wrap; gap: 6px 12px; height: auto; justify-content: space-between; }
+  .openui-agent-thread-header__center.openui-agent-thread-header__center { order: 3; flex: 0 0 100%; justify-content: flex-start; }
+  .openui-agent-thread-header__center:empty { display: none; }
   .ks-scope select { max-width: 148px; }
   .ks-actions select { max-width: 116px; }
   .ks-scope, .ks-actions { gap: 4px; }

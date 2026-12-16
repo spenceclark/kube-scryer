@@ -2,6 +2,8 @@
 
 import asyncio
 from collections.abc import AsyncIterator
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -197,6 +199,16 @@ async def test_other_sites_are_refused(app: FastAPI) -> None:
         rebound = {"Host": "evil.example:8765"}
         assert (await c.get("/api/meta", headers=rebound)).status_code == 403
     assert LocalOnlyMiddleware(app, 1).token != LocalOnlyMiddleware(app, 1).token
+
+
+async def test_browsers_check_for_a_newer_page(tmp_path: Path, settings: Settings) -> None:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    app = create_app(replace(settings, web_dist=dist))
+    transport = httpx.ASGITransport(app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8765") as c:
+        assert (await c.get("/")).headers["cache-control"] == "no-cache"
 
 
 async def test_failed_run_still_counts_what_it_spent(
