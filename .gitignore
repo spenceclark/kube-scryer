@@ -13,6 +13,9 @@ pnpm-debug.log*
 .eslintcache
 coverage/
 
+# The built web app, which ships inside the Python package
+server/src/kubescryer/web/
+
 # ---------- Python ----------
 __pycache__/
 *.py[cod]

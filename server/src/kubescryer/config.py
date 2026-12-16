@@ -9,7 +9,7 @@ from pathlib import Path
 
 from kubescryer.inspector.records import Limits
 
-REPO = Path(__file__).resolve().parents[3]
+WEB = Path(__file__).resolve().parent / "web"  # built by `npm run build`, not in git
 MCP_SERVER = "kubernetes-mcp-server.exe" if os.name == "nt" else "kubernetes-mcp-server"
 
 
@@ -30,7 +30,7 @@ class Settings:
     model: str = field(
         default_factory=lambda: os.environ.get("KS_MODEL", "anthropic:claude-sonnet-5")
     )
-    web_dist: Path = field(default_factory=lambda: _env_path("KS_WEB_DIST", REPO / "web" / "dist"))
+    web_dist: Path = field(default_factory=lambda: _env_path("KS_WEB_DIST", WEB))
     mcp_binary: Path = field(
         default_factory=lambda: _env_path(
             "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / MCP_SERVER

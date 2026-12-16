@@ -32,6 +32,15 @@ GitHub runs the same checks on every pull request.
 
 Two rules hold for every change: KubeScryer never changes anything in a cluster, and Secret values never reach the model, the disk or the screen.
 
+## Releases
+
+[`release.yml`](.github/workflows/release.yml) builds the web app into the Python package, tests a clean install on Windows, macOS and Linux, and publishes it with Trusted Publishing.
+
+- **Trial:** choose "Run workflow" on the Release workflow in GitHub Actions. It publishes a development version, such as `0.1.0.dev7`, to TestPyPI.
+- **Release:** set the version with `uv version` in `server/`, commit it, and push a matching tag such as `v0.1.0`. It goes to PyPI, where a version can never be uploaded twice.
+
+The description on PyPI is [`server/README.md`](server/README.md), so update it together with the main README.
+
 ## A local test cluster
 
 `dev/kind-up.sh` starts a free local cluster with healthy and deliberately broken workloads, and writes kubeconfigs for it to `dev/.local/`. It needs Bash, Docker, [kind](https://kind.sigs.k8s.io/), `kubectl` and Helm. `PROMETHEUS=0` leaves out Prometheus, and with it the need for Helm. From the repository root:

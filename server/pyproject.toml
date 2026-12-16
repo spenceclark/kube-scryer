@@ -2,8 +2,20 @@
 name = "kubescryer"
 version = "0.1.0"
 description = "Local, read-only Kubernetes explorer: ask a question, get an interactive visual answer."
+readme = "README.md"
 requires-python = ">=3.14"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Spencer Clark" }]
+keywords = ["kubernetes", "llm", "observability"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Systems Administration",
+]
 dependencies = [
     "fastapi>=0.168.1",
     "genai-prices>=0.3.0",
@@ -14,6 +26,10 @@ dependencies = [
     "pyyaml>=6.0.5",
     "uvicorn>=0.57.0",
 ]
+
+[project.urls]
+Source = "https://github.com/spenceclark/kube-scryer"
+Issues = "https://github.com/spenceclark/kube-scryer/issues"
 
 [project.scripts]
 kubescryer = "kubescryer.cli:main"

@@ -113,7 +113,7 @@ The [model benchmark](docs/model-benchmark.md) compares eleven models on the sam
 | `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
 | `KS_PORT` | `8765` | Port |
 | `KS_MCP_BIN` | `~/.kubescryer/bin/kubernetes-mcp-server` (`.exe` on Windows) | Kubernetes MCP server |
-| `KS_WEB_DIST` | `web/dist` | The built web app |
+| `KS_WEB_DIST` | inside the Python package | The built web app |
 | `KS_OTLP_ENDPOINT` | none | Where to send traces while the inspector is on, such as `http://127.0.0.1:4318/v1/traces`. They hold sizes, times and tokens, no content. |
 
 ## Security and privacy
