@@ -9,9 +9,11 @@ from typing import Any
 import httpx
 import pytest
 from fastapi import FastAPI
+from kubescryer.agent import safe_message
 from kubescryer.api import Backend, create_app
 from kubescryer.config import Settings
 from kubescryer.security import LocalOnlyMiddleware
+from pydantic_ai.exceptions import ContentFilterError
 from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
 
@@ -142,6 +144,12 @@ async def test_failure_is_stored_with_a_safe_message(
         "/api/chat", json=ask_body(tid, ("u2", "user", "Again")), headers=SCOPE
     )
     assert sse_events(again.text)[-1]["type"] == "RUN_FINISHED"
+
+
+def test_a_refusal_by_the_provider_is_named_as_one() -> None:
+    message = safe_message(ContentFilterError("Content filter triggered", body="private"))
+    assert "safety filter" in message
+    assert "private" not in message
 
 
 async def test_cancel_keeps_the_partial_answer(

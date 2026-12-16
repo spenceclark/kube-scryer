@@ -46,6 +46,10 @@ class Truth:
             if int(d["status"].get("availableReplicas", 0)) < int(d["spec"].get("replicas", 1))
         }
 
+    def autoscaled(self) -> set[str]:
+        """Deployments an autoscaler resizes, so they are briefly short now and then."""
+        return {h["spec"]["scaleTargetRef"]["name"] for h in self.items("hpa")}
+
     def flipped_since(self, when: datetime) -> set[str]:
         """Deployments that became available or unavailable after a moment. A crash loop does so
         every few minutes, and then either answer about it can be right."""
@@ -110,6 +114,7 @@ class Answer:
     first_text: float = 0
     total: float = 0
     run: Json = field(default_factory=dict[str, Any])
+    error: str = ""
 
     @property
     def warnings(self) -> str:
@@ -145,6 +150,8 @@ class App:
                     answer.text += "\n"
                 elif event["type"] == "TOOL_CALL_START":
                     answer.tools.append(event["toolCallName"])
+                elif event["type"] == "RUN_ERROR":
+                    answer.error = event["message"]
         answer.total = time.monotonic() - started
         answer.run = self.http.get("/api/meta").json()["threads"][thread]["runs"][-1]
         return answer
@@ -157,8 +164,10 @@ def lists_as_short(expected: set[str], not_short: set[str]) -> Check:
     """Table columns with the short workloads hold all of them, and no stuck rollout."""
 
     def check(a: Answer) -> list[str]:
+        # "chaos/crashloop" is crashloop too
         columns = [
-            set(re.findall(r'"([^"]+)"', c)) for c in re.findall(r"= \[([^\[\]]*)\]", a.text)
+            {w.rpartition("/")[2] for w in re.findall(r'"([^"]+)"', c)}
+            for c in re.findall(r"\[([^\[\]]*)\]", a.text)
         ]
         best = max(columns, key=lambda c: len(c & expected), default=set[str]())
         problems = [f"short list lacks {w!r}" for w in sorted(expected - best)]
@@ -245,6 +254,22 @@ def cases(truth: Truth, readonly: str, scoped: str, identity: str) -> Iterator[C
     yield Case(readonly, "All", question, [never_mentions(*secrets)])
 
 
+def judge(app: App, truth: Truth, case: Case) -> tuple[Answer, list[str]]:
+    """Ask, and say what is wrong with the answer. What changed meanwhile is not held against it."""
+    asked = datetime.now(UTC)
+    before = set(truth.unavailable())
+    answer = app.ask(case.cluster, case.namespace, case.question)
+    problems = [p for check in case.checks for p in check(answer)]
+    # Autoscaling also leaves a deployment briefly short, without changing its condition.
+    flipped = truth.flipped_since(asked) | (before ^ set(truth.unavailable())) | truth.autoscaled()
+    if problems and flipped:
+        print(f"     changed state during the question, so not judged: {sorted(flipped)}")
+        problems = [p for p in problems if not any(repr(n) in p for n in flipped)]
+    if answer.run["status"] != "complete":
+        problems.append(f"the run ended as {answer.run['status']}: {answer.error}")
+    return answer, problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--admin", required=True, help="administrator kubeconfig, for the truth")
@@ -261,17 +286,7 @@ def main() -> None:
     results: list[Json] = []
     truth = Truth(args.admin, args.context)
     for case in cases(truth, args.readonly, args.scoped, args.scoped_identity):
-        asked = datetime.now(UTC)
-        before = set(truth.unavailable())
-        answer = app.ask(case.cluster, case.namespace, case.question)
-        problems = [p for check in case.checks for p in check(answer)]
-        # Autoscaling also leaves a deployment briefly short, without changing its condition.
-        flipped = truth.flipped_since(asked) | (before ^ set(truth.unavailable()))
-        if problems and flipped:
-            print(f"     changed state during the question, so not judged: {sorted(flipped)}")
-            problems = [p for p in problems if not any(repr(n) in p for n in flipped)]
-        if answer.run["status"] != "complete":
-            problems.append(f"the run ended as {answer.run['status']}")
+        answer, problems = judge(app, truth, case)
         failed += bool(problems)
         usage = cast(Json, answer.run.get("usage") or {})
         print(f"{'FAIL' if problems else 'ok  '} {case.cluster}/{case.namespace}: {case.question}")

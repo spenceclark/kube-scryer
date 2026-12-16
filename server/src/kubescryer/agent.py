@@ -8,6 +8,7 @@ from typing import Any, cast
 from ag_ui.core import BaseEvent, RunAgentInput, RunErrorEvent
 from pydantic_ai import Agent
 from pydantic_ai.exceptions import (
+    ContentFilterError,
     ModelAPIError,
     ModelContextWindowExceededError,
     ModelHTTPError,
@@ -95,17 +96,28 @@ def _provider_message(status: int) -> str:
 
 def safe_message(error: BaseException) -> str:
     """What the browser may see. Exception text can hold URLs, paths or request details."""
-    if isinstance(error, TimeoutError):
-        return "The investigation took too long and was stopped."
-    if isinstance(error, UsageLimitExceeded):
-        return "The investigation needed too many steps and was stopped. Try a narrower question."
-    if isinstance(error, ModelContextWindowExceededError):
-        return "This chat is too large for the model. Start a new one or ask a narrower question."
-    if isinstance(error, ModelHTTPError):
-        return _provider_message(error.status_code)
-    if isinstance(error, ModelAPIError):
-        return "The model provider could not be reached. Check the endpoint in Settings."
-    return "Something unexpected failed. The server log has the details."
+    match error:
+        case TimeoutError():
+            text = "The investigation took too long and was stopped."
+        case UsageLimitExceeded():
+            text = (
+                "The investigation needed too many steps and was stopped. Try a narrower question."
+            )
+        case ContentFilterError():
+            text = (
+                "The model's safety filter refused this question. Rephrase it or try another model."
+            )
+        case ModelContextWindowExceededError():
+            text = (
+                "This chat is too large for the model. Start a new one or ask a narrower question."
+            )
+        case ModelHTTPError():
+            text = _provider_message(error.status_code)
+        case ModelAPIError():
+            text = "The model provider could not be reached. Check the endpoint in Settings."
+        case _:
+            text = "Something unexpected failed. The server log has the details."
+    return text
 
 
 @dataclass
