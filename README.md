@@ -9,9 +9,9 @@ Ask a question about your Kubernetes cluster in plain language, and get an inter
 KubeScryer runs on your own computer and is read-only. A language model of your choice decides what to look up and how to show it. Your cluster's RBAC decides what it can see, and Secret values are always hidden.
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="KubeScryer answering the question: What is wrong with checkout? An info panel shows restarts, CPU and memory, the Ingress and Service in front of the Deployment, and one failing pod of eight." width="820">
+  <a href="https://youtu.be/NVq-_pUykJY"><img src="assets/demo-video.png" alt="Watch the KubeScryer demo video on YouTube. The still shows the info panel of a Deployment with its replicas, CPU, memory and related objects." width="820"></a>
 </p>
-<p align="center"><em>The app with sample data and a scripted answer.</em></p>
+<p align="center"><em><a href="https://youtu.be/NVq-_pUykJY">Watch the demo</a> (75 seconds, on YouTube).</em></p>
 
 Questions you can ask:
 
@@ -20,6 +20,11 @@ Questions you can ask:
 - Which pods are close to their memory limit?
 - Does every Ingress route to a Service that exists?
 - How did memory use in `shop` change over the last day? (needs Prometheus)
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="KubeScryer answering the question: What is wrong with checkout? An info panel shows restarts, CPU and memory, the Ingress and Service in front of the Deployment, and one failing pod of eight." width="820">
+</p>
+<p align="center"><em>The app with sample data and a scripted answer.</em></p>
 
 KubeScryer is at an early stage (version 0.1.0) and is installed from source.
 

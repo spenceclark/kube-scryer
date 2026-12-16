@@ -51,7 +51,7 @@ Not in the app: a topology map, an event timeline and a log viewer. B covers the
 
 ## Shot list
 
-Second cut: 75 seconds, 1920 x 1080 at 60 frames a second, with music. The footage sits in a window under the caption, so a caption never covers the app.
+The video is on [YouTube](https://youtu.be/NVq-_pUykJY): 75 seconds, 1920 x 1080 at 60 frames a second, with music. The footage sits in a window under the caption, so a caption never covers the app.
 
 The cut is on a grid of 128 beats of 0.585 seconds (about 102.6 beats a minute). Every scene starts on a bar.
 
