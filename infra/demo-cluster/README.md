@@ -21,13 +21,8 @@ printed):
   `AWS_SECRET_ACCESS_KEY`.
 
 Each is taken from the environment first, then from an env file: `--env-file PATH`,
-`$DEMO_ENV_FILE`, or `infra/demo-cluster/.env` (gitignored). Only those three names are read from
-the file. TerraFormTally's `.env` has all three (`DIGITALOCEAN_TOKEN` is not in the Windows
-environment on Spencer's machine; `doctl` uses its own stored login):
-
-```powershell
-$env:DEMO_ENV_FILE = 'E:\Code\TerraFormTally\.env'
-```
+`$DEMO_ENV_FILE`, or `infra/demo-cluster/.env` (gitignored, and the usual place). Only those three
+names are read from the file.
 
 ```powershell
 uv run demo up
@@ -271,8 +266,6 @@ The real risk to the bill is a forgotten cluster or an orphaned volume; `demo do
   and the cluster destroy follows within a minute, so it was never observed), scaling `valkey` to 4 to see the Pending pod (it would drift from the YAML),
   turning `enable_chaos` and `enable_metrics_server` off, and re-validating spike 4 against this
   cluster.
-- **`DIGITALOCEAN_TOKEN` is not in the Windows environment** on the build machine, despite the
-  brief; `demo` reads it, with the Spaces pair, from `$DEMO_ENV_FILE`.
 - **ingress-nginx**: as far as I know the upstream project announced its retirement (best-effort
   maintenance ending in 2026); I did not re-check its status for this build. Chart 4.15.1 works
   and is fine for a disposable demo, but check before relying on it longer term.
