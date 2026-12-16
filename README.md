@@ -137,3 +137,5 @@ KubeScryer grew out of a [design document](docs/kubescryer-design-and-spikes.md)
 ## Licence
 
 [Apache License 2.0](LICENSE).
+
+Kubernetes® is a registered trademark of The Linux Foundation. KubeScryer is an independent project, and is not affiliated with or endorsed by The Linux Foundation or the Kubernetes project.

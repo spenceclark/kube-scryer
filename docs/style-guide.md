@@ -1,6 +1,6 @@
 # KubeScryer style guide
 
-Source image: [assets/style-guide.png](../assets/style-guide.png). Tokens: [design/tokens.css](../design/tokens.css) and [design/tokens.json](../design/tokens.json).
+Tokens: [design/tokens.css](../design/tokens.css) and [design/tokens.json](../design/tokens.json).
 
 ## Logos
 
@@ -8,6 +8,8 @@ Source image: [assets/style-guide.png](../assets/style-guide.png). Tokens: [desi
 |---|---|
 | [assets/logo.png](../assets/logo.png) | Full logo with wordmark: README, about screens, large empty states |
 | [assets/logo-mark.png](../assets/logo-mark.png) | Compact mark on a transparent background: favicon, app header, sidebar, small spaces |
+
+Do not put the Kubernetes wheel in KubeScryer's logos or artwork: it is a trademark of The Linux Foundation, whose [guidelines](https://www.linuxfoundation.org/legal/trademark-usage) do not allow that.
 
 ## Colour palette
 
