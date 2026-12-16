@@ -124,6 +124,8 @@ The [model benchmark](docs/model-benchmark.md) compares eleven models on the sam
 
 Answers come from a language model and can be wrong. Check anything important before you act on it.
 
+To report a security problem, see [SECURITY.md](SECURITY.md). Please do not open a public issue for it.
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the checks and how to get a free local test cluster. Planned enhancements are [GitHub issues](https://github.com/spenceclark/kube-scryer/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
