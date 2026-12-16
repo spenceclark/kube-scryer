@@ -4,8 +4,8 @@
     python manifests.py objects   workloads, services, custom resources and extra read access
     python manifests.py update    a later BackupPlan type with a new status field, and its data
 
-Nothing here is real. Text starting with CANARY- stands in for a credential or private value: it
-sits in places the model must never be sent, and the tests search for it.
+Nothing here is real. Text starting with CANARY- stands in for a private value, and the comparison
+counts which ones are sent. Only the one in a Secret must never be.
 """
 
 import argparse

@@ -26,6 +26,8 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.toolsets import AbstractToolset
 from pydantic_ai.usage import RunUsage
 
+# Not the ConfigMap with the cluster's certificate, which every namespace also has.
+OURS = "metadata.name=settings"
 type Json = dict[str, Any]
 type Build = Callable[[], AbstractToolset[RunDeps]]
 
@@ -127,7 +129,7 @@ async def refusals() -> list[Json]:
         {"kind": "Gateway", "fields": ["spec.address"]},
         {"kind": "Gateway", "api_version": "mesh.example.test/v1", "fields": ["spec.address"]},
         {"kind": "Secret", "fields": ["data"]},
-        {"kind": "ConfigMap", "fields": ["data"]},
+        {"kind": "ConfigMap", "namespace": "shop", "fields": ["data"], "field_selector": OURS},
         {"kind": "Widget", "fields": ["spec", "metadata.annotations"]},
         {"kind": "Deployment", "fields": ["spec.template.spec.containers[].env"]},
     ]

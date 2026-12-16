@@ -165,13 +165,16 @@ async def test_cluster_scoped_kinds(cluster: FieldCluster, deps: RunDeps) -> Non
     assert refused["status"] == 403
 
 
-# What must not leave -----------------------------------------------------------------------
+# What may be seen --------------------------------------------------------------------------
 
-KINDS = ["Pod", "Widget", "ConfigMap", "Deployment", "Node"]
-PARENTS = ["metadata", "spec", "status", "data"]
+KINDS = ["Pod", "Widget", "ConfigMap", "Deployment", "Node", "Secret"]
+PARENTS = ["metadata", "spec", "status", "data", "stringData", "type"]
 
 
-async def test_choosing_a_parent_never_brings_a_forbidden_child(deps: RunDeps) -> None:
+async def test_choosing_a_parent_never_brings_a_secret_value(
+    cluster: FieldCluster, deps: RunDeps
+) -> None:
+    cluster.reads_secrets = True
     for kind, parent in product(KINDS, PARENTS):
         deps.lookups = 0
         result = await call(deps, "list_resources", kind=kind, fields=[parent])
@@ -179,67 +182,86 @@ async def test_choosing_a_parent_never_brings_a_forbidden_child(deps: RunDeps) -
         assert "CANARY" not in json.dumps([result, described, deps.warnings]), (kind, parent)
 
 
-@pytest.mark.parametrize(
-    ("kind", "field"),
-    [
-        ("Pod", "metadata.annotations"),
-        ("Pod", 'metadata.annotations["note"]'),
-        ("Pod", "metadata.managedFields"),
-        ("Pod", "metadata.managedFields[].manager"),
-        ("Pod", "spec.containers[].env[].value"),
-        ("Pod", "spec.containers[].livenessProbe.httpGet.httpHeaders[].value"),
-        ("Pod", "status.containerStatuses[].lastState.terminated.message"),
-        ("ConfigMap", "data"),
-        ("ConfigMap", 'data["motd"]'),
-        ("Widget", "spec.config"),
-        ("Widget", "spec.config.deep"),
-        ("Widget", "spec.options"),
-        ("Widget", "spec.apiKey"),
-        ("Widget", "spec.loop"),
-        ("Widget", "spec.remote.x"),
-        ("Widget", "spec.half.other"),
-    ],
-)
-async def test_forbidden_fields_are_refused_with_a_reason(
-    deps: RunDeps, kind: str, field: str
-) -> None:
-    alone = await call(deps, "list_resources", kind=kind, fields=[field])
-    assert alone["status"] == 400
-    assert "None of these fields may be shown" in alone["error"]
-    mixed = await call(deps, "list_resources", kind=kind, fields=[field, "metadata.labels"])
-    assert mixed["not_shown"]
-    assert "CANARY" not in json.dumps([alone, mixed])
-
-
-async def test_what_is_left_of_a_parent_is_still_useful(deps: RunDeps) -> None:
-    result = await call(deps, "list_resources", kind="Widget", fields=["spec"])
-    assert result["items"][0]["spec"] == {
-        "size": 0,
-        "enabled": False,
-        "note": None,
-        "tags": [],
-        "secretName": "w1-tls",
-        "half": {"known": "yes"},
-    }
-    args = await call(deps, "list_resources", kind="Pod", fields=["spec.containers[].args"])
-    assert args["items"][0]["spec"]["containers"][0] == {"args": ["--password=[redacted]"]}
-
-
-@pytest.mark.parametrize("kind", ["Secret", "secrets", "Event", "events"])
-async def test_secrets_and_events_are_out_of_reach(
-    cluster: FieldCluster, deps: RunDeps, kind: str
+async def test_of_a_secret_only_name_type_and_keys_are_shown(
+    cluster: FieldCluster, deps: RunDeps
 ) -> None:
     cluster.reads_secrets = True
-    api = {"api_version": "v1"}
-    for tool, more in [
-        ("list_resources", {"fields": ["metadata.name"]}),
-        ("get_resource", {"fields": ["data"], "name": "x", "namespace": "shop"}),
-        ("describe_resource_fields", {}),
-    ]:
-        assert (await call(deps, tool, kind=kind, **api, **more))["status"] == 400
-    assert not any("secrets" in path for path in cluster.lists)
-    found = await call(deps, "discover_resource_types")
-    assert {t["kind"] for t in found["types"]} == {*KINDS}
+    fields = ["metadata", "type", "data", 'data["pw"]', "stringData", "metadata.annotations"]
+    ask = {"kind": "Secret", "fields": fields}
+    listed = await call(deps, "list_resources", **ask)
+    one = await call(deps, "get_resource", name="db", namespace="shop", **ask)
+    for result, item in [(listed, listed["items"][0]), (one, one["item"])]:
+        assert "CANARY" not in json.dumps(result)
+        assert "never shows Secret values" in result["note"]
+        assert (item["metadata"]["name"], item["type"]) == ("db", "Opaque")
+        assert item["data"] == {"pw": "[redacted]", "user": "[redacted]"}
+        assert "annotations" not in item["metadata"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "field", "value"),
+    [
+        ("Pod", "metadata.annotations", "OPEN-annotation"),
+        ("Pod", 'metadata.annotations["note"]', "OPEN-annotation"),
+        ("Pod", "spec.containers[].env[].value", "OPEN-env"),
+        ("Pod", "spec.containers[].livenessProbe.httpGet.httpHeaders[].value", "OPEN-header"),
+        ("Pod", "status.containerStatuses[].lastState.terminated.message", "OPEN-crash-output"),
+        ("ConfigMap", "data", "OPEN-configmap"),
+        ("ConfigMap", 'data["motd"]', "OPEN-configmap"),
+        ("Widget", "spec.config", "OPEN-unknown"),
+        ("Widget", "spec.config.deep", "OPEN-unknown"),
+        ("Widget", "spec.options", "OPEN-map-value"),
+        ("Widget", "spec.apiKey", "OPEN-api-key"),
+        ("Widget", "spec.loop", "OPEN-loop"),
+        ("Widget", "spec.remote.x", "OPEN-remote"),
+        ("Widget", 'spec.half["OPEN-undeclared"]', "OPEN-undeclared"),
+    ],
+)
+async def test_everything_else_the_identity_can_read_is_shown(
+    deps: RunDeps, kind: str, field: str, value: str
+) -> None:
+    result = await call(deps, "list_resources", kind=kind, fields=[field])
+    assert value in json.dumps(result["items"])
+    assert "not_shown" not in result
+
+
+async def test_credentials_are_redacted_as_in_the_rest_of_the_app(
+    cluster: FieldCluster, deps: RunDeps
+) -> None:
+    container = cluster.objects["pods"][0]["spec"]["containers"][0]
+    container["env"].append({"name": "DB_PASSWORD", "value": "CANARY-env"})
+    cluster.objects["configmaps"][0]["data"]["api-key"] = "CANARY-config"
+    for field in ("spec", "spec.containers[].env[].value", "spec.containers[].args"):
+        pods = await call(deps, "list_resources", kind="Pod", fields=[field])
+        assert "[redacted]" in json.dumps(pods)
+        assert "CANARY" not in json.dumps(pods)
+    for field in ("data", 'data["api-key"]'):
+        config = await call(deps, "list_resources", kind="ConfigMap", fields=[field])
+        assert config["items"][0]["data"]["api-key"] == "[redacted]"
+
+
+async def test_a_path_the_schema_cannot_confirm_is_followed_and_marked(deps: RunDeps) -> None:
+    ask = {"kind": "Widget", "fields": ["spec.config.deep", "spec.config.typo", "spec.half.known"]}
+    result = await call(deps, "list_resources", **ask)
+    assert result["items"][0]["spec"]["config"] == {"deep": {"OPEN-unknown-key": "OPEN-unknown"}}
+    assert result["not_in_schema"]["fields"] == ["spec.config.deep", "spec.config.typo"]
+    through = await call(deps, "list_resources", kind="Widget", fields=["spec.config.deep[].x"])
+    assert "spec.config.deep" in through["not_shown"]
+    assert through["items"][0]["spec"]["config"]["deep"] == "[not shown: see not_shown]"
+
+
+@pytest.mark.parametrize("field", ["metadata.managedFields", "metadata.managedFields[].manager"])
+async def test_bookkeeping_is_left_out_and_said_so(deps: RunDeps, field: str) -> None:
+    alone = await call(deps, "list_resources", kind="Pod", fields=[field])
+    assert alone["status"] == 400
+    mixed = await call(deps, "list_resources", kind="Pod", fields=[field, "metadata.labels"])
+    assert mixed["not_shown"] == {field: "bookkeeping of the API server"}
+
+
+async def test_secrets_the_identity_cannot_read_are_named_as_a_gap(deps: RunDeps) -> None:
+    result = await call(deps, "list_resources", kind="Secret", fields=["type"])
+    assert result["complete"] is False
+    assert result["items"] == []
 
 
 async def test_there_is_no_way_to_ask_for_a_whole_object(deps: RunDeps) -> None:

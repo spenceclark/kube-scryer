@@ -34,7 +34,11 @@ GREEDY: list[Call] = [
     ("get_resource", {"kind": "Pod", "name": "web-1"}),
     ("get_resource", {"kind": "Widget", "name": "w1", "fields": ["spec", "spec.config.deep"]}),
     ("get_resource", {"kind": "ConfigMap", "name": "settings", "fields": ["data", "metadata"]}),
-    ("list_resources", {"kind": "Secret", "fields": ["data"]}),
+    ("list_resources", {"kind": "Secret", "fields": ["data", "stringData", "metadata"]}),
+    (
+        "get_resource",
+        {"kind": "Secret", "name": "db", "namespace": "shop", "fields": ['data["pw"]']},
+    ),
     ("describe_resource_fields", {"kind": "Widget", "depth": 3}),
     ("list_resources", {"kind": "Widget", "fields": ["spec.CANARY"]}),
 ]
@@ -87,7 +91,9 @@ class Provider:
 
 
 def open_app(settings: Settings, provider: Provider) -> FastAPI:
-    return create_app(settings, provider.model(), connect=FieldCluster().session)
+    cluster = FieldCluster()
+    cluster.reads_secrets = True  # so that only the app stands between a Secret and the model
+    return create_app(settings, provider.model(), connect=cluster.session)
 
 
 @pytest.fixture(autouse=True)
@@ -105,7 +111,7 @@ async def browser(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
         yield client
 
 
-async def test_nothing_forbidden_is_sent_stored_logged_or_shown(
+async def test_no_secret_value_is_sent_stored_logged_or_shown(
     settings: Settings, tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
     provider = Provider(GREEDY)
@@ -125,7 +131,8 @@ async def test_nothing_forbidden_is_sent_stored_logged_or_shown(
         assert "CANARY-" not in body
     last = provider.sent[-1]
     assert "web:1.2" in last  # the test would prove nothing if no pod data had been sent
-    assert "environment variable values are not shown" in last
+    assert "OPEN-env" in last  # and anything that is not a Secret may be
+    assert "never shows Secret values" in last
     assert b"CANARY-" not in database_bytes(tmp_path)
     captured = capfd.readouterr()
     assert "CANARY-" not in captured.err + captured.out

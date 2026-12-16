@@ -4,57 +4,60 @@ On with KS_SCHEMA_FIELD_SELECTION. These tools take the place of `list_resources
 `get_resource`, so there is no way left to fetch a whole object. See spikes/06-field-selection.
 """
 
-import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
 from urllib.parse import quote
 
 from pydantic_ai import Tool
 from pydantic_ai.toolsets import AbstractToolset
 
 from kubescryer.cluster.client import Json, KubeError, collection, sub
-from kubescryer.cluster.projection import BUILT_IN_GROUPS, Policy, Selection, select
+from kubescryer.cluster.projection import Selection, select, size, visible
 from kubescryer.cluster.redact import text
 from kubescryer.cluster.schema import Node, PathError, bind, children, parse_path, render
 from kubescryer.cluster.session import Gathered, ResourceType
 from kubescryer.log import log
-from kubescryer.tools import BAD_REQUEST, MAX_ROWS, Ctx, RunDeps, build_toolset, coverage
+from kubescryer.tools import (
+    BAD_REQUEST,
+    MAX_ROWS,
+    SECRET_NOTE,
+    Ctx,
+    RunDeps,
+    build_toolset,
+    coverage,
+)
 
 FORBIDDEN = 403
 MAX_TYPES = 40
 MAX_CHILDREN = 60
 MAX_ABOUT = 100
 MAX_RESULT = 40_000
+# The model knows these kinds, so their descriptions are not worth the tokens.
+BUILT_IN_GROUPS = {"", "apps", "batch", "autoscaling", "policy"} | {
+    f"{name}.k8s.io"
+    for name in (
+        "networking",
+        "discovery",
+        "storage",
+        "rbac.authorization",
+        "scheduling",
+        "coordination",
+        "node",
+        "metrics",
+    )
+}
 
 
-@dataclass(frozen=True)
-class Kind:
-    """A kind that field selection may read."""
-
-    type: ResourceType
-    policy: Policy
-
-    @property
-    def about(self) -> Json:
-        return {"apiVersion": self.type.api_version, "kind": self.type.kind}
-
-
-async def _kind(ctx: Ctx, kind: str, api_version: str | None) -> Kind:
-    found = await ctx.deps.session.exact_type(kind, api_version)
-    policy = Policy(found.group, found.kind)
-    if policy.blocked:
-        raise KubeError(BAD_REQUEST, policy.blocked)
-    return Kind(found, policy)
+def _about(kind: ResourceType) -> Json:
+    return {"apiVersion": kind.api_version, "kind": kind.kind}
 
 
 async def _with_schema[T](
-    ctx: Ctx, kind: Kind, use: Callable[[Node], T], *, fresh: bool = False
+    ctx: Ctx, kind: ResourceType, use: Callable[[Node], T], *, fresh: bool = False
 ) -> T:
     """Use the kind's schema. When a path is not in it, look once whether the schema changed."""
-    of = (kind.type.group, kind.type.version, kind.type.kind)
+    of = (kind.group, kind.version, kind.kind)
     if not fresh:
         try:
             return use(await ctx.deps.session.schemas.root(*of))
@@ -84,7 +87,7 @@ async def discover_resource_types(
 
     async def find(*, refresh: bool) -> list[ResourceType]:
         types = await ctx.deps.session.resource_types(refresh=refresh)
-        return [t for t in types if wanted(t) and not Policy(t.group, t.kind).blocked]
+        return [t for t in types if wanted(t)]
 
     found = await find(refresh=False) or await find(refresh=True)
     result: Json = {
@@ -119,40 +122,34 @@ async def describe_resource_fields(
         depth: How many levels to show (1 to 3).
         api_version: Only needed when two API groups share the kind.
     """
-    found = await _kind(ctx, kind, api_version)
+    found = await ctx.deps.session.exact_type(kind, api_version)
 
     def look(root: Node) -> list[Json]:
         start, nodes = bind(root, parse_path(path)) if path else ((), [])
-        if path and (reason := found.policy.refuses(start, nodes[-1], whole=True)):
-            return [{"path": render(start), "type": nodes[-1].label, "not_shown": reason}]
         rows: list[Json] = []
-        refused: list[tuple[Any, ...]] = []
         for where, node, required in children(
             nodes[-1] if nodes else root, start, max(1, min(depth, 3))
         ):
-            if any(where[: len(r)] == r for r in refused):
-                continue
             row: Json = {"path": render(where), "type": node.label}
             if required:
                 row["required"] = True
-            if reason := found.policy.refuses(where, node, whole=True):
-                row["not_shown"] = reason
-                refused.append(where)
-            elif found.type.group not in BUILT_IN_GROUPS and node.about:
+            if found.group not in BUILT_IN_GROUPS and node.about:
                 row["about"] = text(node.about.split("\n")[0])[:MAX_ABOUT]
             rows.append(row)
         return rows or [{"path": render(start), "type": nodes[-1].label if nodes else "unknown"}]
 
     rows = await _with_schema(ctx, found, look, fresh=True)  # or new fields would stay hidden
-    result: Json = {"resource_type": found.about, "fields": rows[:MAX_CHILDREN]}
+    result: Json = {"resource_type": _about(found), "fields": rows[:MAX_CHILDREN]}
+    if found.is_secret:
+        result["note"] = SECRET_NOTE
     if len(rows) > MAX_CHILDREN:
         result["more"] = f"{len(rows) - MAX_CHILDREN} more fields; use a deeper path or less depth"
     return result
 
 
-def _selection(kind: Kind, fields: list[str]) -> Callable[[Node], Selection]:
+def _selection(kind: ResourceType, fields: list[str]) -> Callable[[Node], Selection]:
     def use(root: Node) -> Selection:
-        chosen = select(kind.policy, root, fields, namespaced=kind.type.namespaced)
+        chosen = select(root, fields, namespaced=kind.namespaced)
         if fields and not chosen.paths and chosen.withheld:
             why = "; ".join(f"{p}: {r}" for p, r in chosen.withheld.items())
             raise KubeError(BAD_REQUEST, f"None of these fields may be shown. {why}")
@@ -161,25 +158,34 @@ def _selection(kind: Kind, fields: list[str]) -> Callable[[Node], Selection]:
     return use
 
 
-def _finish(kind: Kind, chosen: Selection, raw: list[Json], result: Json, started: float) -> Json:
-    """Say what was held back, and log sizes (never values or names)."""
+def _finish(
+    kind: ResourceType, chosen: Selection, raw: list[Json], result: Json, started: float
+) -> Json:
+    """Say what was left out, and log sizes (never values or names)."""
     result = {
-        "resource_type": kind.about,
+        "resource_type": _about(kind),
         "observed_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "requested_fields": chosen.paths,
         **result,
     }
+    if kind.is_secret:
+        result["note"] = f"{SECRET_NOTE}. Only its name, type, keys and creation time are available"
+    if chosen.unchecked:
+        result["not_in_schema"] = {
+            "fields": chosen.unchecked,
+            "note": "The schema does not describe these. If one is missing, the path may be wrong",
+        }
     if chosen.withheld:
         result["not_shown"] = chosen.withheld
     if chosen.cut:
         result["shortened"] = sorted(chosen.cut)
     log(
         "projection",
-        kind=kind.type.kind,
+        kind=kind.kind,
         fields=chosen.paths,
         objects=len(raw),
-        raw_bytes=len(json.dumps(raw, separators=(",", ":")).encode()),
-        sent_bytes=len(json.dumps(result, separators=(",", ":")).encode()),
+        raw_bytes=size(raw),
+        sent_bytes=size(result),
         ms=round((time.perf_counter() - started) * 1000, 1),
     )
     return result
@@ -211,27 +217,27 @@ async def list_fields(  # noqa: PLR0913, PLR0917  (each is a choice the model ma
         field_selector: Only objects matching this Kubernetes field selector, for example
             spec.nodeName=node-1. It picks objects, not fields.
     """
-    found = await _kind(ctx, kind, api_version)
+    found = await ctx.deps.session.exact_type(kind, api_version)
     chosen = await _with_schema(ctx, found, _selection(found, fields))
     selectors = {"labelSelector": label_selector, "fieldSelector": field_selector}
     given = {k: v for k, v in selectors.items() if v}
-    of = (found.type.group, found.type.version, found.type.plural)
-    if found.type.namespaced:
+    of = (found.group, found.version, found.plural)
+    if found.namespaced:
         part = await ctx.deps.gather(*of, namespace, **given)
     else:
-        if not await ctx.deps.session.access.can_list(found.type.group, found.type.plural, None):
-            raise KubeError(FORBIDDEN, f"This identity is not allowed to list {found.type.plural}")
+        if not await ctx.deps.session.access.can_list(found.group, found.plural, None):
+            raise KubeError(FORBIDDEN, f"This identity is not allowed to list {found.plural}")
         listing = await ctx.deps.session.api.list(collection(*of, None), **given)
         part = Gathered(listing.items, listing.truncated, cluster_wide=True)
-        ctx.deps.account(part, found.type.plural)
+        ctx.deps.account(part, found.plural)
 
     started = time.perf_counter()
     items: list[Json] = []
-    size = 0
+    sent = 0
     for item in part.items[:MAX_ROWS]:
-        projected = chosen.apply(item)
-        size += len(json.dumps(projected, separators=(",", ":")))
-        if size > MAX_RESULT:
+        projected = chosen.apply(visible(item, found.kind, secret=found.is_secret))
+        sent += size(projected)
+        if sent > MAX_RESULT:
             break
         items.append(projected)
     omitted = len(part.items) - len(items)
@@ -244,7 +250,7 @@ async def list_fields(  # noqa: PLR0913, PLR0917  (each is a choice the model ma
         "items": items,
     }
     if omitted:
-        ctx.deps.warn(f"Showing {len(items)} of {len(part.items)} {found.type.plural}")
+        ctx.deps.warn(f"Showing {len(items)} of {len(part.items)} {found.plural}")
         result["items_omitted"] = omitted
     return _finish(found, chosen, part.items, result, started)
 
@@ -266,16 +272,16 @@ async def get_fields(  # noqa: PLR0913, PLR0917
         namespace: Required for namespaced kinds when the scope is every namespace.
         api_version: Only needed when two API groups share the kind.
     """
-    found = await _kind(ctx, kind, api_version)
-    where = ctx.deps.require(namespace) if found.type.namespaced else None
+    found = await ctx.deps.session.exact_type(kind, api_version)
+    where = ctx.deps.require(namespace) if found.namespaced else None
     chosen = await _with_schema(ctx, found, _selection(found, fields))
-    base = collection(found.type.group, found.type.version, found.type.plural, where)
+    base = collection(found.group, found.version, found.plural, where)
     item = await ctx.deps.session.api.get(f"{base}/{quote(name, safe='')}")
     if str(sub(item, "metadata").get("name")) != name:  # an empty name would answer with a list
         raise KubeError(BAD_REQUEST, "Name one object")
     started = time.perf_counter()
-    projected = chosen.apply(item)
-    if len(json.dumps(projected, separators=(",", ":"))) > MAX_RESULT:
+    projected = chosen.apply(visible(item, found.kind, secret=found.is_secret))
+    if size(projected) > MAX_RESULT:
         raise KubeError(BAD_REQUEST, "That is too much for one answer; name more specific fields")
     result: Json = {"complete": not chosen.cut, "item": projected}
     return _finish(found, chosen, [item], result, started)

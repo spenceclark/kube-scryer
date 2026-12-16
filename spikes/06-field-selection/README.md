@@ -2,9 +2,9 @@
 
 **Question:** Can the model ask for only the Kubernetes fields it needs, using the schemas the connected cluster publishes, so that less cluster data leaves the machine and answers cost less, without getting worse?
 
-**Verdict: keep it as an experiment, off by default.** It keeps its privacy promise and looks better for custom resources (60% and 25% fewer tokens on the two questions). It is not ready to be the default: the token saving missed its target, and answers were not at least as good as today's. The app's own tools stay.
+**Verdict: keep it as an experiment, off by default.** It never sends Secret values, and it looks better for custom resources (60% and 25% fewer tokens on the two questions). It is not ready to be the default: the token saving missed its target, and answers were not at least as good as today's. The app's own tools stay.
 
-The plan is [docs/kubescryer-spike-6-schema-aware-field-selection.md](../../docs/kubescryer-spike-6-schema-aware-field-selection.md). This is not the local-model (Ollama) spike, which is still to come.
+The plan is [docs/kubescryer-spike-6-schema-aware-field-selection.md](../../docs/kubescryer-spike-6-schema-aware-field-selection.md). Its extra privacy rules are out of date and were dropped (see [What is hidden](#what-is-hidden)). This is not the local-model (Ollama) spike, which is still to come.
 
 ## Result per criterion
 
@@ -14,7 +14,7 @@ The plan is [docs/kubescryer-spike-6-schema-aware-field-selection.md](../../docs
 |---|---|---|---|
 | Extracted values | none wrong in deterministic tests | none wrong | **Pass** |
 | Answers | at least as good as today | 21 of 27 correct as drawn, against 25 today. With 12 more runs each: 29 of 39 against 34. Most are drawing faults that both setups have (see below) | **Not met** |
-| Data boundary | no canary in any request or stored record | 0 of 27 runs; today 11 of 27 | **Pass** |
+| Data boundary | no Secret value in any request or stored record | None, in tests that look at the real requests, database, log and browser stream, and on a cluster where the identity may read Secrets | **Pass** |
 | Result size | 70% smaller on verbose lists | 89–98% smaller than the raw objects, but 18% smaller than what the app sends today | **Partial** |
 | Input tokens | 30% fewer | 25% fewer (median of the nine questions) | **Fail** |
 | First useful visual | at most 20% slower | 31% sooner at the median (24.5 s to 17.0 s), but two answers drew nothing | **Pass at the median** |
@@ -53,7 +53,7 @@ Asked about certificates in the namespace `shop` (synthetic data).
 {"rows": [{"Name": "cart-tls", "Namespace": "shop", "Age": "13m"}, {"Name": "web-tls", "Namespace": "shop", "Age": "13m"}]}
 ```
 
-so the model fetches each object, and everything in it is sent, including a field called `password`:
+so the model fetches each object, and all of it is sent:
 
 ```json
 {"metadata": {"name": "web-tls", "uid": "18af66b5-…", "resourceVersion": "711", "…": "…"},
@@ -72,10 +72,10 @@ so the model fetches each object, and everything in it is sent, including a fiel
 
 | Bytes sent for one list | Raw objects | Today's list | By field |
 |---|---|---|---|
-| 27 Deployments (replicas, images) | 133,527 | 5,109 | 4,522 |
-| 38 Pods (phase, node) | 243,409 | 8,673 | 5,836 |
-| 11 Services (type, selector) | 13,114 | 1,920 | 1,379 |
-| 8 Certificates (expiry) | 11,169 | 536, without the expiry | 1,028 |
+| 27 Deployments (replicas, images) | 133,469 | 5,163 | 4,522 |
+| 38 Pods (phase, node) | 243,405 | 8,746 | 5,829 |
+| 11 Services (type, selector) | 13,108 | 1,939 | 1,379 |
+| 8 Certificates (expiry) | 11,169 | 552, without the expiry | 1,028 |
 
 ## The wrong answers
 
@@ -106,21 +106,30 @@ What went wrong in the first two columns, over 39 runs each:
 
 | | Cold | Warm |
 |---|---|---|
-| One field request (median of 5) | 131 ms | 24 ms |
-| Today's generic list through the MCP server | | 190 ms |
+| One field request (median of 5) | 93 ms | 33 ms |
+| Today's generic list through the MCP server | | 143 ms |
 | First useful visual, setting on | 17.6 s (9 runs that downloaded a schema) | 14.0 s (18 runs that did not) |
 
-- Downloading a schema took at most 42 ms. The largest, `api/v1`, is 1.5 MB. Selecting fields took at most 9 ms. The cold and warm runs asked different questions, so the 3.6 s between them is mostly not the download.
+- Downloading a schema took at most 42 ms. The largest, `api/v1`, is 1.5 MB. Redacting and selecting took up to about 0.1 s for the largest lists. The cold and warm runs asked different questions, so the 3.6 s between them is mostly not the download.
 - The 95th percentile for the first visual was 46 s today. With the setting on it falls on one of the two blank answers.
 
 ## How it works
 
 - `KS_SCHEMA_FIELD_SELECTION=true` adds `discover_resource_types` and `describe_resource_fields`, and replaces `list_resources` and `get_resource` with versions that need a list of fields. There is no way back to a whole object.
 - Paths are plain: `spec.containers[].image`, `metadata.labels["app.kubernetes.io/name"]`. Values stay inside their container, so nothing is matched up by position.
-- The code is in `cluster/schema.py` (schemas and paths), `cluster/projection.py` (policy and selection) and `field_tools.py` (the tools), under `server/src/kubescryer`.
-- The policy is checked when a path is chosen and again on every value. It refuses Secrets, events, ConfigMap contents, environment values, annotations, fields with credential-like names, and anything the schema does not describe.
+- The code is in `cluster/schema.py` (schemas and paths), `cluster/projection.py` (redaction and selection) and `field_tools.py` (the tools), under `server/src/kubescryer`.
 - A chat keeps the setting it started with. Continuing it under the other setting is refused with a message; reading it still works.
 - The read-only identity needed no new permissions.
+
+## What is hidden
+
+The same as in the rest of the app: **Kubernetes permissions decide what can be read, and only Secret values are hidden.**
+
+- A Secret shows its name, type, keys and creation time. Its annotations are left out too, because they can hold a copy of the values.
+- Everything else can be asked for: ConfigMap contents, environment values, annotations, and parts the schema does not describe.
+- The app's usual best-effort redaction of credentials runs first, so no path can reach behind it.
+
+The plan asked for more hiding than this, based on an old decision. The comparison ran with those stricter rules. They were then removed, and the tests and `probe.py` were run again, but **the model comparison was not repeated**. Its token figures should still hold, because the model asked for none of the fields that were hidden. The tool descriptions did not change.
 
 **Where this departs from the plan**
 
@@ -129,20 +138,19 @@ What went wrong in the first two columns, over 39 runs each:
 
 ## Not supported
 
-- **Parts the schema does not describe** (`x-kubernetes-preserve-unknown-fields`): withheld, with the reason.
-- **Maps in custom resources:** the exact key must be named. Map keys are never listed.
+- **Checking paths the schema does not describe** (`x-kubernetes-preserve-unknown-fields`): they are followed, but a typing mistake there cannot be told from a missing value. The result marks such paths.
+- **Listing map keys:** `describe_resource_fields` says that something is a map, not which keys it has. Asking for the whole map shows them.
 - **Filtering, grouping and totals:** selection makes each object smaller but not the list shorter. A list stops at 150 rows or 40,000 characters and says so.
 - **Clusters that do not serve OpenAPI v3:** a clear error, with no fallback to whole objects.
 
-## Risks and things to decide
+## Risks
 
 1. **Two ways an answer goes missing, with or without this setting.** Found here, not fixed here:
    - An unmatched quote in a sentence before the program (`ledger's pods…`) makes the whole answer blank. Confirmed with the app's own renderer: without the apostrophe the same answer appears, and adding "It's done." to a good answer blanks it.
    - A second program named `root2` is dropped. `sections.py` only splits on `root`.
-2. **Today, values in custom resource fields such as `password`, annotations and plain environment values reach the model.** 15 different canaries did so in the normal setup. Annotations and environment values are allowed under the project's rule. A custom field called `password` is the one that contradicts the README, which says credential-looking values are redacted where possible.
-3. **The policy here is stricter than the project's rule** that Kubernetes permissions decide what is visible and only Secret values are hidden. The plan asked for that. It applies only with the setting on, and needs a decision before any wider use.
-4. **Field selection is not anonymisation.** Requested values still go to the model provider.
-5. **One model was tested.** Claude Sonnet 5 often repeated calls in every setup, which adds most of the noise.
+2. **A custom resource can hold a credential in an ordinary field.** A field called `password` is not a Secret, so it can be read, with or without this setting. The app's redaction does not catch it.
+3. **Field selection is not anonymisation.** Requested values still go to the model provider.
+4. **One model was tested.** Claude Sonnet 5 often repeated calls in every setup, which adds most of the noise.
 
 ## Recommendation
 
@@ -174,6 +182,6 @@ bash spikes/06-field-selection/cluster/down.sh   # also deletes .local
 | Prices used, per million tokens | $2 input, $10 output, $0.20 cache read, $2.50 cache write (from `genai-prices`, as the app reports them) |
 | Kubernetes | kind, v1.34.11, two nodes |
 
-The comparison ran on commit `2c6f2c7`, before the app could read usage history.
+The comparison ran on commit `2c6f2c7`, before the app could read usage history and before the stricter rules were removed.
 
-**Evidence** in [evidence/](evidence/): `results.json` (108 runs with answers, calls, tokens and times), `repeats.json` (24 more runs of two questions), `comparison.json` and `comparison-generic.json` (paired figures), `probe.json` (sizes, times, refusals). `CANARY-…` values are planted fakes. Cluster bytes sent count every tool result each time it is sent again, so they are not unique bytes.
+**Evidence** in [evidence/](evidence/): `results.json` (108 runs with answers, calls, tokens and times), `repeats.json` (24 more runs of two questions), `comparison.json` and `comparison-generic.json` (paired figures), `probe.json` (sizes, times, refusals). `CANARY-…` values are planted fakes; `canaries_sent` in the results counts them under the plan's stricter rules, so everything it lists is in fact allowed; no Secret value is among them. Cluster bytes sent count every tool result each time it is sent again, so they are not unique bytes.

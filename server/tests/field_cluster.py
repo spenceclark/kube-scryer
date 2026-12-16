@@ -1,6 +1,8 @@
 """A cluster double with discovery, OpenAPI documents and objects that hide synthetic secrets.
 
-Every text starting with CANARY must stay on this machine when field selection is on.
+Text starting with CANARY must stay on this machine. Text starting with OPEN is as private, but the
+rule is that Kubernetes permissions decide, so it must be readable: only Secret values are hidden,
+and credentials where the app's usual redaction sees them.
 """
 
 from copy import deepcopy
@@ -104,6 +106,10 @@ DOCUMENTS: dict[str, Json] = {
         | {
             "x-kubernetes-group-version-kind": [{"group": "", "version": "v1", "kind": "ConfigMap"}]
         },
+        "Secret": obj(metadata=ref(META), type=TEXT, data=mapping(TEXT), stringData=mapping(TEXT))
+        | {"x-kubernetes-group-version-kind": [{"group": "", "version": "v1", "kind": "Secret"}]},
+        "Event": obj(metadata=ref(META), reason=TEXT, message=TEXT)
+        | {"x-kubernetes-group-version-kind": [{"group": "", "version": "v1", "kind": "Event"}]},
         "Node": kind("", "Node", obj(unschedulable=FLAG), obj(phase=TEXT)),
     },
     "apis/apps/v1": {
@@ -129,7 +135,7 @@ def pod(name: str, namespace: str = "shop") -> Json:
             "name": name,
             "namespace": namespace,
             "labels": {"app.kubernetes.io/name": "web", "app": "web"},
-            "annotations": {"note": "CANARY-annotation", "CANARY-annotation-key": "x"},
+            "annotations": {"note": "OPEN-annotation", "OPEN-annotation-key": "x"},
             "managedFields": [{"manager": "CANARY-manager", "fieldsV1": {"f:CANARY": {}}}],
         },
         "spec": {
@@ -139,10 +145,10 @@ def pod(name: str, namespace: str = "shop") -> Json:
                     "name": "main",
                     "image": "web:1.2",
                     "args": ["--password=CANARY-arg"],
-                    "env": [{"name": "MOTD", "value": "CANARY-env"}],
+                    "env": [{"name": "MOTD", "value": "OPEN-env"}],
                     "resources": {"requests": {"cpu": "250m"}},
                     "livenessProbe": {
-                        "httpGet": {"httpHeaders": [{"name": "X", "value": "CANARY-header"}]}
+                        "httpGet": {"httpHeaders": [{"name": "X", "value": "OPEN-header"}]}
                     },
                 },
                 {"name": "bare", "image": "side:9", "resources": {}},
@@ -156,7 +162,7 @@ def pod(name: str, namespace: str = "shop") -> Json:
                     "name": "main",
                     "restartCount": 0,
                     "ready": False,
-                    "lastState": {"terminated": {"message": "CANARY-crash-output", "exitCode": 1}},
+                    "lastState": {"terminated": {"message": "OPEN-crash-output", "exitCode": 1}},
                 }
             ],
         },
@@ -170,13 +176,13 @@ WIDGET_OBJECT: Json = {
         "enabled": False,
         "note": None,
         "tags": [],
-        "config": {"deep": {"CANARY-unknown-key": "CANARY-unknown"}},
-        "options": {"mode": "CANARY-map-value"},
-        "apiKey": "CANARY-api-key",
+        "config": {"deep": {"OPEN-unknown-key": "OPEN-unknown"}},
+        "options": {"mode": "OPEN-map-value"},
+        "apiKey": "OPEN-api-key",
         "secretName": "w1-tls",
-        "loop": {"x": "CANARY-loop"},
-        "remote": {"x": "CANARY-remote"},
-        "half": {"known": "yes", "CANARY-undeclared": "CANARY-undeclared"},
+        "loop": {"x": "OPEN-loop"},
+        "remote": {"x": "OPEN-remote"},
+        "half": {"known": "yes", "OPEN-undeclared": "OPEN-undeclared"},
     },
     "status": {"state": "Ready"},
 }
@@ -195,7 +201,20 @@ class FieldCluster(FakeCluster):
             "configmaps": [
                 {
                     "metadata": {"name": "settings", "namespace": "shop"},
-                    "data": {"motd": "CANARY-configmap", "CANARY-config-key": "x"},
+                    "data": {"motd": "OPEN-configmap", "OPEN-config-key": "x"},
+                }
+            ],
+            "secrets": [
+                {
+                    "metadata": {
+                        "name": "db",
+                        "namespace": "shop",
+                        "labels": {"app": "db"},
+                        "annotations": {"copy": "CANARY-secret-copy"},
+                    },
+                    "type": "Opaque",
+                    "data": {"pw": "CANARY-secret"},
+                    "stringData": {"user": "CANARY-secret-string"},
                 }
             ],
             "nodes": [{"metadata": {"name": "n1"}, "spec": {}, "status": {"phase": "Up"}}],

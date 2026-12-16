@@ -126,7 +126,11 @@ class Node:
         return name in cast(list[str], self.schema.get("required") or [])
 
     def child(self, step: Step) -> Node:
-        """The schema one step down. Raises KeyError when there is none."""
+        """The schema one step down: an empty one where this schema stops describing things.
+        Raises KeyError when there is none."""
+        undeclared = self.open_ended and step not in self.names
+        if self.shape == "unknown" or (self.shape == "object" and undeclared):
+            return Node({}, self.components)
         if step == EACH:
             found = self.schema["items"]
         elif isinstance(step, Key):
@@ -157,7 +161,7 @@ def bind(root: Node, path: Path) -> tuple[Path, list[Node]]:
     """Check a path against the schema. Returns its exact form and the node at each step.
 
     Two harmless shortcuts are filled in: `containers.image` for `containers[].image`, and
-    `requests.cpu` for `requests["cpu"]`. Following stops at a part with an unknown structure.
+    `requests.cpu` for `requests["cpu"]`. Below a part with an unknown structure, anything goes.
     """
     exact: list[Step] = []
     nodes: list[Node] = []
@@ -170,12 +174,9 @@ def bind(root: Node, path: Path) -> tuple[Path, list[Node]]:
         if node.shape == "map" and isinstance(step, str) and step != EACH:
             step = Key(step)  # noqa: PLW2901
         known = isinstance(step, str) and step in node.names
-        if node.shape == "unknown" or (node.open_ended and node.shape == "object" and not known):
-            exact.append(step)
-            nodes.append(Node({}, node.components))
-            break
+        free = node.shape == "unknown" or (node.open_ended and node.shape == "object")
         fits = {"array": step == EACH, "map": isinstance(step, Key), "scalar": False}
-        if not fits.get(node.shape, known):
+        if not free and not fits.get(node.shape, known):
             raise PathError(_explain(node, tuple(exact), step))
         node = node.child(step)
         exact.append(step)
