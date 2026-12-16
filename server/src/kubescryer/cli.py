@@ -29,6 +29,12 @@ def _serve(args: argparse.Namespace, settings: Settings) -> None:
         Inference.parse(settings.model)
     except ValueError as e:
         sys.exit(f"KS_MODEL: {e}")
+    if settings.otlp_endpoint:
+        try:
+            Inference.check_endpoint(settings.otlp_endpoint)
+        except ValueError:
+            sys.exit("KS_OTLP_ENDPOINT must be an address such as http://localhost:4318/v1/traces")
+        print(f"While the inspector is on, traces without content go to {settings.otlp_endpoint}")
     logging.getLogger("fastmcp").setLevel(logging.CRITICAL)  # it repeats every refused call
     os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
     os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")

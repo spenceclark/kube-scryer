@@ -7,6 +7,7 @@ import re
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
+import httpx2
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_ai.models import Model
 from pydantic_ai.models.anthropic import AnthropicModel, AnthropicModelSettings
@@ -103,7 +104,7 @@ class Inference(BaseModel):
 
     @field_validator("endpoint")
     @classmethod
-    def _endpoint(cls, value: str) -> str:
+    def check_endpoint(cls, value: str) -> str:
         try:
             url = urlsplit(value)
             valid = url.scheme in {"http", "https"} and bool(url.hostname) and url.port != 0
@@ -147,24 +148,31 @@ class Inference(BaseModel):
         """The token, NO_TOKEN when none is needed, or None when the variable is not set."""
         return read_env(self.token_env) if self.token_env else NO_TOKEN
 
-    def build(self) -> Model:
+    def build(self, http: httpx2.AsyncClient | None = None) -> Model:
+        """The provider's own client, sending through `http` when it is given."""
         token = self.token()
         if token is None:
             raise MissingTokenError(f"The environment variable {self.token_env} is not set")
         name, url = self.model, self.endpoint
         match self.provider:
             case "anthropic":
-                return AnthropicModel(name, provider=AnthropicProvider(api_key=token, base_url=url))
+                return AnthropicModel(
+                    name, provider=AnthropicProvider(api_key=token, base_url=url, http_client=http)
+                )
             case "google":
-                return GoogleModel(name, provider=GoogleProvider(api_key=token, base_url=url))
+                return GoogleModel(
+                    name, provider=GoogleProvider(api_key=token, base_url=url, http_client=http)
+                )
             case "openrouter":
                 return OpenRouterModel(
-                    name, provider=OpenRouterProvider(api_key=token, base_url=url)
+                    name, provider=OpenRouterProvider(api_key=token, base_url=url, http_client=http)
                 )
             case "ollama":
-                return OllamaModel(name, provider=OllamaProvider(api_key=token, base_url=url))
+                return OllamaModel(
+                    name, provider=OllamaProvider(api_key=token, base_url=url, http_client=http)
+                )
             case "openai":
-                provider = OpenAIProvider(api_key=token, base_url=url)
+                provider = OpenAIProvider(api_key=token, base_url=url, http_client=http)
                 if self.custom_endpoint:  # few compatible servers have the Responses API
                     return OpenAIChatModel(name, provider=provider)
                 return OpenAIResponsesModel(name, provider=provider)

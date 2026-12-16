@@ -39,6 +39,23 @@ export const markNextThreadAsRerunOf = (id: string | null) => {
   rerunOf = id;
 };
 
+/** Keep a copy of what the next question sends to the model. Only ever for one question. */
+let capture = false;
+const captureListeners = new Set<() => void>();
+export const captureNext = (on: boolean) => {
+  capture = on;
+  captureListeners.forEach((l) => l());
+};
+export const useCaptureNext = () =>
+  useSyncExternalStore((l) => {
+    captureListeners.add(l);
+    return () => captureListeners.delete(l);
+  }, () => capture);
+
+let asked = 0;
+/** When the last question went to the server, on the clock of performance.now(). */
+export const askedAt = () => asked;
+
 /**
  * fetch for every SDK request. Stamps the selected scope, asks before a cluster's data first goes
  * to the model, and turns refusals into the server's own words.
@@ -51,6 +68,11 @@ export const scopedFetch: typeof fetch = async (input, init) => {
   if (current.context) headers.set("X-KS-Context", current.context);
   headers.set("X-KS-Namespace", current.namespace);
   if (url.endsWith("/create") && rerunOf) headers.set("X-KS-Rerun-Of", rerunOf);
+  if (url.endsWith("/api/chat")) {
+    asked = performance.now();
+    if (capture) headers.set("X-KS-Capture", "1");
+    captureNext(false);
+  }
   const response = await fetch(input, { ...init, headers });
   if (asking && !response.ok) throw new Error(await problem(response));
   return response;

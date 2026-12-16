@@ -32,6 +32,7 @@ export type Settings = {
   secret_names: boolean;
   pod_logs: boolean;
   field_selection: boolean;
+  inspector: boolean;
 };
 export type Inference = {
   provider: string;

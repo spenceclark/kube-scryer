@@ -7,6 +7,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from kubescryer.inspector.records import Limits
+
 REPO = Path(__file__).resolve().parents[3]
 MCP_SERVER = "kubernetes-mcp-server.exe" if os.name == "nt" else "kubernetes-mcp-server"
 
@@ -35,6 +37,11 @@ class Settings:
         )
     )
     field_selection: bool = False  # until the user chooses on the Settings page
+    # Where to send traces while the inspector is on, without any content. Unset: nowhere.
+    otlp_endpoint: str | None = field(
+        default_factory=lambda: os.environ.get("KS_OTLP_ENDPOINT") or None
+    )
+    inspector_limits: Limits = field(default_factory=Limits)
     host: str = "127.0.0.1"
     port: int = field(default_factory=lambda: int(os.environ.get("KS_PORT", "8765")))
 

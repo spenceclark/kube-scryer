@@ -135,6 +135,8 @@ class Preferences(Sharing):
 
     # Experimental (spikes/06-field-selection): the model names the fields it needs.
     field_selection: bool = False
+    # Experimental (spikes/07-inference-inspector): show what was sent to the model.
+    inspector: bool = False
 
 
 _message = TypeAdapter[Message](dict[str, Any])

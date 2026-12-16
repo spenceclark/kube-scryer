@@ -17,6 +17,7 @@ from kubescryer.cluster.projection import Selection, select, size, visible
 from kubescryer.cluster.redact import text
 from kubescryer.cluster.schema import Node, PathError, bind, children, parse_path, render
 from kubescryer.cluster.session import Gathered, ResourceType
+from kubescryer.inspector.lookup import current_lookup
 from kubescryer.log import log
 from kubescryer.tools import (
     BAD_REQUEST,
@@ -150,6 +151,9 @@ async def describe_resource_fields(
 def _selection(kind: ResourceType, fields: list[str]) -> Callable[[Node], Selection]:
     def use(root: Node) -> Selection:
         chosen = select(root, fields, namespaced=kind.namespaced)
+        if lookup := current_lookup.get():
+            lookup.fields_selected = len(chosen.paths)
+            lookup.fields_blocked = len(chosen.withheld)
         if fields and not chosen.paths and chosen.withheld:
             why = "; ".join(f"{p}: {r}" for p, r in chosen.withheld.items())
             raise KubeError(BAD_REQUEST, f"None of these fields may be shown. {why}")

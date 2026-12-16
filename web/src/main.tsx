@@ -8,6 +8,7 @@ import logo from "../../assets/logo-mark.png";
 import "../../design/tokens.css";
 import { Answer } from "./Answer";
 import { ConsentDialog } from "./consent";
+import { Inspector } from "./Inspector";
 import { library } from "./library";
 import { MetaProvider, useMeta } from "./meta";
 import { scopedFetch } from "./scope";
@@ -75,7 +76,12 @@ function App() {
       <AgentInterface.ThreadHeader
         start={<ScopeControl />}
         center={<Provenance />}
-        end={<ThreadActions />}
+        end={
+          <>
+            <Inspector />
+            <ThreadActions />
+          </>
+        }
         showChatActions={false}
       />
       <AgentInterface.Route path={SETTINGS}>

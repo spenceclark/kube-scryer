@@ -11,6 +11,7 @@ from typing import Any, cast
 import httpx
 
 from kubescryer.cluster.registry import Cluster
+from kubescryer.inspector.lookup import note_read
 
 type Json = dict[str, Any]
 
@@ -95,7 +96,12 @@ class KubeApi:
         except httpx.HTTPError as e:
             raise KubeError(0, "The cluster could not be reached") from e
         if response.is_success:
-            return cast(Json, response.json())
+            body = cast(Json, response.json())
+            if method == "GET":
+                items = body.get("items")
+                count = len(cast(list[Json], items)) if isinstance(items, list) else 1
+                note_read(path, len(response.content), count)
+            return body
         raise KubeError(response.status_code, _reason(response))
 
 

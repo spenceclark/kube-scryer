@@ -47,12 +47,14 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 | `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
 | `KS_PORT` | `8765` | Port |
 | `KS_MCP_BIN` | `~/.kubescryer/bin/...` | Kubernetes MCP server |
+| `KS_OTLP_ENDPOINT` | none | Where to send traces while the inspector is on, such as `http://127.0.0.1:4318/v1/traces`. They hold sizes, times and tokens, no content. |
 
 **Settings**, at the bottom of the sidebar, has the rest. They are kept in the database and apply from the next question:
 
 - **Model:** the provider (Anthropic, OpenAI, Google, OpenRouter or Ollama), its endpoint, the name of the environment variable that holds the token, and the model. Only the variable's name is stored, never the token. For another OpenAI-compatible server, choose OpenAI and change the endpoint.
 - **Privacy:** turn off sharing ConfigMaps, Secret names or pod logs with the model. All three are on by default.
 - **Experimental:** schema-aware field selection, where the model names the fields it needs and only those are sent. Off by default; applies to new chats. See [the spike](spikes/06-field-selection/README.md).
+- **Experimental:** the inspector, a panel that shows what was sent to the model for each answer: steps, sizes and tokens, and the exact content for a question where you ask for it. Kept in memory only. Off by default. See [the spike](spikes/07-inference-inspector/README.md).
 
 ## What it can and cannot see
 

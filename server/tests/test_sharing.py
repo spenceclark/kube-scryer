@@ -234,15 +234,16 @@ async def test_a_chat_that_may_hold_withheld_data_is_not_sent_again(
 
 async def test_settings_are_saved_and_checked(settings: Settings, cluster: Cluster) -> None:
     everything = {"configmaps": True, "secret_names": True, "pod_logs": True}
+    experiments = {"field_selection": False, "inspector": False}
     async for client in browser(app_with(settings, cluster, Provider([]))):
         meta = (await client.get("/api/meta")).json()
-        assert meta["settings"] == {**everything, "field_selection": False}
+        assert meta["settings"] == {**everything, **experiments}
         await switch(client, "secret_names", False)
         assert (await client.put("/api/settings/other", json={"on": False})).status_code == 422
         assert (await client.put("/api/settings/pod_logs", json={"on": "no"})).status_code == 422
     async for client in browser(app_with(settings, cluster, Provider([]))):  # after a restart
         meta = (await client.get("/api/meta")).json()
-        assert meta["settings"] == {**everything, "secret_names": False, "field_selection": False}
+        assert meta["settings"] == {**everything, "secret_names": False, **experiments}
 
 
 def test_chats_from_before_the_settings_count_as_holding_anything(tmp_path: Path) -> None:

@@ -1,0 +1,355 @@
+[
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "IAHhXmxofFI=",
+  "parentSpanId": "PjnZo8yGja8=",
+  "name": "chat claude-sonnet-5",
+  "kind": "SPAN_KIND_CLIENT",
+  "startTimeUnixNano": "1797433739775447300",
+  "endTimeUnixNano": "1797433740111560400",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "chat"
+    }
+   },
+   {
+    "key": "gen_ai.provider.name",
+    "value": {
+     "stringValue": "anthropic"
+    }
+   },
+   {
+    "key": "gen_ai.request.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "gen_ai.usage.input_tokens",
+    "value": {
+     "intValue": "7974"
+    }
+   },
+   {
+    "key": "gen_ai.usage.output_tokens",
+    "value": {
+     "intValue": "6"
+    }
+   },
+   {
+    "key": "gen_ai.response.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "operation.cost",
+    "value": {
+     "doubleValue": 0.016008
+    }
+   },
+   {
+    "key": "kubescryer.inference.attempts",
+    "value": {
+     "intValue": "1"
+    }
+   },
+   {
+    "key": "kubescryer.inference.request_body_bytes",
+    "value": {
+     "intValue": "31165"
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ },
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "u5Swj7OG+HI=",
+  "parentSpanId": "PjnZo8yGja8=",
+  "name": "execute_tool list_pods",
+  "kind": "SPAN_KIND_INTERNAL",
+  "startTimeUnixNano": "1797433740112849600",
+  "endTimeUnixNano": "1797433740114437500",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "execute_tool"
+    }
+   },
+   {
+    "key": "gen_ai.tool.name",
+    "value": {
+     "stringValue": "list_pods"
+    }
+   },
+   {
+    "key": "kubescryer.policy.decision",
+    "value": {
+     "stringValue": "allowed"
+    }
+   },
+   {
+    "key": "kubescryer.projection.enabled",
+    "value": {
+     "boolValue": false
+    }
+   },
+   {
+    "key": "kubescryer.payload.projected_bytes",
+    "value": {
+     "intValue": "5199"
+    }
+   },
+   {
+    "key": "kubescryer.payload.original_bytes",
+    "value": {
+     "intValue": "24177"
+    }
+   },
+   {
+    "key": "kubescryer.resource.count",
+    "value": {
+     "intValue": "40"
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ },
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "aezBpmX4hb0=",
+  "parentSpanId": "PjnZo8yGja8=",
+  "name": "chat claude-sonnet-5",
+  "kind": "SPAN_KIND_CLIENT",
+  "startTimeUnixNano": "1797433740117946600",
+  "endTimeUnixNano": "1797433740438068500",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "chat"
+    }
+   },
+   {
+    "key": "gen_ai.provider.name",
+    "value": {
+     "stringValue": "anthropic"
+    }
+   },
+   {
+    "key": "gen_ai.request.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "gen_ai.usage.input_tokens",
+    "value": {
+     "intValue": "9583"
+    }
+   },
+   {
+    "key": "gen_ai.usage.output_tokens",
+    "value": {
+     "intValue": "6"
+    }
+   },
+   {
+    "key": "gen_ai.response.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "operation.cost",
+    "value": {
+     "doubleValue": 0.019226
+    }
+   },
+   {
+    "key": "kubescryer.inference.attempts",
+    "value": {
+     "intValue": "1"
+    }
+   },
+   {
+    "key": "kubescryer.inference.request_body_bytes",
+    "value": {
+     "intValue": "37576"
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ },
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "sz/Jw4B8eLY=",
+  "parentSpanId": "PjnZo8yGja8=",
+  "name": "execute_tool list_resources",
+  "kind": "SPAN_KIND_INTERNAL",
+  "startTimeUnixNano": "1797433740439078200",
+  "endTimeUnixNano": "1797433740446342800",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "execute_tool"
+    }
+   },
+   {
+    "key": "gen_ai.tool.name",
+    "value": {
+     "stringValue": "list_resources"
+    }
+   },
+   {
+    "key": "kubescryer.policy.decision",
+    "value": {
+     "stringValue": "allowed"
+    }
+   },
+   {
+    "key": "kubescryer.projection.enabled",
+    "value": {
+     "boolValue": true
+    }
+   },
+   {
+    "key": "kubescryer.payload.projected_bytes",
+    "value": {
+     "intValue": "5132"
+    }
+   },
+   {
+    "key": "kubescryer.payload.original_bytes",
+    "value": {
+     "intValue": "24177"
+    }
+   },
+   {
+    "key": "kubescryer.resource.count",
+    "value": {
+     "intValue": "40"
+    }
+   },
+   {
+    "key": "kubescryer.resource.kind",
+    "value": {
+     "stringValue": "Pod"
+    }
+   },
+   {
+    "key": "kubescryer.projection.selected_field_count",
+    "value": {
+     "intValue": "1"
+    }
+   },
+   {
+    "key": "kubescryer.projection.blocked_field_count",
+    "value": {
+     "intValue": "0"
+    }
+   },
+   {
+    "key": "kubescryer.schema.cache_hit",
+    "value": {
+     "boolValue": false
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ },
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "qBj5p1ZHqYg=",
+  "parentSpanId": "PjnZo8yGja8=",
+  "name": "chat claude-sonnet-5",
+  "kind": "SPAN_KIND_CLIENT",
+  "startTimeUnixNano": "1797433740448428200",
+  "endTimeUnixNano": "1797433741197749100",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "chat"
+    }
+   },
+   {
+    "key": "gen_ai.provider.name",
+    "value": {
+     "stringValue": "anthropic"
+    }
+   },
+   {
+    "key": "gen_ai.request.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "gen_ai.usage.input_tokens",
+    "value": {
+     "intValue": "11132"
+    }
+   },
+   {
+    "key": "gen_ai.usage.output_tokens",
+    "value": {
+     "intValue": "252"
+    }
+   },
+   {
+    "key": "gen_ai.response.model",
+    "value": {
+     "stringValue": "claude-sonnet-5"
+    }
+   },
+   {
+    "key": "operation.cost",
+    "value": {
+     "doubleValue": 0.024784
+    }
+   },
+   {
+    "key": "kubescryer.inference.attempts",
+    "value": {
+     "intValue": "1"
+    }
+   },
+   {
+    "key": "kubescryer.inference.request_body_bytes",
+    "value": {
+     "intValue": "43744"
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ },
+ {
+  "traceId": "8U16YjrDgujEFYLQWq180Q==",
+  "spanId": "PjnZo8yGja8=",
+  "name": "invoke_agent",
+  "kind": "SPAN_KIND_INTERNAL",
+  "startTimeUnixNano": "1797433739773570200",
+  "endTimeUnixNano": "1797433741199782800",
+  "attributes": [
+   {
+    "key": "gen_ai.operation.name",
+    "value": {
+     "stringValue": "invoke_agent"
+    }
+   }
+  ],
+  "status": {},
+  "flags": 256
+ }
+]

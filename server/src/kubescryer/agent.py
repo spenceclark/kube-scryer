@@ -1,12 +1,13 @@
 """The agent: instructions, model settings and the AG-UI adapter with safe error messages."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
 from ag_ui.core import BaseEvent, RunAgentInput, RunErrorEvent
 from pydantic_ai import Agent
+from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.exceptions import (
     ContentFilterError,
     ModelAPIError,
@@ -72,7 +73,11 @@ TOOL_RETRIES = 5
 
 
 def build_agent(
-    model: str | Model, settings: ModelSettings, *, field_selection: bool = False
+    model: str | Model,
+    settings: ModelSettings,
+    *,
+    field_selection: bool = False,
+    capabilities: Sequence[AbstractCapability[RunDeps]] = (),
 ) -> Agent[RunDeps, str]:
     return Agent(
         model,
@@ -81,6 +86,7 @@ def build_agent(
         deps_type=RunDeps,
         toolsets=[build_field_toolset() if field_selection else build_toolset()],
         retries=TOOL_RETRIES,
+        capabilities=capabilities,
     )
 
 

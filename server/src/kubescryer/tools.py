@@ -13,6 +13,7 @@ from decimal import Decimal
 from typing import Any, Literal, cast
 from urllib.parse import quote
 
+from opentelemetry.trace import get_current_span
 from pydantic_ai import FunctionToolset, RunContext, Tool
 from pydantic_ai.exceptions import ModelRetry, ToolFailed, ToolRetryError
 from pydantic_ai.mcp import MCPToolset
@@ -23,6 +24,15 @@ from kubescryer.cluster.client import Json, KubeError, collection, sub
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
 from kubescryer.cluster.redact import document, text
 from kubescryer.cluster.session import ClusterSession, Gathered, ResourceType
+from kubescryer.inspector.lookup import (
+    CUSTOM,
+    KINDS,
+    Lookup,
+    current_lookup,
+    json_bytes,
+    note_mcp,
+)
+from kubescryer.inspector.records import current_recorder
 from kubescryer.log import log
 from kubescryer.sharing import LABELS, Shared, Sharing
 
@@ -94,10 +104,14 @@ class RunDeps:
     def require_shared(self, what: Shared) -> None:
         """Called before anything is read."""
         if what in self.sharing.off():
+            if lookup := current_lookup.get():
+                lookup.decision = "not_shared"
             self.warn(f"Not read, because sharing it is off in Settings: {LABELS[what]}")
             raise KubeError(BAD_REQUEST, TURNED_OFF.format(what=LABELS[what]))
 
     def require_shared_kind(self, kind: ResourceType) -> None:
+        if lookup := current_lookup.get():
+            lookup.kind = kind.kind if kind.kind in KINDS else CUSTOM
         if kind.is_secret:
             self.require_shared("secret_names")
         if kind.is_configmap:
@@ -551,10 +565,12 @@ async def node_health(ctx: Ctx) -> Json:
 
 async def _mcp_call(mcp: MCPToolset, tool: str, arguments: Json) -> Any:
     try:
-        return await mcp.direct_call_tool(tool, arguments)
+        result: object = await mcp.direct_call_tool(tool, arguments)
     except ToolFailed as e:
         missing = "notfound" in str(e).replace(" ", "").lower()
         raise KubeError(NOT_FOUND if missing else 0, _mcp_reason(str(e))) from e
+    note_mcp(result)
+    return result
 
 
 def _mcp_reason(message: str) -> str:
@@ -725,7 +741,28 @@ class FailuresAsData(WrapperToolset[RunDeps]):
     async def call_tool(
         self, name: str, tool_args: dict[str, Any], ctx: Ctx, tool: ToolsetTool[RunDeps]
     ) -> Any:
+        """The call, and what it read and gave back in numbers, for the inspector."""
+        lookup = Lookup()
+        token = current_lookup.set(lookup)
+        try:
+            result = await self._call(name, tool_args, ctx, tool, lookup)
+        finally:
+            current_lookup.reset(token)
+        if recorder := current_recorder.get():
+            lookup.record(get_current_span(), result)
+            recorder.tool_result_bytes += json_bytes(result)
+        return result
+
+    async def _call(
+        self,
+        name: str,
+        tool_args: dict[str, Any],
+        ctx: Ctx,
+        tool: ToolsetTool[RunDeps],
+        lookup: Lookup,
+    ) -> Any:
         if ctx.deps.lookups >= LOOKUP_BUDGET:
+            lookup.decision = "over_budget"
             log("tool.over_budget", tool=name)
             ctx.deps.warn(f"Stopped after {LOOKUP_BUDGET} lookups, so some details may be missing")
             return {"error": SPENT}
@@ -737,11 +774,14 @@ class FailuresAsData(WrapperToolset[RunDeps]):
         except ModelRetry, ToolRetryError:
             raise
         except KubeError as e:
+            if lookup.decision == "allowed":
+                lookup.decision = "failed"
             log("tool.failed", tool=name, status=e.status, error=str(e))
             if e.status not in {BAD_REQUEST, NOT_FOUND}:  # a wrong name is not missing data
                 ctx.deps.warn(f"{name} failed: {e}")
             return {"error": ctx.deps.sharing.withhold(text(str(e))), "status": e.status}
         except Exception as e:
+            lookup.decision = "failed"
             log("tool.crashed", tool=name, error=f"{type(e).__name__}: {e}")
             ctx.deps.warn(f"{name} failed unexpectedly")
             return {"error": "This lookup failed inside KubeScryer; the server log has details"}
@@ -749,6 +789,12 @@ class FailuresAsData(WrapperToolset[RunDeps]):
         used = ctx.deps.lookups
         wrap_up = WRAP_UP.format(used=used, budget=LOOKUP_BUDGET)
         return {**result, "next_step": NEXT_STEP if used < WRAP_UP_AFTER else wrap_up}
+
+
+def tool_names(toolset: AbstractToolset[RunDeps]) -> set[str]:
+    """The names in what `build_toolset` returns."""
+    inner = toolset.wrapped if isinstance(toolset, WrapperToolset) else toolset
+    return set(inner.tools) if isinstance(inner, FunctionToolset) else set()
 
 
 def build_toolset(

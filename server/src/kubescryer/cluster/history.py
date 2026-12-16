@@ -18,6 +18,7 @@ from pydantic_ai.mcp import MCPToolset
 
 from kubescryer.cluster.client import Json, KubeError
 from kubescryer.cluster.session import ClusterSession, Gathered, gathered
+from kubescryer.inspector.lookup import note_mcp
 
 type Measure = Literal["cpu", "memory", "restarts", "available_replicas"]
 type GroupBy = Literal["workload", "pod", "namespace"]
@@ -165,6 +166,7 @@ async def _run(mcp: MCPToolset, promql: str, span: Window) -> list[Json] | None:
     }
     try:
         raw: object = await mcp.direct_call_tool("execute_range_query", arguments)
+        note_mcp(raw)
     except ToolFailed as e:
         if "does not exist in the metrics backend" in str(e):
             return None

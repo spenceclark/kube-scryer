@@ -205,6 +205,11 @@ export function SettingsPage() {
               about 25% fewer tokens, but got fewer answers right (29 of 39, against 34 of 39).
               Applies to new chats.
             </Switch>
+            <Switch name="inspector" title="Inspector">
+              A panel beside each chat that shows what was sent to the model: the steps, the sizes,
+              the tokens and, only for a question where you ask for it, the exact content. It is
+              kept in memory until KubeScryer stops.
+            </Switch>
           </div>
         </>
       )}

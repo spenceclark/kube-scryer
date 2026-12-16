@@ -21,6 +21,8 @@ CSP = (
     "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 )
 
+NEVER_CACHED = "/api/inspector"  # can hold what was sent to the model
+
 
 class LocalOnlyMiddleware:
     """Plain ASGI, because a wrapping middleware would hide client disconnects from streams."""
@@ -51,6 +53,8 @@ class LocalOnlyMiddleware:
                     # Without this, browsers may keep showing the page of an older build, and
                     # its cookie from a server that has since restarted.
                     out["Cache-Control"] = "no-cache"
+                if scope["path"].startswith(NEVER_CACHED):
+                    out["Cache-Control"] = "no-store"
                 if not scope["path"].startswith("/api/"):
                     out.append(
                         "Set-Cookie",

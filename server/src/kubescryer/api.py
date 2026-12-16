@@ -1,7 +1,8 @@
 """HTTP API: the OpenUI thread contract, app metadata, and the AG-UI chat endpoint."""
 
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
@@ -12,7 +13,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, TypeAdapter, ValidationError
 from pydantic_ai import AgentRunResult
-from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
+from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter, ToolReturnPart
 from pydantic_ai.models import Model
 from pydantic_ai.ui.ag_ui import AGUIAdapter
 from pydantic_ai.usage import RunUsage
@@ -27,7 +28,13 @@ from kubescryer.cluster.client import KubeError
 from kubescryer.cluster.registry import Cluster, ClusterError, ClusterRegistry
 from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
+from kubescryer.field_tools import build_field_toolset
 from kubescryer.inference import PRESETS, Inference, MissingTokenError, Preset
+from kubescryer.inspector.http import InspectedClient
+from kubescryer.inspector.lookup import json_bytes
+from kubescryer.inspector.records import InspectorStore, Recorder, current_recorder
+from kubescryer.inspector.routes import inspector_routes
+from kubescryer.inspector.spans import Allowlist, Tracing
 from kubescryer.log import log
 from kubescryer.pricing import estimated_cost
 from kubescryer.security import LocalOnlyMiddleware
@@ -43,13 +50,13 @@ from kubescryer.storage import (
     Thread,
     Usage,
 )
-from kubescryer.tools import RunDeps
+from kubescryer.tools import RunDeps, build_toolset, tool_names
 from kubescryer.turns import TurnRecorder
 
 ALL_NAMESPACES = "All"  # cannot clash: real namespace names are lower case
 MAX_QUESTION = 8_000
 
-type Setting = Literal[Shared, "field_selection"]
+type Setting = Literal[Shared, "field_selection", "inspector"]
 type Connect = Callable[[Cluster], ClusterSession]
 
 
@@ -201,6 +208,7 @@ class Turn:
     asked: Message
     history: list[ModelMessage]
     field_selection: bool
+    recorder: Recorder | None = None
 
 
 class Backend:
@@ -215,12 +223,14 @@ class Backend:
         self.settings = settings
         self._test_model = model
         self._default = Inference.parse(settings.model)
-        self._built: tuple[Inference, str | None, Model] | None = None
+        self._built: tuple[Inference, str | None, bool, Model] | None = None
         self.store = Store(settings.database)
         self.clusters = ClusterRegistry(settings.clusters_dir)
         self.active: set[str] = set()  # threads with a run in progress
         self._connect = connect or self._open_session
         self._sessions: dict[str, tuple[Cluster, ClusterSession]] = {}
+        self.inspector = InspectorStore(settings.inspector_limits)
+        self._tracing: Tracing | None = None
 
     def _open_session(self, cluster: Cluster) -> ClusterSession:
         return ClusterSession(cluster, self.settings.mcp_binary, self.settings.home / "mcp")
@@ -257,17 +267,30 @@ class Backend:
     def inference(self) -> Inference:
         return self.store.inference() or self._default
 
-    def model(self, chosen: Inference) -> str | Model:
+    def tracing(self) -> Tracing:
+        """Made for the first inspected run, so with the inspector off there is none."""
+        if self._tracing is None:
+            names = tool_names(build_toolset()) | tool_names(build_field_toolset())
+            self._tracing = Tracing(Allowlist(names), self.settings.otlp_endpoint)
+        return self._tracing
+
+    def close(self) -> None:
+        self.inspector.clear()
+        if self._tracing:
+            self._tracing.provider.shutdown()
+
+    def model(self, chosen: Inference, *, inspected: bool = False) -> str | Model:
         """The client for a choice, kept while neither the choice nor the token changes."""
         if self._test_model is not None:
             return self._test_model
         token = chosen.token()
-        if self._built is None or self._built[:2] != (chosen, token):
+        if self._built is None or self._built[:3] != (chosen, token, inspected):
             try:
-                self._built = (chosen, token, chosen.build())
+                model = chosen.build(InspectedClient() if inspected else None)
+                self._built = (chosen, token, inspected, model)
             except MissingTokenError as e:
                 raise HTTPException(400, f"{e}. Set it, or change it in Settings") from e
-        return self._built[2]
+        return self._built[3]
 
     def thread(self, thread_id: str) -> Thread:
         thread = self.store.get_thread(thread_id)
@@ -284,17 +307,44 @@ class Backend:
             raise HTTPException(400, f"Cluster {name!r} is not registered with KubeScryer")
         return cluster
 
-    async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
+    def _record(  # noqa: PLR0913, PLR0917
+        self,
+        run: Run,
+        thread: Thread,
+        inference: Inference,
+        session: ClusterSession,
+        history: list[ModelMessage],
+        capture: bool,
+    ) -> Recorder:
+        tokens = (inference.token() if inference.token_env else None, session.cluster.token)
+        return self.inspector.start(
+            run_id=run.id,
+            thread_id=thread.id,
+            context=thread.context,
+            model=inference.model,
+            capture=capture,
+            secrets=[t for t in tokens if t],
+            tool_result_bytes=sum(
+                json_bytes(part.content)
+                for message in history
+                for part in message.parts
+                if isinstance(part, ToolReturnPart)
+            ),
+        )
+
+    async def chat(self, request: Request, scope: ScopeHeaders, *, capture: bool) -> Response:
         asking = SafeAdapter[RunDeps, str].build_run_input(await request.body())
         thread = self.thread(asking.thread_id)
         inference = self.inference()
+        sharing = self.preferences()
         adapter = await SafeAdapter[RunDeps, str].from_request(
             request,
             agent=build_agent(
-                self.model(inference),
+                self.model(inference, inspected=sharing.inspector),
                 inference.settings(),
                 # Not the current setting: the history holds calls to the tools it started with.
                 field_selection=thread.field_selection,
+                capabilities=[self.tracing().capability] if sharing.inspector else [],
             ),
             manage_message_history="server",
         )
@@ -316,7 +366,6 @@ class Backend:
         session = await self.session(thread.context)
         if thread.id in self.active:  # checked again: connecting gave others a chance to start
             raise HTTPException(409, "This conversation is still answering")
-        sharing = self.preferences()
         thread = self.thread(thread.id)  # another question may have ended while connecting
         held: list[Shared] = [name for name in sharing.off() if name in thread.shared]
         if held:
@@ -335,9 +384,14 @@ class Backend:
         run = self.store.start_run(thread.id, inference.label, last.id)
         last.content = scoped_question(last.content, thread, run.started_at, sharing.off())
         adapter.run_input.messages = [last]
-        return adapter.streaming_response(
-            self._stream(adapter, deps, run, Turn(earlier, asked, history, thread.field_selection))
+        self.inspector.clear_bodies(keep_context=thread.context)
+        recorder = (
+            self._record(run, thread, inference, session, history, capture)
+            if sharing.inspector
+            else None
         )
+        turn = Turn(earlier, asked, history, thread.field_selection, recorder)
+        return adapter.streaming_response(self._stream(adapter, deps, run, turn))
 
     async def _stream(
         self,
@@ -357,6 +411,7 @@ class Backend:
             new_history = ModelMessagesTypeAdapter.dump_json(result.all_messages()).decode()
 
         self.active.add(run.thread_id)
+        current_recorder.set(turn.recorder)
         log(
             "run.start",
             run=run.id,
@@ -378,6 +433,8 @@ class Backend:
             status = "error" if recorder.failed or new_history is None else "complete"
         finally:
             self.active.discard(run.thread_id)
+            if turn.recorder:
+                turn.recorder.finish()
             answer = recorder.finish()
             if new_history is None:
                 # No final result to store, so continue from what the user saw.
@@ -403,8 +460,10 @@ def _add_settings_routes(app: FastAPI, backend: Backend) -> None:
             raise HTTPException(400, ". ".join(dict.fromkeys(found))) from None
 
     @app.put("/api/settings/{name}", status_code=204)
-    def change_setting(name: Setting, body: Switch) -> None:
+    async def change_setting(name: Setting, body: Switch) -> None:
         store.set_preference(name, body.on)
+        if name == "inspector" and not body.on:
+            backend.inspector.clear()
 
     @app.post("/api/clusters/{name}/acknowledge", status_code=204)
     def acknowledge(name: str, body: ModelNamed | None = None) -> None:
@@ -422,7 +481,15 @@ def create_app(
 ) -> FastAPI:
     backend = Backend(settings, model, connect)
     store = backend.store
-    app = FastAPI(title="KubeScryer", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+        yield
+        backend.close()
+
+    app = FastAPI(
+        title="KubeScryer", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
+    )
     app.add_middleware(LocalOnlyMiddleware, port=settings.port)
     app.state.backend = backend
 
@@ -461,8 +528,9 @@ def create_app(
         return ThreadOut.of(backend.thread(thread_id))
 
     @app.delete("/api/threads/delete/{thread_id}", status_code=204)
-    def delete_thread(thread_id: str) -> None:
+    async def delete_thread(thread_id: str) -> None:
         store.delete_thread(thread_id)
+        backend.inspector.forget_thread(thread_id)
 
     # App-owned metadata ------------------------------------------------------------------
 
@@ -519,12 +587,15 @@ def create_app(
         store.delete_pin(pin_id)
 
     _add_settings_routes(app, backend)
+    app.include_router(inspector_routes(backend.inspector, lambda: backend.preferences().inspector))
 
     # Chat ----------------------------------------------------------------------------------
 
     @app.post("/api/chat")
-    async def chat(request: Request, scope: SelectedScope) -> Response:
-        return await backend.chat(request, scope)
+    async def chat(
+        request: Request, scope: SelectedScope, x_ks_capture: Annotated[str, Header()] = ""
+    ) -> Response:
+        return await backend.chat(request, scope, capture=x_ks_capture == "1")
 
     _ = (list_threads, create_thread, get_messages, update_thread, delete_thread, meta)
     _ = (cluster_info, move_thread, create_project, rename_project, delete_project)
