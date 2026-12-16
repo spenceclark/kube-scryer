@@ -6,11 +6,6 @@
 
 A local, read-only Kubernetes explorer: ask a natural-language question about a cluster and get an interactive visualisation of its current state.
 
-- Design and spike plan: [kubescryer-design-and-spikes.md](kubescryer-design-and-spikes.md)
-- Spikes: [spikes/](spikes/), one folder per spike, each with its own README and verdict.
-- Spike decision summary: [spikes/DECISION.md](spikes/DECISION.md)
-- Style guide and design tokens: [docs/style-guide.md](docs/style-guide.md)
-
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `ANTHROPIC_API_KEY` in your environment. To use another provider or a local model instead, choose it in Settings once KubeScryer is running.
