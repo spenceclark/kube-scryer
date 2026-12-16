@@ -19,7 +19,7 @@ The plan is [docs/kubescryer-spike-6-schema-aware-field-selection.md](../../docs
 | Input tokens | 30% fewer | 25% fewer (median of the nine questions) | **Fail** |
 | First useful visual | at most 20% slower | 31% sooner at the median (24.5 s to 17.0 s), but two answers drew nothing | **Pass at the median** |
 | Custom resources | one unfamiliar kind, no mapping in code | Certificate and BackupPlan correct in 6 of 6 runs, including a field added while connected | **Pass** |
-| Integration | streaming and follow-ups intact; off is unchanged | Streaming and follow-ups work. With the setting off, the prompt and tools were identical to before the change (snapshot test) | **Pass** |
+| Integration | streaming and follow-ups intact; off is unchanged | Streaming and follow-ups work as before; two follow-ups came out blank from a drawing fault (see [the wrong answers](#the-wrong-answers)). With the setting off, the prompt and tools were identical to before the change (snapshot test) | **Pass** |
 
 With this few repetitions the figures are indicative. With the setting off, the same question varied up to nine-fold in tokens between repetitions.
 
@@ -41,7 +41,7 @@ The plan compares against raw Kubernetes objects. The app never sends those list
 
 Some of these differences are chance. In "restarts" and the follow-up the model never used field selection, in any repetition, so those two savings are chance or a side effect of different tool descriptions. Without them the median saving would be 17%. Six more repetitions of the last question and its follow-up confirm how noisy this is: their differences, +31% and −46%, shrank to −1% and −4%. The certificates result has a cause: today the list has only names and ages, so the model fetches each object in turn. The extra tool definitions cost about 750 tokens per model request.
 
-To test the idea without the app's own tools in the way, two more setups hid them. There, field selection cut result bytes by 39% and input tokens by 17% (medians of the nine questions; 39% fewer tokens in total), and correct answers were 24 of 27 against 23. **The app's own tools still win**: with them and field selection off, the total was 2.8M tokens, against 2.9M for field selection alone. This is the plan's "mode C" comparison, and it says fixed tools should stay for common questions.
+To test the idea without the app's own tools in the way, two more setups hid them. There, field selection cut result bytes by 39% and input tokens by 17% (medians of the nine questions; 39% fewer tokens in total), and correct answers were 24 of 27 against 23. **The app's own tools are at least as good**: with them and field selection off, the 27 runs cost $1.56 and used 2.8M tokens, against $1.91 and 2.9M for field selection alone. This is the plan's "mode C" comparison, and it says fixed tools should stay for common questions.
 
 ## Before and after
 
@@ -137,9 +137,9 @@ What went wrong in the first two columns, over 39 runs each:
 ## Risks and things to decide
 
 1. **Two ways an answer goes missing, with or without this setting.** Found here, not fixed here:
-   - An apostrophe in a sentence before the program (`ledger's pods…`) makes the whole answer blank.
+   - An unmatched quote in a sentence before the program (`ledger's pods…`) makes the whole answer blank. Confirmed with the app's own renderer: without the apostrophe the same answer appears, and adding "It's done." to a good answer blanks it.
    - A second program named `root2` is dropped. `sections.py` only splits on `root`.
-2. **Today, values in custom resource fields such as `password`, annotations and plain environment values reach the model.** 15 different canaries did so in the normal setup. The README's redaction note does not make this clear.
+2. **Today, values in custom resource fields such as `password`, annotations and plain environment values reach the model.** 15 different canaries did so in the normal setup. Annotations and environment values are allowed under the project's rule. A custom field called `password` is the one that contradicts the README, which says credential-looking values are redacted where possible.
 3. **The policy here is stricter than the project's rule** that Kubernetes permissions decide what is visible and only Secret values are hidden. The plan asked for that. It applies only with the setting on, and needs a decision before any wider use.
 4. **Field selection is not anonymisation.** Requested values still go to the model provider.
 5. **One model was tested.** Claude Sonnet 5 often repeated calls in every setup, which adds most of the noise.
@@ -170,7 +170,8 @@ bash spikes/06-field-selection/cluster/down.sh   # also deletes .local
 |---|---|
 | Python | 3.14.7 (uv) |
 | pydantic-ai-slim / anthropic / ag-ui-protocol | 2.81.0 / 2.21.0 / 1.0.0 |
-| Model | `claude-sonnet-5`, prompt caching on, costs at list prices as reported by the app |
+| Model | `claude-sonnet-5`, prompt caching on |
+| Prices used, per million tokens | $2 input, $10 output, $0.20 cache read, $2.50 cache write (from `genai-prices`, as the app reports them) |
 | Kubernetes | kind, v1.34.11, two nodes |
 
 The comparison ran on commit `2c6f2c7`, before the app could read usage history.
