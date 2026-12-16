@@ -47,6 +47,8 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-run { color: var(--ks-accent-strong); white-space: nowrap; }
 
 /* Settings */
+/* The SDK pulls the footer up by more than its own gap on desktop, which puts it over the end of the chat list. */
+.openui-agent-container:not(.openui-agent-container--mobile) .openui-agent-sidebar-footer { margin-top: calc(var(--openui-space-s) - var(--openui-space-l)); }
 .ks-settings-link.openui-agent-sidebar-item { border-radius: var(--ks-radius-sm); font: 400 var(--ks-text-sm)/1.4 var(--ks-font-body); }
 .openui-agent-sidebar-container:has(.ks-settings-link.openui-agent-sidebar-item--selected) .openui-agent-new-chat-button--selected:not(:hover) { background: none; }
 .ks-settings { flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 28px max(24px, calc((100% - 680px) / 2)) 48px; font-size: var(--ks-text-sm); line-height: 1.5; }
