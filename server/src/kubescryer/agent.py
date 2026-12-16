@@ -15,6 +15,7 @@ from pydantic_ai.ui import UIEventStream
 from pydantic_ai.ui.ag_ui import AGUIAdapter, AGUIEventStream
 from pydantic_ai.usage import UsageLimits
 
+from kubescryer.field_tools import build_field_toolset
 from kubescryer.log import log
 from kubescryer.tools import RunDeps, build_toolset
 
@@ -73,13 +74,15 @@ def model_settings(model: str) -> ModelSettings:
     )
 
 
-def build_agent(model: str | Model, settings: ModelSettings) -> Agent[RunDeps, str]:
+def build_agent(
+    model: str | Model, settings: ModelSettings, *, field_selection: bool = False
+) -> Agent[RunDeps, str]:
     return Agent(
         model,
         instructions=[INSTRUCTIONS, PROMPT_FILE.read_text(encoding="utf-8")],
         model_settings=settings,
         deps_type=RunDeps,
-        toolsets=[build_toolset()],
+        toolsets=[build_field_toolset() if field_selection else build_toolset()],
         retries=TOOL_RETRIES,
     )
 

@@ -6,14 +6,14 @@ the user selected. Failures come back as data, so one refusal never ends the who
 
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Literal, cast
 from urllib.parse import quote
 
-from pydantic_ai import FunctionToolset, RunContext
+from pydantic_ai import FunctionToolset, RunContext, Tool
 from pydantic_ai.exceptions import ModelRetry, ToolFailed, ToolRetryError
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset, ToolsetTool, WrapperToolset
@@ -102,9 +102,10 @@ class RunDeps:
         raise KubeError(BAD_REQUEST, "Name the namespace: the scope is every namespace")
 
     async def gather(
-        self, group: str, version: str, resource: str, namespace: str | None
+        self, group: str, version: str, resource: str, namespace: str | None, **selectors: str
     ) -> Gathered:
-        found = await self.session.gather(group, version, resource, self.narrow(namespace))
+        chosen = self.narrow(namespace)
+        found = await self.session.gather(group, version, resource, chosen, **selectors)
         self.account(found, resource)
         return found
 
@@ -686,7 +687,10 @@ class FailuresAsData(WrapperToolset[RunDeps]):
         return {**result, "next_step": NEXT_STEP if used < WRAP_UP_AFTER else wrap_up}
 
 
-def build_toolset() -> AbstractToolset[RunDeps]:
+def build_toolset(
+    generic: Sequence[Tool[RunDeps]] = (Tool(list_resources), Tool(get_resource)),
+) -> AbstractToolset[RunDeps]:
+    """`generic` are the tools for any kind; field selection brings its own (field_tools.py)."""
     tools = FunctionToolset[RunDeps](
         [
             workload_health,
@@ -696,8 +700,7 @@ def build_toolset() -> AbstractToolset[RunDeps]:
             service_endpoints,
             recent_events,
             node_health,
-            list_resources,
-            get_resource,
+            *generic,
             pod_logs,
         ]
     )

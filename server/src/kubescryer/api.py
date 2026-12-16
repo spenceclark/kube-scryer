@@ -235,7 +235,11 @@ class Backend:
     async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
         adapter = await SafeAdapter[RunDeps, str].from_request(
             request,
-            agent=build_agent(self.model, model_settings(self.settings.model)),
+            agent=build_agent(
+                self.model,
+                model_settings(self.settings.model),
+                field_selection=self.settings.field_selection,
+            ),
             manage_message_history="server",
         )
         thread = self.thread(adapter.run_input.thread_id)
@@ -243,6 +247,12 @@ class Backend:
             # The scope is bound to the thread: a different selection must start a new one.
             raise HTTPException(
                 409, f"This conversation is bound to {thread.context} / {thread.namespace}"
+            )
+        if thread.field_selection != self.settings.field_selection:
+            # Its history holds calls to tools that mean something else in the other mode.
+            was = "on" if thread.field_selection else "off"
+            raise HTTPException(
+                409, f"This conversation was started with field selection {was}. Start a new one"
             )
         if thread.context not in self.store.acknowledged(self.settings.model):
             raise HTTPException(403, "Confirm sending this cluster's data to the model first")
@@ -286,7 +296,7 @@ class Backend:
             new_history = ModelMessagesTypeAdapter.dump_json(result.all_messages()).decode()
 
         self.active.add(run.thread_id)
-        log("run.start", run=run.id)
+        log("run.start", run=run.id, field_selection=self.settings.field_selection)
         try:
             events = adapter.run_stream(
                 message_history=turn.history,
@@ -340,6 +350,7 @@ def create_app(
             scope.context,
             scope.namespace,
             original.id if original else None,
+            field_selection=settings.field_selection,
         )
         if original and original.project_id:
             store.move_thread(thread.id, original.project_id)

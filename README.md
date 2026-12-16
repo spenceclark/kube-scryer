@@ -45,6 +45,7 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 | `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
 | `KS_PORT` | `8765` | Port |
 | `KS_MCP_BIN` | `~/.kubescryer/bin/...` | Kubernetes MCP server |
+| `KS_SCHEMA_FIELD_SELECTION` | `false` | Experiment: the model names the fields it needs, and only those are sent. See [the spike](spikes/06-field-selection/README.md). |
 
 ## What it can and cannot see
 

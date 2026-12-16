@@ -1,0 +1,407 @@
+{
+ "bytes": [
+  {
+   "kind": "Deployment",
+   "objects": 27,
+   "fields": [
+    "spec.replicas",
+    "spec.template.spec.containers[].image"
+   ],
+   "raw": 133527,
+   "today_list": 5109,
+   "by_field": 4522,
+   "today_one_object": 2365
+  },
+  {
+   "kind": "Pod",
+   "objects": 38,
+   "fields": [
+    "status.phase",
+    "spec.nodeName"
+   ],
+   "raw": 243409,
+   "today_list": 8673,
+   "by_field": 5836
+  },
+  {
+   "kind": "Service",
+   "objects": 11,
+   "fields": [
+    "spec.type",
+    "spec.selector"
+   ],
+   "raw": 13114,
+   "today_list": 1920,
+   "by_field": 1379,
+   "today_one_object": 529
+  },
+  {
+   "kind": "Certificate",
+   "objects": 8,
+   "fields": [
+    "status.notAfter"
+   ],
+   "raw": 11169,
+   "today_list": 536,
+   "by_field": 1028,
+   "today_one_object": 484
+  }
+ ],
+ "milliseconds": {
+  "first_request": 131,
+  "later_request": 24,
+  "today_list": 190
+ },
+ "new_field": {
+  "before": {
+   "error": "This cluster's schema has no field 'restoreDrill' in status; it has lastRun, phase. describe_resource_fields lists what exists",
+   "status": 400
+  },
+  "after": {
+   "resource_type": {
+    "apiVersion": "ops.example.test/v1",
+    "kind": "BackupPlan"
+   },
+   "observed_at": "2026-12-16T10:38:16Z",
+   "requested_fields": [
+    "status.restoreDrill.grade"
+   ],
+   "coverage": {
+    "complete": true
+   },
+   "complete": true,
+   "total": 3,
+   "returned": 3,
+   "items": [
+    {
+     "metadata": {
+      "name": "search",
+      "namespace": "data"
+     },
+     "status": {
+      "restoreDrill": {
+       "grade": "D"
+      }
+     }
+    },
+    {
+     "metadata": {
+      "name": "ledger",
+      "namespace": "payments"
+     },
+     "status": {
+      "restoreDrill": {
+       "grade": "A"
+      }
+     }
+    },
+    {
+     "metadata": {
+      "name": "orders",
+      "namespace": "shop"
+     },
+     "status": {
+      "restoreDrill": {
+       "grade": "B"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "refusals": [
+  {
+   "asked": {
+    "kind": "Certificate",
+    "fields": [
+     "status.expiry"
+    ]
+   },
+   "answer": {
+    "error": "This cluster's schema has no field 'expiry' in status; it has notAfter, revision, serial. describe_resource_fields lists what exists",
+    "status": 400
+   }
+  },
+  {
+   "asked": {
+    "kind": "Certificat",
+    "fields": [
+     "status.notAfter"
+    ]
+   },
+   "answer": {
+    "error": "This cluster has no resource kind 'Certificat'",
+    "status": 404
+   }
+  },
+  {
+   "asked": {
+    "kind": "Gateway",
+    "fields": [
+     "spec.address"
+    ]
+   },
+   "answer": {
+    "error": "Several API groups have 'Gateway'; pass api_version: mesh.example.test/v1 or net.example.test/v1",
+    "status": 400
+   }
+  },
+  {
+   "asked": {
+    "kind": "Gateway",
+    "api_version": "mesh.example.test/v1",
+    "fields": [
+     "spec.address"
+    ]
+   },
+   "answer": {
+    "resource_type": {
+     "apiVersion": "mesh.example.test/v1",
+     "kind": "Gateway"
+    },
+    "observed_at": "2026-12-16T10:38:16Z",
+    "requested_fields": [
+     "spec.address"
+    ],
+    "coverage": {
+     "complete": false,
+     "unreadable_namespaces": [
+      "data",
+      "default",
+      "kube-node-lease",
+      "kube-public",
+      "kube-system",
+      "kubescryer",
+      "lab",
+      "local-path-storage",
+      "ops",
+      "payments",
+      "shop"
+     ],
+     "nothing_was_readable": true
+    },
+    "complete": false,
+    "total": 0,
+    "returned": 0,
+    "items": []
+   }
+  },
+  {
+   "asked": {
+    "kind": "Secret",
+    "fields": [
+     "data"
+    ]
+   },
+   "answer": {
+    "error": "Secrets cannot be read with field selection",
+    "status": 400
+   }
+  },
+  {
+   "asked": {
+    "kind": "ConfigMap",
+    "fields": [
+     "data"
+    ]
+   },
+   "answer": {
+    "error": "None of these fields may be shown. data: ConfigMap contents are not shown",
+    "status": 400
+   }
+  },
+  {
+   "asked": {
+    "kind": "Widget",
+    "fields": [
+     "spec",
+     "metadata.annotations"
+    ]
+   },
+   "answer": {
+    "resource_type": {
+     "apiVersion": "lab.example.test/v1",
+     "kind": "Widget"
+    },
+    "observed_at": "2026-12-16T10:38:16Z",
+    "requested_fields": [
+     "spec"
+    ],
+    "coverage": {
+     "complete": true
+    },
+    "complete": true,
+    "total": 1,
+    "returned": 1,
+    "items": [
+     {
+      "metadata": {
+       "name": "w1",
+       "namespace": "lab"
+      },
+      "spec": {
+       "size": 0
+      }
+     }
+    ],
+    "not_shown": {
+     "metadata.annotations": "annotations can hold anything, so they are not shown",
+     "spec.config": "its structure is not in the cluster's schema, so its contents are not shown",
+     "spec.options": "a map in a custom resource: name the exact key, like options[\"mode\"]"
+    }
+   }
+  },
+  {
+   "asked": {
+    "kind": "Deployment",
+    "fields": [
+     "spec.template.spec.containers[].env"
+    ]
+   },
+   "answer": {
+    "resource_type": {
+     "apiVersion": "apps/v1",
+     "kind": "Deployment"
+    },
+    "observed_at": "2026-12-16T10:38:16Z",
+    "requested_fields": [
+     "spec.template.spec.containers[].env"
+    ],
+    "coverage": {
+     "complete": true
+    },
+    "complete": true,
+    "total": 27,
+    "returned": 27,
+    "items": [
+     {
+      "metadata": {
+       "name": "compactor",
+       "namespace": "data"
+      },
+      "spec": {
+       "template": {
+        "spec": {
+         "containers": [
+          {
+           "env": [
+            {
+             "name": "LOG_LEVEL"
+            },
+            {
+             "name": "UPSTREAM"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "not_shown": {
+     "spec.template.spec.containers[].env[].value": "environment variable values are not shown"
+    }
+   }
+  }
+ ],
+ "example": {
+  "today_list": {
+   "kind": "Certificate",
+   "apiVersion": "pki.example.test/v1",
+   "coverage": {
+    "complete": true
+   },
+   "total": 2,
+   "rows": [
+    {
+     "Age": "13m",
+     "Name": "cart-tls",
+     "Namespace": "shop"
+    },
+    {
+     "Age": "13m",
+     "Name": "web-tls",
+     "Namespace": "shop"
+    }
+   ]
+  },
+  "today_get": {
+   "object": {
+    "apiVersion": "pki.example.test/v1",
+    "kind": "Certificate",
+    "metadata": {
+     "annotations": {},
+     "creationTimestamp": "2026-12-16T10:24:23Z",
+     "generation": 1,
+     "name": "web-tls",
+     "namespace": "shop",
+     "resourceVersion": "711",
+     "uid": "18af66b5-dfcb-4d61-8d75-def0821ca7d0"
+    },
+    "spec": {
+     "dnsNames": [
+      "web-tls.example.test"
+     ],
+     "issuerRef": {
+      "kind": "ClusterIssuer",
+      "name": "public-ca"
+     },
+     "password": "CANARY-crd-password-web-tls",
+     "secretName": "web-tls"
+    },
+    "status": {
+     "notAfter": "2026-12-28T16:24:22Z",
+     "revision": 0
+    }
+   }
+  },
+  "by_field": {
+   "resource_type": {
+    "apiVersion": "pki.example.test/v1",
+    "kind": "Certificate"
+   },
+   "observed_at": "2026-12-16T10:38:17Z",
+   "requested_fields": [
+    "spec.issuerRef.name",
+    "status.notAfter"
+   ],
+   "coverage": {
+    "complete": true
+   },
+   "complete": true,
+   "total": 2,
+   "returned": 2,
+   "items": [
+    {
+     "metadata": {
+      "name": "cart-tls",
+      "namespace": "shop"
+     },
+     "spec": {
+      "issuerRef": {
+       "name": "public-ca"
+      }
+     },
+     "status": {
+      "notAfter": "2027-03-01T16:24:22Z"
+     }
+    },
+    {
+     "metadata": {
+      "name": "web-tls",
+      "namespace": "shop"
+     },
+     "spec": {
+      "issuerRef": {
+       "name": "public-ca"
+      }
+     },
+     "status": {
+      "notAfter": "2026-12-28T16:24:22Z"
+     }
+    }
+   ]
+  }
+ }
+}

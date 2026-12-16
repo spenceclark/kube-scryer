@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS threads (
     context TEXT NOT NULL,          -- bound at creation; never changes
     namespace TEXT NOT NULL,        -- bound at creation; never changes
     rerun_of TEXT REFERENCES threads(id) ON DELETE SET NULL,
-    model_history TEXT
+    model_history TEXT,
+    field_selection INTEGER NOT NULL DEFAULT 0  -- bound at creation; never changes
 );
 CREATE TABLE IF NOT EXISTS messages (
     thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
@@ -78,6 +79,7 @@ class Thread(BaseModel):
     context: str
     namespace: str
     rerun_of: str | None = None
+    field_selection: bool = False
 
 
 class Usage(BaseModel):
@@ -140,6 +142,12 @@ class Store:
             db.execute("UPDATE runs SET status = 'partial' WHERE status = 'running'")
             if "question_id" not in {r["name"] for r in db.execute("PRAGMA table_info(runs)")}:
                 self._add_question_ids(db)
+            if "field_selection" not in {
+                r["name"] for r in db.execute("PRAGMA table_info(threads)")
+            }:
+                db.execute(
+                    "ALTER TABLE threads ADD COLUMN field_selection INTEGER NOT NULL DEFAULT 0"
+                )
 
     @staticmethod
     def _add_question_ids(db: sqlite3.Connection) -> None:
@@ -185,7 +193,13 @@ class Store:
     # Threads -----------------------------------------------------------------------------
 
     def create_thread(
-        self, title: str, context: str, namespace: str, rerun_of: str | None = None
+        self,
+        title: str,
+        context: str,
+        namespace: str,
+        rerun_of: str | None = None,
+        *,
+        field_selection: bool = False,
     ) -> Thread:
         thread = Thread(
             id=str(uuid.uuid4()),
@@ -194,11 +208,21 @@ class Store:
             context=context,
             namespace=namespace,
             rerun_of=rerun_of,
+            field_selection=field_selection,
         )
         self._execute(
-            "INSERT INTO threads (id, title, created_at, context, namespace, rerun_of) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (thread.id, title, thread.created_at, context, namespace, rerun_of),
+            "INSERT INTO threads "
+            "(id, title, created_at, context, namespace, rerun_of, field_selection) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                thread.id,
+                title,
+                thread.created_at,
+                context,
+                namespace,
+                rerun_of,
+                field_selection,
+            ),
         )
         return thread
 

@@ -1,6 +1,7 @@
 """One registered cluster, ready to be read: API client, access checks, discovery, MCP server."""
 
 import os
+import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ from pydantic_ai.mcp import MCPToolset
 from kubescryer.cluster.access import Access, Targets
 from kubescryer.cluster.client import Json, KubeApi, KubeError, Listing, collection
 from kubescryer.cluster.registry import Cluster
+from kubescryer.cluster.schema import SchemaCatalog
 
 # RBAC decides what can be read. Secrets are the one exception: KubeScryer reads them itself and
 # drops the values (views.secret_row), so the MCP server, which would return them, never may.
@@ -75,6 +77,7 @@ class ClusterSession:
         self.cluster = cluster
         self.api = api or KubeApi(cluster)
         self.access = Access(self.api, cluster.default_namespace)
+        self.schemas = SchemaCatalog(self.api)
         self._mcp_binary = mcp_binary
         self._work_dir = work_dir
         self._types: list[ResourceType] = []
@@ -87,14 +90,14 @@ class ClusterSession:
         return self._excess
 
     async def gather(
-        self, group: str, version: str, resource: str, namespace: str | None
+        self, group: str, version: str, resource: str, namespace: str | None, **selectors: str
     ) -> Gathered:
         """List a namespaced resource wherever it may be read. The only way tools list things."""
         targets = await self.access.targets(group, resource, namespace)
         result = gathered(targets)
         places: list[str | None] = [None] if targets.cluster_wide else list(targets.readable)
         for place in places:
-            listing = await self.api.list(collection(group, version, resource, place))
+            listing = await self.api.list(collection(group, version, resource, place), **selectors)
             result.items += listing.items
             result.truncated = result.truncated or listing.truncated
         return result
@@ -102,15 +105,46 @@ class ClusterSession:
     async def resource_type(self, kind: str, api_version: str | None) -> ResourceType:
         """Find a kind by name. Built-in groups win over custom ones when the name is shared."""
         wanted = kind.strip().lower()
-        if not self._types:
-            self._types = await self._discover()
-        for found in self._types:
+        for found in await self.resource_types():
             if wanted in {found.kind.lower(), found.plural} and api_version in {
                 None,
                 found.api_version,
             }:
                 return found
         raise KubeError(404, f"This cluster has no resource kind {kind!r}")
+
+    async def resource_types(self, *, refresh: bool = False) -> list[ResourceType]:
+        """Every kind that can be listed, each in its group's preferred version."""
+        if refresh or not self._types:
+            self._types = await self._discover()
+        return self._types
+
+    async def exact_type(self, kind: str, api_version: str | None) -> ResourceType:
+        """Like `resource_type`, but never guesses between groups, and notices new kinds."""
+        for refresh in (False, True):
+            types = await self.resource_types(refresh=refresh)
+            if found := _matching(types, kind, api_version):
+                break
+        else:
+            found = await self._other_version(kind, api_version) if api_version else []
+        if len(found) == 1:
+            return found[0]
+        if found:
+            options = " or ".join(t.api_version for t in found)
+            raise KubeError(400, f"Several API groups have {kind!r}; pass api_version: {options}")
+        of = f" in {api_version}" if api_version else ""
+        raise KubeError(404, f"This cluster has no resource kind {kind!r}{of}")
+
+    async def _other_version(self, kind: str, api_version: str) -> list[ResourceType]:
+        """A version the cluster serves but does not prefer."""
+        group, _, version = api_version.rpartition("/")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", group) or not version.isalnum():
+            return []
+        try:
+            served = _types(group, version, await self.api.get(f"/apis/{group}/{version}"))
+        except KubeError:
+            return []
+        return _matching(served, kind, api_version)
 
     async def _discover(self) -> list[ResourceType]:
         core = _types("", "v1", await self.api.get("/api/v1"))
@@ -163,6 +197,15 @@ def gathered(targets: Targets) -> Gathered:
         unreadable=targets.unreadable,
         namespaces_unknown=targets.namespaces_unknown,
     )
+
+
+def _matching(types: list[ResourceType], kind: str, api_version: str | None) -> list[ResourceType]:
+    """By kind, or else by plural name (which metrics.k8s.io shares with the real pods)."""
+    wanted = kind.strip().lower()
+    served = [t for t in types if api_version in {None, "", t.api_version}]
+    return [t for t in served if t.kind.lower() == wanted] or [
+        t for t in served if t.plural == wanted and (api_version or t.group != "metrics.k8s.io")
+    ]
 
 
 def _types(group: str, version: str, body: Json) -> list[ResourceType]:

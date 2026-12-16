@@ -12,6 +12,10 @@ def _env_path(name: str, default: Path) -> Path:
     return Path(os.environ[name]).expanduser() if os.environ.get(name) else default
 
 
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 @dataclass(frozen=True)
 class Settings:
     """Where things live and which model to use.
@@ -30,6 +34,8 @@ class Settings:
             "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / MCP_SERVER
         )
     )
+    # Experimental (spikes/06-field-selection): the model names the fields it needs.
+    field_selection: bool = field(default_factory=lambda: _env_flag("KS_SCHEMA_FIELD_SELECTION"))
     host: str = "127.0.0.1"
     port: int = field(default_factory=lambda: int(os.environ.get("KS_PORT", "8765")))
 
