@@ -101,7 +101,7 @@ code, pre { font-family: var(--ks-font-mono); }
 
 /* Keep the header usable when the window is narrow. */
 /* The stock header floats over the conversation. Give it its own row, so answers stop at its edge. */
-.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel.openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) > .openui-agent-thread-header { position: relative; flex-shrink: 0; z-index: 3; background: var(--openui-foreground); border-bottom: 1px solid var(--ks-border); }
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel.openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) > .openui-agent-thread-header { position: relative; padding-bottom: 12px; flex-shrink: 0; z-index: 3; background: var(--openui-foreground); border-bottom: 1px solid var(--ks-border); }
 .openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel.openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)):has(> .openui-agent-thread-header) { --openui-agent-floating-top: 0px; }
 @media (max-width: 1280px) {
   .openui-agent-thread-header.openui-agent-thread-header { display: flex; flex-wrap: wrap; gap: 6px 12px; height: auto; justify-content: space-between; }
