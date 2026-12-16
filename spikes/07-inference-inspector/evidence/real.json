@@ -1,0 +1,910 @@
+[
+ {
+  "question": "Give me an overview of pod health. Which deployments are short of replicas?",
+  "namespace": "All",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 14.5,
+  "first_text": 7.2,
+  "requests_on_the_wire": 2,
+  "requests_shown": 2,
+  "bodies_identical": 2,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 25121,
+   "cached": 14848,
+   "output": 2512,
+   "cost_usd": 0.001456
+  },
+  "panel_says": {
+   "model_requests": 2,
+   "tool_calls": 2,
+   "input_tokens": 25121,
+   "cache_read_tokens": 14848,
+   "output_tokens": 2512,
+   "tokens_complete": true,
+   "read_bytes": 1261759,
+   "result_bytes": 30849,
+   "reduction": 0.9755507985280866,
+   "submitted_bytes": 94825,
+   "submitted_complete": true,
+   "tool_result_bytes": 30849
+  },
+  "stored_usage": {
+   "requests": 2,
+   "input_tokens": 25121,
+   "cache_read_tokens": 14848,
+   "cache_write_tokens": 0,
+   "output_tokens": 2512,
+   "cost_usd": 0.001455614
+  },
+  "served_by": [
+   "ModelRun"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_pods",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 20445,
+    "payload.original_bytes": 906423,
+    "resource.count": 102
+   },
+   {
+    "tool": "workload_health",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 10404,
+    "payload.original_bytes": 355336,
+    "resource.count": 68
+   }
+  ]
+ },
+ {
+  "question": "Show the pods of crashloop and the last log lines before it crashed.",
+  "namespace": "chaos",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 5.4,
+  "first_text": 2.2,
+  "requests_on_the_wire": 3,
+  "requests_shown": 3,
+  "bodies_identical": 3,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 23329,
+   "cached": 7680,
+   "output": 638,
+   "cost_usd": 0.001899
+  },
+  "panel_says": {
+   "model_requests": 3,
+   "tool_calls": 2,
+   "input_tokens": 23329,
+   "cache_read_tokens": 7680,
+   "output_tokens": 638,
+   "tokens_complete": true,
+   "read_bytes": 101476,
+   "result_bytes": 783,
+   "reduction": 0.9922838897867476,
+   "submitted_bytes": 92152,
+   "submitted_complete": true,
+   "tool_result_bytes": 1277
+  },
+  "stored_usage": {
+   "requests": 3,
+   "input_tokens": 23329,
+   "cache_read_tokens": 7680,
+   "cache_write_tokens": 0,
+   "output_tokens": 638,
+   "cost_usd": 0.001898934
+  },
+  "served_by": [
+   "Doubleword",
+   "River"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_pods",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 494,
+    "payload.original_bytes": 101424,
+    "resource.count": 17
+   },
+   {
+    "tool": "pod_logs",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 289,
+    "payload.original_bytes": 52,
+    "resource.count": 0
+   }
+  ]
+ },
+ {
+  "question": "And why does the flaky deployment keep restarting?",
+  "namespace": "chaos",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 12.4,
+  "first_text": 8.2,
+  "requests_on_the_wire": 3,
+  "requests_shown": 3,
+  "bodies_identical": 3,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 27724,
+   "cached": 25216,
+   "output": 1831,
+   "cost_usd": 0.000967
+  },
+  "panel_says": {
+   "model_requests": 3,
+   "tool_calls": 4,
+   "input_tokens": 27724,
+   "cache_read_tokens": 25216,
+   "output_tokens": 1831,
+   "tokens_complete": true,
+   "read_bytes": 135133,
+   "result_bytes": 4359,
+   "reduction": 0.9677428903376674,
+   "submitted_bytes": 109658,
+   "submitted_complete": true,
+   "tool_result_bytes": 7716
+  },
+  "stored_usage": {
+   "requests": 3,
+   "input_tokens": 27724,
+   "cache_read_tokens": 25216,
+   "cache_write_tokens": 0,
+   "output_tokens": 1831,
+   "cost_usd": 0.0009668888
+  },
+  "served_by": [
+   "Doubleword"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_pods",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 472,
+    "payload.original_bytes": 101424,
+    "resource.count": 17
+   },
+   {
+    "tool": "recent_events",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 536,
+    "payload.original_bytes": 30763,
+    "resource.count": 27
+   },
+   {
+    "tool": "pod_logs",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 1193,
+    "payload.original_bytes": 959,
+    "resource.count": 0
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2158,
+    "payload.original_bytes": 1987,
+    "resource.count": 0,
+    "resource.kind": "Deployment"
+   }
+  ]
+ },
+ {
+  "question": "Compare CPU and memory requests, limits and usage by workload.",
+  "namespace": "shop",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 11.5,
+  "first_text": 6.7,
+  "requests_on_the_wire": 2,
+  "requests_shown": 2,
+  "bodies_identical": 2,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 16295,
+   "cached": 14720,
+   "output": 2743,
+   "cost_usd": 0.00077
+  },
+  "panel_says": {
+   "model_requests": 2,
+   "tool_calls": 1,
+   "input_tokens": 16295,
+   "cache_read_tokens": 14720,
+   "output_tokens": 2743,
+   "tokens_complete": true,
+   "read_bytes": 249820,
+   "result_bytes": 4341,
+   "reduction": 0.9826234889120167,
+   "submitted_bytes": 64457,
+   "submitted_complete": true,
+   "tool_result_bytes": 4341
+  },
+  "stored_usage": {
+   "requests": 2,
+   "input_tokens": 16295,
+   "cache_read_tokens": 14720,
+   "cache_write_tokens": 0,
+   "output_tokens": 2743,
+   "cost_usd": 0.000770484
+  },
+  "served_by": [
+   "Together"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "workload_resources",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 4341,
+    "payload.original_bytes": 249820,
+    "resource.count": 59
+   }
+  ]
+ },
+ {
+  "question": "How did memory use in this namespace change over the last 3 hours?",
+  "namespace": "shop",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 10.2,
+  "first_text": 4.6,
+  "requests_on_the_wire": 2,
+  "requests_shown": 2,
+  "bodies_identical": 2,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 16868,
+   "cached": 14848,
+   "output": 2321,
+   "cost_usd": 0.000696
+  },
+  "panel_says": {
+   "model_requests": 2,
+   "tool_calls": 2,
+   "input_tokens": 16868,
+   "cache_read_tokens": 14848,
+   "output_tokens": 2321,
+   "tokens_complete": true,
+   "read_bytes": 37250,
+   "result_bytes": 3693,
+   "reduction": 0.9008590604026846,
+   "submitted_bytes": 64348,
+   "submitted_complete": true,
+   "tool_result_bytes": 3693
+  },
+  "stored_usage": {
+   "requests": 2,
+   "input_tokens": 16868,
+   "cache_read_tokens": 14848,
+   "cache_write_tokens": 0,
+   "output_tokens": 2321,
+   "cost_usd": 0.0006960576
+  },
+  "served_by": [
+   "Together"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "usage_history",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 1118,
+    "payload.original_bytes": 1320,
+    "resource.count": 0
+   },
+   {
+    "tool": "usage_history",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2575,
+    "payload.original_bytes": 35930,
+    "resource.count": 0
+   }
+  ]
+ },
+ {
+  "question": "Why is each failing deployment failing? Give the root cause of each one.",
+  "namespace": "chaos",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 27.3,
+  "first_text": 4.8,
+  "requests_on_the_wire": 5,
+  "requests_shown": 5,
+  "bodies_identical": 5,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 50501,
+   "cached": 34816,
+   "output": 3064,
+   "cost_usd": 0.002639
+  },
+  "panel_says": {
+   "model_requests": 5,
+   "tool_calls": 7,
+   "input_tokens": 50501,
+   "cache_read_tokens": 34816,
+   "output_tokens": 3064,
+   "tokens_complete": true,
+   "read_bytes": 176697,
+   "result_bytes": 13312,
+   "reduction": 0.9246619919976005,
+   "submitted_bytes": 196151,
+   "submitted_complete": true,
+   "tool_result_bytes": 36940
+  },
+  "stored_usage": {
+   "requests": 5,
+   "input_tokens": 50501,
+   "cache_read_tokens": 34816,
+   "cache_write_tokens": 0,
+   "output_tokens": 3064,
+   "cost_usd": 0.0026386388
+  },
+  "served_by": [
+   "Doubleword"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "workload_health",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2946,
+    "payload.original_bytes": 41488,
+    "resource.count": 13
+   },
+   {
+    "tool": "list_pods",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 3179,
+    "payload.original_bytes": 101424,
+    "resource.count": 17
+   },
+   {
+    "tool": "recent_events",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 3347,
+    "payload.original_bytes": 30763,
+    "resource.count": 27
+   },
+   {
+    "tool": "pod_logs",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 289,
+    "payload.original_bytes": 52,
+    "resource.count": 0
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 407,
+    "payload.original_bytes": 236,
+    "resource.count": 0,
+    "resource.kind": "ConfigMap"
+   },
+   {
+    "tool": "pod_logs",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 1042,
+    "payload.original_bytes": 803,
+    "resource.count": 0
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2102,
+    "payload.original_bytes": 1931,
+    "resource.count": 0,
+    "resource.kind": "Deployment"
+   }
+  ]
+ },
+ {
+  "question": "Does every Ingress in the cluster route to a Service that exists?",
+  "namespace": "All",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 5.8,
+  "first_text": 0.5,
+  "requests_on_the_wire": 3,
+  "requests_shown": 3,
+  "bodies_identical": 3,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 27540,
+   "cached": 24192,
+   "output": 860,
+   "cost_usd": 0.000436
+  },
+  "panel_says": {
+   "model_requests": 3,
+   "tool_calls": 5,
+   "input_tokens": 27540,
+   "cache_read_tokens": 24192,
+   "output_tokens": 860,
+   "tokens_complete": true,
+   "read_bytes": 113234,
+   "result_bytes": 9321,
+   "reduction": 0.9176837345673561,
+   "submitted_bytes": 109077,
+   "submitted_complete": true,
+   "tool_result_bytes": 16373
+  },
+  "stored_usage": {
+   "requests": 3,
+   "input_tokens": 27540,
+   "cache_read_tokens": 24192,
+   "cache_write_tokens": 0,
+   "output_tokens": 860,
+   "cost_usd": 0.0004363104
+  },
+  "served_by": [
+   "Together"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_resources",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 701,
+    "payload.original_bytes": 781,
+    "resource.count": 0,
+    "resource.kind": "Ingress"
+   },
+   {
+    "tool": "service_endpoints",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 6351,
+    "payload.original_bytes": 110697,
+    "resource.count": 68
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 676,
+    "payload.original_bytes": 505,
+    "resource.count": 0,
+    "resource.kind": "Ingress"
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 931,
+    "payload.original_bytes": 760,
+    "resource.count": 0,
+    "resource.kind": "Ingress"
+   },
+   {
+    "tool": "get_resource",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 662,
+    "payload.original_bytes": 491,
+    "resource.count": 0,
+    "resource.kind": "Ingress"
+   }
+  ]
+ },
+ {
+  "question": "Why is checkoutservice down?",
+  "namespace": "shop",
+  "field_selection": false,
+  "problem": "",
+  "seconds": 12.5,
+  "first_text": 9.9,
+  "requests_on_the_wire": 4,
+  "requests_shown": 4,
+  "bodies_identical": 4,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 41966,
+   "cached": 33792,
+   "output": 2935,
+   "cost_usd": 0.002059
+  },
+  "panel_says": {
+   "model_requests": 4,
+   "tool_calls": 7,
+   "input_tokens": 41966,
+   "cache_read_tokens": 33792,
+   "output_tokens": 2935,
+   "tokens_complete": true,
+   "read_bytes": 693167,
+   "result_bytes": 15782,
+   "reduction": 0.9772320378783179,
+   "submitted_bytes": 162061,
+   "submitted_complete": true,
+   "tool_result_bytes": 31526
+  },
+  "stored_usage": {
+   "requests": 4,
+   "input_tokens": 41966,
+   "cache_read_tokens": 33792,
+   "cache_write_tokens": 0,
+   "output_tokens": 2935,
+   "cost_usd": 0.002058984
+  },
+  "served_by": [
+   "Relace"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_pods",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 449,
+    "payload.original_bytes": 179822,
+    "resource.count": 25
+   },
+   {
+    "tool": "workload_health",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2482,
+    "payload.original_bytes": 93783,
+    "resource.count": 20
+   },
+   {
+    "tool": "recent_events",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 225,
+    "payload.original_bytes": 180528,
+    "resource.count": 169
+   },
+   {
+    "tool": "service_endpoints",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 2513,
+    "payload.original_bytes": 40656,
+    "resource.count": 28
+   },
+   {
+    "tool": "pod_logs",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 6919,
+    "payload.original_bytes": 6676,
+    "resource.count": 0
+   },
+   {
+    "tool": "usage_history",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 1267,
+    "payload.original_bytes": 11174,
+    "resource.count": 0
+   },
+   {
+    "tool": "recent_events",
+    "policy.decision": "allowed",
+    "projection.enabled": false,
+    "payload.projected_bytes": 1927,
+    "payload.original_bytes": 180528,
+    "resource.count": 169
+   }
+  ]
+ },
+ {
+  "question": "Which container images run in each namespace?",
+  "namespace": "All",
+  "field_selection": true,
+  "problem": "",
+  "seconds": 35.3,
+  "first_text": 26.9,
+  "requests_on_the_wire": 2,
+  "requests_shown": 2,
+  "bodies_identical": 2,
+  "outcomes": [
+   "answered"
+  ],
+  "incomplete": [],
+  "spans_without_request": 0,
+  "provider_says": {
+   "input": 27037,
+   "cached": 14592,
+   "output": 10096,
+   "cost_usd": 0.003187
+  },
+  "panel_says": {
+   "model_requests": 2,
+   "tool_calls": 1,
+   "input_tokens": 27037,
+   "cache_read_tokens": 14592,
+   "output_tokens": 10096,
+   "tokens_complete": true,
+   "read_bytes": 922715,
+   "result_bytes": 29401,
+   "reduction": 0.9681364234893765,
+   "submitted_bytes": 96511,
+   "submitted_complete": true,
+   "tool_result_bytes": 29401
+  },
+  "stored_usage": {
+   "requests": 2,
+   "input_tokens": 27037,
+   "cache_read_tokens": 14592,
+   "cache_write_tokens": 0,
+   "output_tokens": 10096,
+   "cost_usd": 0.0031872504
+  },
+  "served_by": [
+   "Together"
+  ],
+  "destinations": [
+   "https://openrouter.ai"
+  ],
+  "header_names": [
+   "accept",
+   "accept-encoding",
+   "authorization",
+   "connection",
+   "content-length",
+   "content-type",
+   "cookie",
+   "host",
+   "user-agent",
+   "x-stainless-arch",
+   "x-stainless-async",
+   "x-stainless-lang",
+   "x-stainless-os",
+   "x-stainless-package-version",
+   "x-stainless-read-timeout",
+   "x-stainless-retry-count",
+   "x-stainless-runtime",
+   "x-stainless-runtime-version"
+  ],
+  "lookups": [
+   {
+    "tool": "list_resources",
+    "policy.decision": "allowed",
+    "projection.enabled": true,
+    "payload.projected_bytes": 29401,
+    "payload.original_bytes": 922715,
+    "resource.count": 104,
+    "resource.kind": "Pod",
+    "projection.selected_field_count": 4,
+    "projection.blocked_field_count": 0,
+    "schema.cache_hit": false
+   }
+  ]
+ }
+]

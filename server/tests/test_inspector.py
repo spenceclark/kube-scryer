@@ -21,8 +21,10 @@ from fastapi import FastAPI
 from kubescryer.api import Backend, create_app
 from kubescryer.config import Settings
 from kubescryer.inspector.http import InspectedClient
+from kubescryer.inspector.lookup import Lookup, current_lookup, note_mcp, note_read
 from kubescryer.inspector.records import Limits
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.providers.anthropic import AnthropicProvider
 
@@ -636,3 +638,22 @@ async def test_the_first_visual_comes_from_the_browser(settings: Settings) -> No
             assert (await client.post(url, json={"ms": ms})).status_code == 204
         [run] = await runs(client, tid)
         assert run["first_visual_ms"] == 1200
+
+
+def test_what_the_mcp_server_read_has_a_size_but_no_count() -> None:
+    tracer = TracerProvider().get_tracer("test")
+    for read_through_mcp in (False, True):
+        token = current_lookup.set(lookup := Lookup())
+        try:
+            note_read("/api/v1/namespaces/shop/pods", 100, 0)
+            if read_through_mcp:
+                note_mcp("NAME  READY")
+        finally:
+            current_lookup.reset(token)
+        span = tracer.start_span("execute_tool")
+        lookup.record(span, "result")
+        assert isinstance(span, ReadableSpan)
+        found = span.attributes or {}
+        assert found["kubescryer.payload.original_bytes"] == 100 + 13 * read_through_mcp
+        # An empty list counts as 0. What was not counted is left out, not shown as 0.
+        assert found.get("kubescryer.resource.count") == (None if read_through_mcp else 0)

@@ -4,7 +4,7 @@
 
 **Verdict: ship it, off by default.** The panel shows the steps, sizes and tokens of each answer. For a question where you ask for it, it also shows the exact request bodies, which stay in memory for 15 minutes. It adds less than 10 ms to a question. Export over OTLP works and carries no content, but it is ready for a local collector only.
 
-All tests and measurements used a fake provider and made-up cluster data. **No real provider has been called with the inspector on.**
+The automated tests and the speed measurements use a fake provider. Nine real questions through DeepSeek on OpenRouter then confirmed the result: [all 26 requests were shown exactly as sent](#real-questions).
 
 The plan is [docs/kubescryer-spike-7-inference-transparency-and-opentelemetry.md](../../docs/kubescryer-spike-7-inference-transparency-and-opentelemetry.md).
 
@@ -15,7 +15,7 @@ The plan is [docs/kubescryer-spike-7-inference-transparency-and-opentelemetry.md
 | Criterion | Target | Result | |
 |---|---|---|---|
 | Trace correlation | every model and tool call belongs to the right run, retries included | Yes, also with questions asked at the same time, retries, failures and cancellation | **Pass** |
-| Request fidelity | captured body equals what the receiver got | Byte for byte on five routes: Anthropic, Google, OpenRouter, Ollama and an OpenAI-compatible endpoint. **OpenAI's own Responses API was not tested.** Cut, expired and unreadable bodies are marked | **Pass on the tested routes** |
+| Request fidelity | captured body equals what the receiver got | Byte for byte on five routes: Anthropic, Google, OpenRouter (also for real), Ollama and an OpenAI-compatible endpoint. **OpenAI's own Responses API was not tested.** Cut, expired and unreadable bodies are marked | **Pass on the tested routes** |
 | Usage and sizes | match independent counts; no misleading totals | Match. Totals of a failed or cut-off answer are shown as "at least" | **Pass** |
 | Privacy | no planted secret anywhere; no content in metadata | None found in the provider's requests, the panel without a capture, the export, the log or the database. A first version did leak run ids to the provider (see [below](#what-the-tests-caught)) | **Pass, after a fix** |
 | Local inspection | no outside service, no extra model request | None of either | **Pass** |
@@ -53,6 +53,26 @@ The sizes are counted with Spike 6's field selection off and on. The scripted mo
 | Sent in all three requests | 101.5 kB | 112.5 kB |
 
 The last row is the useful surprise: **most of what is sent is not cluster data but instructions, tool descriptions and repeated history.**
+
+## Real questions
+
+Nine questions to DeepSeek V4.1 Flash through OpenRouter, about the demo cluster, with capture on. They cost 1.4 cents in all. A second recorder sat below the inspector, where the HTTP library takes over, so the two could be compared.
+
+| | Result |
+|---|---|
+| Requests shown, against requests sent | 26 of 26, every body identical |
+| Tokens, against OpenRouter's own counts | identical for every question: 256,381 in (184,704 from cache), 27,000 out |
+| Lookups | 31, all in the right answer |
+| Read from the cluster, and given to the model | 3.7 MB, 112 kB (97% less) |
+| Sent in all requests | 989 kB, about 16% of it lookup results |
+| Failures, retries, gaps | none, so those cases are tested with fakes only |
+
+Two things only real use could show:
+
+- **The destination is not the whole story.** The panel says `openrouter.ai`, but OpenRouter passed these nine questions to five companies: Doubleword, ModelRun, Relace, River and Together. One answer was split between two of them. The panel does not show this, though OpenRouter names the company in every answer.
+- **An unknown number was shown as 0.** For lookups through the MCP server, such as logs, the trace said 0 objects. The count is now left out when it is not known. `real.json` was recorded before that fix.
+
+The answers about the planted faults named the right causes, and the question with a false premise ("Why is checkoutservice down?") was corrected. I did not check the other answers against `kubectl`.
 
 ## How it works
 
@@ -104,6 +124,7 @@ Names of objects, namespaces and fields are never in it. A custom resource's kin
 
 ## Not supported
 
+- **Who answers behind a router.** See [above](#real-questions).
 - **OpenAI's Responses API** goes through the same client, but nobody has compared its bodies yet.
 - **Proof of receipt.** The panel shows what KubeScryer handed to the network, not what a provider or a proxy received, kept or passed on.
 - **History.** Records do not survive a restart, and older chats have none.
@@ -121,11 +142,12 @@ Names of objects, namespaces and fields are never in it. A custom resource's kin
 
 1. **Ship the numbers and the capture behind the one setting, off by default.** Keep content opt-in per question. The numbers alone are cheap enough to turn on for everyone later.
 2. **Keep OTLP export for local collectors.** Before recommending a hosted one, add authentication and a notice in the panel that export is on.
-3. **Ask one question against each real provider you use**, with capture on. That costs a few cents and closes the main gap, OpenAI's Responses API in particular.
+3. **Show which company answered when OpenRouter is used**, and consider a setting that limits which ones may.
+4. **Ask one question through OpenAI's own API** with capture on before relying on it there. Anthropic and Google have been checked with fakes only.
 
 ## Run it
 
-Nothing here needs a cluster or costs money.
+None of these needs a cluster or costs money.
 
 ```bash
 cd server && uv run pytest tests/test_inspector.py && cd ..
@@ -133,6 +155,8 @@ uv run --project server python spikes/07-inference-inspector/eval/bench.py      
 uv run --project server python spikes/07-inference-inspector/eval/trace.py      # writes evidence/trace.json
 uv run --project server python spikes/07-inference-inspector/eval/serve.py 8877 # the app on made-up data, to look at
 ```
+
+`eval/real.py` asks the real questions. It needs a cluster and a provider's token, and costs money.
 
 | Piece | Version |
 |---|---|
@@ -142,4 +166,4 @@ uv run --project server python spikes/07-inference-inspector/eval/serve.py 8877 
 | GenAI semantic conventions | 1.37.0, as Pydantic AI's documentation names it. They now have their own repository, whose latest release is v0.1.0 |
 | anthropic / openai / google-genai | 2.21.0 / 3.71.0 / 3.10.0 |
 
-**Evidence** in [evidence/](evidence/): `bench.json` (every run), `trace.json`, and screenshots, all with made-up data.
+**Evidence** in [evidence/](evidence/): `bench.json` (every run), `trace.json` and screenshots, all with made-up data, and `real.json` (sizes, counts and verdicts of the real questions, without answers or content).

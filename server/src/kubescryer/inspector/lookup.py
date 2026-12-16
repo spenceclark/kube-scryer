@@ -59,6 +59,7 @@ CUSTOM = "custom"
 class Lookup:
     read_bytes: int = 0
     objects: int = 0
+    uncounted: bool = False  # the MCP server answers in text, so its objects are not known
     kind: str | None = None
     schema_fetched: bool = False
     fields_selected: int | None = None
@@ -76,7 +77,8 @@ class Lookup:
         }
         if self.decision in {"allowed", "failed"}:
             numbers["kubescryer.payload.original_bytes"] = self.read_bytes
-            numbers["kubescryer.resource.count"] = self.objects
+            if not self.uncounted:
+                numbers["kubescryer.resource.count"] = self.objects
         if self.kind:
             numbers["kubescryer.resource.kind"] = self.kind
         if self.fields_selected is not None:
@@ -110,3 +112,4 @@ def note_mcp(result: object) -> None:
     """Called for every answer of the MCP server, which may have shortened it already."""
     if lookup := current_lookup.get():
         lookup.read_bytes += json_bytes(result)
+        lookup.uncounted = True
