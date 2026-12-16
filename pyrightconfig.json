@@ -1,5 +1,9 @@
 {
   "pythonVersion": "3.14",
   "typeCheckingMode": "standard",
+  "strict": ["server/src", "server/tests"],
+  "extraPaths": ["server/src"],
+  "venvPath": "server",
+  "venv": ".venv",
   "exclude": ["**/node_modules", "**/.venv", "**/__pycache__"]
 }
