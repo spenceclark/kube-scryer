@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out cluster names, addresses, tokens and anything else private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the question you asked, if it was about an answer.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+  - type: input
+    id: model
+    attributes:
+      label: Provider and model
+      placeholder: anthropic, claude-sonnet-5
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Kubernetes version
+      placeholder: Windows 11, Kubernetes 1.34
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages
+      render: text

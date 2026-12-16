@@ -3,6 +3,7 @@ name = "kubescryer"
 version = "0.1.0"
 description = "Local, read-only Kubernetes explorer: ask a question, get an interactive visual answer."
 requires-python = ">=3.14"
+license = "Apache-2.0"
 dependencies = [
     "fastapi>=0.168.1",
     "genai-prices>=0.3.0",

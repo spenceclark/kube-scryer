@@ -126,41 +126,7 @@ Answers come from a language model and can be wrong. Check anything important be
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Planned enhancements are [GitHub issues](https://github.com/spenceclark/kube-scryer/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement); for a larger change, please open one first. Leave cluster names, addresses and tokens out of issues and logs.
-
-The server is in `server/` (Python 3.14, FastAPI, Pydantic AI), the web app in `web/` (TypeScript, React, OpenUI). Python code is formatted and linted with Ruff and type-checked with Pyright in strict mode. Before opening a pull request, run these in `server/`:
-
-```shell
-uv run ruff format
-uv run ruff check
-uv run pyright
-uv run pytest
-```
-
-and these in `web/`:
-
-```shell
-npm test
-npm run build
-```
-
-The model's component prompt is generated from `web/src/library.ts`. After changing a component, run `npm run prompt` and commit `openui_prompt.txt`; the build fails when it is stale. Colours, fonts and logos are in the [style guide](docs/style-guide.md).
-
-### A local test cluster
-
-`dev/kind-up.sh` starts a free local cluster with healthy and deliberately broken workloads, and writes kubeconfigs for it to `dev/.local/`. It needs Bash, Docker, [kind](https://kind.sigs.k8s.io/), `kubectl` and Helm. `PROMETHEUS=0` leaves out Prometheus, and with it the need for Helm. From the repository root:
-
-```shell
-KIND=kind bash dev/kind-up.sh
-```
-
-It prints the commands that add the cluster to KubeScryer. To remove it:
-
-```shell
-KIND=kind bash dev/kind-down.sh
-```
-
-[`infra/demo-cluster`](infra/demo-cluster/README.md) builds a larger version on DigitalOcean with Terraform. It costs money while it runs, and you need to replace the Terraform state bucket with your own first.
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the checks and how to get a free local test cluster. Planned enhancements are [GitHub issues](https://github.com/spenceclark/kube-scryer/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
 
 ## Design history
 
@@ -168,4 +134,4 @@ KubeScryer grew out of a [design document](docs/kubescryer-design-and-spikes.md)
 
 ## Licence
 
-A licence has not been chosen yet. It will be added before the first release.
+[Apache License 2.0](LICENSE).
