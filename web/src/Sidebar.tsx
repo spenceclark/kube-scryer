@@ -105,15 +105,21 @@ export function Sidebar() {
           <span className="ks-chat-title">{title}</span>
           {info && asked && (
             <span className="ks-chat-meta">
-              <span className="ks-age">{age(asked, now)}</span>
-              {info.rerun_of && (
-                <span className="ks-tag ks-rerun-tag" title="Made with Run again from an earlier chat">
-                  Re-run
-                </span>
-              )}
-              <span className="ks-tag">
-                {info.namespace === ALL ? "All namespaces" : info.namespace}
+              <span className="ks-age">
+                {age(asked, now)}
+                {info.rerun_of && (
+                  <span
+                    className="ks-rerun"
+                    role="img"
+                    aria-label="Re-run"
+                    title="Made with Run again from an earlier chat"
+                  >
+                    ↻
+                  </span>
+                )}
               </span>
+              <span className="ks-tag ks-cluster-tag">{info.context}</span>
+              <span className="ks-tag">{info.namespace === ALL ? "All ns" : info.namespace}</span>
             </span>
           )}
         </SidebarItem>
