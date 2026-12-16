@@ -44,6 +44,24 @@ resource "helm_release" "metrics_server" {
   depends_on = [kubernetes_manifest.namespace]
 }
 
+# History for KubeScryer, which otherwise only sees current usage. Same values file as on kind.
+# Brings the monitoring.coreos.com CRDs, so the cluster also has some custom resources.
+resource "helm_release" "prometheus" {
+  count = var.enable_prometheus ? 1 : 0
+
+  name       = "prometheus"
+  namespace  = "platform"
+  repository = "https://prometheus-community.github.io/helm-charts"
+  chart      = "kube-prometheus-stack"
+  version    = "96.3.0"
+  wait       = true
+  timeout    = 600
+
+  values = [file("${path.module}/../k8s/_helm/prometheus.yaml")]
+
+  depends_on = [kubernetes_manifest.namespace]
+}
+
 # A node agent on the workers pool only (no toleration for the batch taint), so its DaemonSet
 # count differs from node-probe's. Output goes to stdout: no log backend to pay for.
 resource "helm_release" "fluent_bit" {

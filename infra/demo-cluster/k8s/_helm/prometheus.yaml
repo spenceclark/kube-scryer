@@ -1,0 +1,54 @@
+# Values for kube-prometheus-stack, shared by the platform stack (addons.tf) and dev/kind-up.sh.
+# Only what usage history needs: Prometheus, its operator and kube-state-metrics. The service to
+# query is the operator's own `prometheus-operated`, port 9090.
+fullnameOverride: prometheus
+
+grafana: {enabled: false}
+alertmanager: {enabled: false}
+nodeExporter: {enabled: false}
+defaultRules: {create: false}
+
+# Control plane parts a managed cluster does not expose, and targets no question needs.
+kubeApiServer: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+coreDns: {enabled: false}
+
+kubelet:
+  serviceMonitor:
+    cAdvisorInterval: 30s
+    kubelet: false  # the kubelet's own metrics are large, and nothing here reads them
+    probes: false
+
+prometheusOperator:
+  nodeSelector: {pool: workers}
+  # No webhooks: they need certificate Jobs, and nobody edits Prometheus rules here.
+  admissionWebhooks: {enabled: false}
+  tls: {enabled: false}
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 192Mi}
+  prometheusConfigReloader:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 64Mi}
+
+kube-state-metrics:
+  nodeSelector: {pool: workers}
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 192Mi}
+
+prometheus:
+  prometheusSpec:
+    nodeSelector: {pool: workers}
+    scrapeInterval: 30s
+    retention: 7d
+    retentionSize: 2GB
+    # No storageSpec: history lives in an emptyDir, so there is no volume to pay for or to leave
+    # behind. It is gone when the pod is.
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+      limits: {memory: 1Gi}

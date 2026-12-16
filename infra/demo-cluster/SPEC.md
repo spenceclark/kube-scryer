@@ -41,7 +41,7 @@ Every resource kind below appears in at least one healthy and, where it makes se
 | Events | normal scheduling, scaling and job events | BackOff, FailedScheduling, Unhealthy, FailedCreate, ProgressDeadlineExceeded |
 | Metrics API | metrics-server for `kubectl top` and the HPAs | can be disabled with one variable to test "metrics unavailable" |
 
-Custom resources are left out of the core set on purpose. An optional `observability` module (kube-prometheus-stack) adds CRDs such as `ServiceMonitor` when Prometheus integration is in scope.
+Custom resources are left out of the core set on purpose. The optional Prometheus add-on (kube-prometheus-stack, `enable_prometheus`, on by default since 16 December 2026) adds the `monitoring.coreos.com` CRDs such as `ServiceMonitor`.
 
 ## Healthy workloads
 
@@ -189,6 +189,6 @@ Decisions (15 December 2026):
 
 - State goes in the existing `tally-terraform-state` Spaces bucket under `kubescryer-demo/` keys; no local-state fallback.
 - The `k8s/` fixtures double as spike 4's kind fixtures, so one set of manifests serves both, and spike 4 is validated again on this cluster once it is built.
-- kube-prometheus-stack stays out for now; the optional `observability` module is not built until Prometheus is in scope.
+- kube-prometheus-stack stayed out of the first build. Added on 16 December 2026 as a Helm release in the platform stack instead of a separate module: Prometheus, its operator and kube-state-metrics only, with storage in an emptyDir.
 
 Next step is the build task: write the three stacks and the `k8s/` folder, run one full up and down cycle, and record the evidence and the measured requests.

@@ -10,6 +10,12 @@ variable "enable_metrics_server" {
   default = true
 }
 
+# Prometheus, for usage over time. Off leaves KubeScryer with current usage only.
+variable "enable_prometheus" {
+  type    = bool
+  default = true
+}
+
 # Where `demo up` and KubeScryer find the identities. Gitignored (*.kubeconfig).
 variable "readonly_kubeconfig_path" {
   type    = string

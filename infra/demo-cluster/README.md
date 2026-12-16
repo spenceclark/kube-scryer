@@ -46,7 +46,8 @@ uv run demo down
 Optional settings: copy `terraform.tfvars.example` to `terraform.tfvars`; `demo` passes it to every
 stack. The lean variant is `workers_count = 2`, `enable_batch_pool = false`; the roomy one is
 `workers_size = "s-4vcpu-8gb"`; `enable_chaos = false` switches every fault off;
-`enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself).
+`enable_metrics_server = false` tests "metrics unavailable" (DOKS serves no metrics API itself);
+`enable_prometheus = false` leaves out usage history.
 
 Use the admin context with an explicit `--context do-ams3-scryer-demo`: the current context is
 left as it was. The platform stack writes three
@@ -57,6 +58,21 @@ kubeconfigs (gitignored). The first two are read-only and cannot read Secrets:
   `get pods -A` is forbidden too. Use it for forbidden-namespace and partial-access tests.
 - `scryer-admin.kubeconfig`: cluster-admin, so every namespace, Secrets and writes. KubeScryer warns
   about it, stays read-only and hides Secret values. Anyone with this file controls the cluster.
+
+### Usage history (Prometheus)
+
+The platform stack installs kube-prometheus-stack 96.3.0, cut down to Prometheus, its operator and
+kube-state-metrics ([`k8s/_helm/prometheus.yaml`](k8s/_helm/prometheus.yaml)). It requests 140m CPU
+and about 560 MiB on the workers, which had room for that in the measurements below, so it needs no
+extra node. **It adds nothing to the bill**: history is kept in an emptyDir, for up to 7 days or
+2 GB, and is lost with the pod. It starts when the cluster does.
+
+Nothing is exposed outside the cluster. KubeScryer queries it through the API server, and the
+kubeconfigs above say where it is (`platform/prometheus-operated:9090`). The readonly and scoped
+identities may send GET requests to that one service. Prometheus has no access control of its own,
+so **the scoped token could be used to read metrics of `restricted`**; KubeScryer itself only asks
+about namespaces the identity can read. Not yet run on DOKS: validated with `terraform validate`
+and `helm template` only.
 
 Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that
 gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty
@@ -103,7 +119,8 @@ the later fixes from the DOKS run were not re-applied to kind.
 ```text
 cluster/     digitalocean_kubernetes_cluster (workers pool) + batch node pool. ha = false.
 platform/    k8s/_cluster/*.yaml (namespaces, quotas, LimitRange, PriorityClass, RBAC,
-             NetworkPolicies) + Helm: ingress-nginx, metrics-server, fluent-bit.
+             NetworkPolicies) + Helm: ingress-nginx, metrics-server,
+             Prometheus, fluent-bit.
              Writes scryer-readonly, scryer-scoped and scryer-admin.kubeconfig.
 workloads/   Helm: Online Boutique, podinfo; the shop Ingress; every k8s/<ns>/<app>/*.yaml
              through kubernetes_manifest (manifests.tf healthy, chaos.tf faults).
@@ -242,7 +259,8 @@ The real risk to the bill is a forgotten cluster or an orphaned volume; `demo do
 - **`do-block-storage-retain` is not created**: DOKS ships it (Retain, `dobs.csi.digitalocean.com`),
   and creating it would conflict. kind gets one from `k8s/_kind/`.
 - **Helm-installed images are pinned by chart version, not digest** (Online Boutique 0.10.7,
-  podinfo 7.0.0, ingress-nginx 4.15.1, metrics-server 3.14.0, fluent-bit 0.59.0). Every image in
+  podinfo 7.0.0, ingress-nginx 4.15.1, metrics-server 3.14.0, kube-prometheus-stack 96.3.0,
+  fluent-bit 0.59.0). Every image in
   `k8s/` is pinned by digest.
 - **Online Boutique values**: `frontend.externalService = false` (the default would create a
   second billable load balancer); `loadGenerator.checkFrontendInitContainer = false` (its

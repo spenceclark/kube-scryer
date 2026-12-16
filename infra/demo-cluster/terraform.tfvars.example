@@ -12,6 +12,7 @@ batch_max_nodes    = 2
 
 # platform/
 enable_metrics_server = true # false to test "metrics unavailable"
+enable_prometheus     = true # false for a cluster without usage history
 
 # workloads/
 enable_chaos = true # false switches every deliberate fault off

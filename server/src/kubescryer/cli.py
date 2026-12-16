@@ -12,8 +12,15 @@ import uvicorn
 
 from kubescryer.api import create_app
 from kubescryer.cluster.identity import create_identity, manifests_text
-from kubescryer.cluster.registry import ClusterError, ClusterRegistry, read_context
+from kubescryer.cluster.registry import (
+    ClusterError,
+    ClusterRegistry,
+    prometheus_parts,
+    read_context,
+)
 from kubescryer.config import Settings, load_user_api_key
+
+PROMETHEUS_HELP = "the cluster's Prometheus service, for usage over time"
 
 
 def _serve(args: argparse.Namespace, settings: Settings) -> None:
@@ -32,6 +39,9 @@ def _serve(args: argparse.Namespace, settings: Settings) -> None:
 
 def _clusters_add(args: argparse.Namespace, settings: Settings) -> None:
     cluster = read_context(Path(args.kubeconfig).resolve(), args.context)
+    if args.prometheus:
+        prometheus_parts(args.prometheus)
+        cluster = cluster.model_copy(update={"prometheus": args.prometheus})
     added = ClusterRegistry(settings.clusters_dir).add(cluster, args.name)
     print(f"Added {added.name} ({added.server})")
 
@@ -47,8 +57,11 @@ def _clusters_remove(args: argparse.Namespace, settings: Settings) -> None:
 
 
 def _identity_create(args: argparse.Namespace, _settings: Settings) -> None:
+    if args.prometheus:
+        prometheus_parts(args.prometheus)
     if args.dry_run:
-        print(manifests_text(args.namespace, secrets=args.include_secrets))
+        wanted = {"secrets": args.include_secrets, "prometheus": args.prometheus}
+        print(manifests_text(args.namespace, **wanted))
         return
     scope = ", ".join(args.namespace) if args.namespace else "every namespace"
     print(
@@ -60,11 +73,21 @@ def _identity_create(args: argparse.Namespace, _settings: Settings) -> None:
             else "It can read ConfigMaps but not Secrets."
         )
     )
+    if args.prometheus:
+        print(
+            f"It can also query Prometheus at {args.prometheus}, which holds metrics of every "
+            "namespace. KubeScryer only asks about the ones this identity can read."
+        )
     if not args.yes and input("Create it? [y/N] ").strip().lower() != "y":
         sys.exit("Nothing was changed.")
     source = Path(args.kubeconfig).expanduser().resolve()
     written = create_identity(
-        source, args.context, args.namespace, Path.cwd(), secrets=args.include_secrets
+        source,
+        args.context,
+        args.namespace,
+        Path.cwd(),
+        secrets=args.include_secrets,
+        prometheus=args.prometheus,
     )
     print(f"Wrote {written.name}. It holds a token, so keep it out of git. Next:")
     print(f"  kubescryer clusters add {written.name}")
@@ -84,6 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("kubeconfig")
     add.add_argument("--context", help="required when the file has several")
     add.add_argument("--name", help="name shown in KubeScryer (default: the context name)")
+    add.add_argument("--prometheus", metavar="NAMESPACE/SERVICE:PORT", help=PROMETHEUS_HELP)
     add.set_defaults(run=_clusters_add)
     actions.add_parser("list").set_defaults(run=_clusters_list)
     remove = actions.add_parser("remove")
@@ -104,6 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also allow reading Secrets, so KubeScryer can show their names, types and keys",
     )
+    create.add_argument("--prometheus", metavar="NAMESPACE/SERVICE:PORT", help=PROMETHEUS_HELP)
     create.add_argument("--dry-run", action="store_true", help="print the manifests and stop")
     create.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     create.set_defaults(run=_identity_create)

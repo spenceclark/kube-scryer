@@ -14,6 +14,10 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 _Aliased = ConfigDict(populate_by_name=True, extra="ignore")
+# NAMESPACE/SERVICE:PORT, with https: before the service when Prometheus itself serves TLS.
+PROMETHEUS = re.compile(r"([a-z0-9-]+)/((?:https?:)?[a-z0-9-]+:[a-z0-9-]+)")
+# Where the Prometheus address lives in a kubeconfig; other tools ignore extensions they don't know.
+EXTENSION = "kubescryer"
 
 
 class ClusterError(Exception):
@@ -35,11 +39,22 @@ class _UserBody(BaseModel):
     key_data: str | None = Field(None, alias="client-key-data")
 
 
+class _Extension(BaseModel):
+    name: str
+    extension: dict[str, Any] = {}
+
+
 class _ContextBody(BaseModel):
     model_config = _Aliased
     cluster: str
     user: str
     namespace: str | None = None
+    extensions: list[_Extension] = []
+
+    @property
+    def prometheus(self) -> str | None:
+        found = (e.extension.get("prometheus") for e in self.extensions if e.name == EXTENSION)
+        return next((str(p) for p in found if p), None)
 
 
 class _NamedCluster(BaseModel):
@@ -75,7 +90,24 @@ class Cluster(BaseModel):
     cert_pem: str | None = Field(None, repr=False)
     key_pem: str | None = Field(None, repr=False)
     default_namespace: str | None = None
+    prometheus: str | None = None
     path: Path
+
+    @property
+    def prometheus_url(self) -> str | None:
+        """Prometheus through the API server's service proxy, so RBAC decides who may query it."""
+        if not self.prometheus:
+            return None
+        namespace, service = prometheus_parts(self.prometheus)
+        return f"{self.server}/api/v1/namespaces/{namespace}/services/{service}/proxy"
+
+
+def prometheus_parts(address: str) -> tuple[str, str]:
+    """(namespace, service as the API server names it in a proxy URL and in RBAC)."""
+    match = PROMETHEUS.fullmatch(address)
+    if match is None:
+        raise ClusterError(f"{address!r} is not a Prometheus address: use NAMESPACE/SERVICE:PORT")
+    return match[1], match[2]
 
 
 def _decode(data: str | None) -> str | None:
@@ -114,6 +146,8 @@ def read_context(path: Path, context: str | None = None) -> Cluster:
     ca_pem = _decode(body.ca_data)
     if ca_pem is None and body.ca_file:
         ca_pem = (path.parent / body.ca_file).read_text(encoding="utf-8")
+    if chosen.prometheus:
+        prometheus_parts(chosen.prometheus)
     return Cluster(
         name=context,
         server=body.server.rstrip("/"),
@@ -122,6 +156,7 @@ def read_context(path: Path, context: str | None = None) -> Cluster:
         cert_pem=_decode(user.cert_data),
         key_pem=_decode(user.key_data),
         default_namespace=chosen.namespace,
+        prometheus=chosen.prometheus,
         path=path,
     )
 
@@ -137,7 +172,13 @@ def kubeconfig_text(cluster: Cluster) -> str:
         "client-certificate-data": _encode(cluster.cert_pem),
         "client-key-data": _encode(cluster.key_pem),
     }
-    context = {"cluster": "cluster", "user": "kubescryer", "namespace": cluster.default_namespace}
+    extension = {"name": EXTENSION, "extension": {"prometheus": cluster.prometheus}}
+    context = {
+        "cluster": "cluster",
+        "user": "kubescryer",
+        "namespace": cluster.default_namespace,
+        "extensions": [extension] if cluster.prometheus else None,
+    }
     return json.dumps(  # JSON is valid YAML, and needs no emitter
         {
             "apiVersion": "v1",

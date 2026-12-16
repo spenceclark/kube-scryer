@@ -109,6 +109,26 @@ metadata: {name: kubescryer-readonly}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
 subjects: [{kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}]
 ---
+# Usage history: GET requests to Prometheus through the API server, and to no other service.
+# Prometheus has no access control of its own, so with this grant the scoped token could read the
+# metrics of restricted too. KubeScryer only asks about namespaces the identity can read.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: kubescryer-prometheus, namespace: platform}
+rules:
+  - apiGroups: [""]
+    resources: [services/proxy]
+    resourceNames: ["prometheus-operated:9090"]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-prometheus, namespace: platform}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kubescryer-prometheus}
+subjects:
+  - {kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}
+  - {kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}
+---
 # kubescryer-scoped: the read role in each allowed namespace, never in restricted.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

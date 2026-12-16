@@ -27,6 +27,18 @@ group = ""
 version = "v1"
 kind = "Secret"
 """
+# For usage history only, so the tools that read the cluster and the ones that read Prometheus never
+# share a server. Prometheus is reached through the API server, which checks this identity's RBAC.
+HISTORY_CONFIG = """\
+kubeconfig = {kubeconfig}
+read_only = true
+toolsets = ["observability/metrics"]
+
+[toolset_configs."observability/metrics"]
+prometheus_url = {prometheus}
+auth_mode = "kubeconfig"
+range_query_full_response = true
+"""
 
 
 @dataclass(frozen=True)
@@ -115,18 +127,25 @@ class ClusterSession:
         return core + found
 
     @asynccontextmanager
-    async def mcp(self) -> AsyncGenerator[MCPToolset]:
+    async def mcp(self, *, history: bool = False) -> AsyncGenerator[MCPToolset]:
         """The Kubernetes MCP server for one tool call (it starts in about 0.2 s).
 
         It gets this cluster's kubeconfig and an empty home, so no other context is reachable.
+        With `history` it can query this cluster's Prometheus and nothing else.
         """
         if not self._mcp_binary.is_file():
             raise KubeError(0, "The Kubernetes MCP server is not installed; see the README")
         home = self._work_dir / "home"
         home.mkdir(parents=True, exist_ok=True)
         kubeconfig = self.cluster.path.resolve().as_posix()
-        config = self._work_dir / f"{self.cluster.path.stem}.toml"
-        config.write_text(MCP_CONFIG.format(kubeconfig=f"'{kubeconfig}'"), encoding="utf-8")
+        if history:
+            config = self._work_dir / f"{self.cluster.path.stem}.history.toml"
+            url = f"'{self.cluster.prometheus_url}'"
+            body = HISTORY_CONFIG.format(kubeconfig=f"'{kubeconfig}'", prometheus=url)
+        else:
+            config = self._work_dir / f"{self.cluster.path.stem}.toml"
+            body = MCP_CONFIG.format(kubeconfig=f"'{kubeconfig}'")
+        config.write_text(body, encoding="utf-8")
         env = {"KUBECONFIG": kubeconfig, "HOME": str(home), "USERPROFILE": str(home)}
         env |= {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMPDIR") if k in os.environ}
         transport = StdioTransport(

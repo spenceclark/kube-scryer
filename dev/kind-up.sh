@@ -32,6 +32,15 @@ k apply -R -f "$k8s/shop" -f "$k8s/data" -f "$k8s/batch" -f "$k8s/platform" -f "
 k apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.0/components.yaml
 k -n kube-system patch deployment metrics-server --type=json \
   -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+# Usage history, with the same settings as the demo cluster. PROMETHEUS=0 leaves it out: it needs
+# Helm and about 400 MB of memory.
+extension=''
+if [ "${PROMETHEUS:-1}" = 1 ]; then
+  helm --kubeconfig "$admin" --kube-context kind-kubescryer-dev upgrade --install prometheus \
+    kube-prometheus-stack --repo https://prometheus-community.github.io/helm-charts \
+    --version 96.3.0 -n platform -f "$k8s/_helm/prometheus.yaml"
+  extension='extensions: [{name: kubescryer, extension: {prometheus: "platform/prometheus-operated:9090"}}]'
+fi
 
 server=$(k config view --minify -o jsonpath='{.clusters[0].cluster.server}')
 ca=$(k config view --minify --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}')
@@ -53,7 +62,11 @@ users:
   user: {token: "$token"}
 contexts:
 - name: kind-$identity
-  context: {cluster: kind, user: kubescryer-$identity, namespace: shop}
+  context:
+    cluster: kind
+    user: kubescryer-$identity
+    namespace: shop
+    $extension
 current-context: kind-$identity
 KC
 done

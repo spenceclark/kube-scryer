@@ -10,7 +10,13 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from kubescryer.cluster.registry import Cluster, ClusterError, kubeconfig_text, read_context
+from kubescryer.cluster.registry import (
+    Cluster,
+    ClusterError,
+    kubeconfig_text,
+    prometheus_parts,
+    read_context,
+)
 
 NAME = "kubescryer"
 READ = ["get", "list", "watch"]
@@ -52,8 +58,14 @@ CLUSTER_SCOPED: dict[str, list[str]] = {
 type Json = dict[str, Any]
 
 
-def manifests(namespaces: list[str], *, secrets: bool = False) -> list[Json]:
-    """Every object to apply. With `namespaces`, the namespaced role is bound only there."""
+def manifests(
+    namespaces: list[str], *, secrets: bool = False, prometheus: str | None = None
+) -> list[Json]:
+    """Every object to apply. With `namespaces`, the namespaced role is bound only there.
+
+    `prometheus` allows GET requests to that one service. Its answers are not limited by RBAC:
+    KubeScryer only asks about namespaces the identity can read, but the token could ask for more.
+    """
     namespaced = {**NAMESPACED, "": [*NAMESPACED[""], *(["secrets"] if secrets else [])]}
     rbac = "rbac.authorization.k8s.io"
     subject = {"kind": "ServiceAccount", "name": NAME, "namespace": NAME}
@@ -99,12 +111,36 @@ def manifests(namespaces: list[str], *, secrets: bool = False) -> list[Json]:
         role(f"{NAME}-read", namespaced),
         role(f"{NAME}-read-cluster", CLUSTER_SCOPED),
         binding(f"{NAME}-read-cluster"),
+        *(_prometheus_access(*prometheus_parts(prometheus), subject) if prometheus else []),
         *([binding(f"{NAME}-read", n) for n in namespaces] or [binding(f"{NAME}-read")]),
     ]
 
 
-def manifests_text(namespaces: list[str], *, secrets: bool = False) -> str:
-    items = manifests(namespaces, secrets=secrets)
+def _prometheus_access(namespace: str, service: str, subject: Json) -> list[Json]:
+    rbac = "rbac.authorization.k8s.io"
+    metadata = {"name": f"{NAME}-prometheus", "namespace": namespace}
+    rule = {
+        "apiGroups": [""],
+        "resources": ["services/proxy"],
+        "resourceNames": [service],
+        "verbs": ["get"],
+    }
+    return [
+        {"apiVersion": f"{rbac}/v1", "kind": "Role", "metadata": metadata, "rules": [rule]},
+        {
+            "apiVersion": f"{rbac}/v1",
+            "kind": "RoleBinding",
+            "metadata": metadata,
+            "roleRef": {"apiGroup": rbac, "kind": "Role", "name": metadata["name"]},
+            "subjects": [subject],
+        },
+    ]
+
+
+def manifests_text(
+    namespaces: list[str], *, secrets: bool = False, prometheus: str | None = None
+) -> str:
+    items = manifests(namespaces, secrets=secrets, prometheus=prometheus)
     return json.dumps({"apiVersion": "v1", "kind": "List", "items": items}, indent=2)
 
 
@@ -123,12 +159,19 @@ def _kubectl(kubeconfig: Path, context: str, *args: str, stdin: str | None = Non
     return done.stdout
 
 
-def create_identity(
-    kubeconfig: Path, context: str, namespaces: list[str], directory: Path, *, secrets: bool = False
+def create_identity(  # noqa: PLR0913  (each is a choice the user makes)
+    kubeconfig: Path,
+    context: str,
+    namespaces: list[str],
+    directory: Path,
+    *,
+    secrets: bool = False,
+    prometheus: str | None = None,
 ) -> Path:
     """Apply the manifests and write a kubeconfig that signs in as the new identity."""
     kubectl = (kubeconfig, context)
-    _kubectl(*kubectl, "apply", "-f", "-", stdin=manifests_text(namespaces, secrets=secrets))
+    wanted = manifests_text(namespaces, secrets=secrets, prometheus=prometheus)
+    _kubectl(*kubectl, "apply", "-f", "-", stdin=wanted)
     secret = f"secret/{NAME}-token"
     wait = ("wait", secret, "-n", NAME, "--for=jsonpath={.data.token}", "--timeout=60s")
     _kubectl(*kubectl, *wait)
@@ -148,6 +191,7 @@ def create_identity(
         cert_pem=None,
         key_pem=None,
         default_namespace=namespaces[0] if namespaces else None,
+        prometheus=prometheus,
         path=path,
     )
     path.touch(mode=0o600)

@@ -54,8 +54,17 @@ resource "local_sensitive_file" "kubeconfig" {
       user = { token = kubernetes_secret_v1.token[each.key].data["token"] }
     }]
     contexts = [{
-      name    = "scryer-demo-${each.key}"
-      context = { cluster = var.cluster_name, user = each.value.account, namespace = "shop" }
+      name = "scryer-demo-${each.key}"
+      context = merge(
+        { cluster = var.cluster_name, user = each.value.account, namespace = "shop" },
+        # Tells KubeScryer where Prometheus is; kubectl ignores it.
+        var.enable_prometheus ? {
+          extensions = [{
+            name      = "kubescryer"
+            extension = { prometheus = "platform/prometheus-operated:9090" }
+          }]
+        } : {}
+      )
     }]
     "current-context" = "scryer-demo-${each.key}"
   })
