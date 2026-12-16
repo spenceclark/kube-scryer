@@ -74,9 +74,10 @@ so **the scoped token could be used to read metrics of `restricted`**; KubeScrye
 about namespaces the identity can read.
 
 First run on DOKS on 16 December 2026: `demo up` took 13.2 minutes, and Prometheus used about 150
-MiB after 15 minutes. `dev/validate_history.py` compares history with the cluster itself, and all 36
+MiB after 15 minutes. `dev/validate_history.py` compares history with the cluster itself, and all 38
 checks passed (`evidence/history-check.txt`): the scoped identity never saw `restricted`, every shop
-deployment was found under its own name, and the restarts of `crashloop` matched its pod. Destroying
+deployment was found under its own name, and the restarts of `crashloop`, memory
+and steady CPU matched the live values. Destroying
 a cluster that has Prometheus is not tested yet.
 
 Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes before a demo: that

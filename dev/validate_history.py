@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 from kubescryer.cluster import history
 from kubescryer.cluster.client import Json, KubeError
+from kubescryer.cluster.quantity import parse
 from kubescryer.cluster.registry import ClusterRegistry, read_context
 from kubescryer.cluster.session import ClusterSession
 from kubescryer.config import Settings
@@ -75,7 +76,7 @@ async def everything(session: ClusterSession, checks: Checks, name: str) -> dict
 
 
 async def run(args: argparse.Namespace) -> int:
-    checks, admin, work = Checks(), Admin(args.admin, args.context), Path(tempfile.mkdtemp())
+    checks, admin, work = Checks(), Admin(args.admin, args.context), Path(args.work)
     registry = ClusterRegistry(work / "clusters")
 
     def session(path: str, name: str) -> ClusterSession:
@@ -105,6 +106,30 @@ async def run(args: argparse.Namespace) -> int:
         if not result["series"]:
             checks.check(False, f"shop/{name} has memory history under its own name")
     checks.check(True, f"looked up all {len(names)} shop deployments by name")
+
+    # The whole namespace for memory, but only the steady load generator for CPU: every ten minutes
+    # traffic-burst triples the namespace's CPU, and a 4 minute average then trails the live value.
+    usage = admin.get("--raw", "/apis/metrics.k8s.io/v1beta1/namespaces/shop/pods")["items"]
+
+    def live_usage(resource: str, pod: str = "") -> float:
+        containers = [
+            c for p in usage if str(p["metadata"]["name"]).startswith(pod) for c in p["containers"]
+        ]
+        return sum(float(parse(c["usage"][resource]) or 0) for c in containers)
+
+    memory, _ = await history.read(
+        full, "memory", namespace="shop", group_by="namespace", minutes=5
+    )
+    cpu, _ = await history.read(full, "cpu", namespace="shop", name="pinned-load", minutes=5)
+    for result, what, now in (
+        (memory, "shop", live_usage("memory") / 2**20),
+        (cpu, "pinned-load", live_usage("cpu", "pinned-load-") * 1000),
+    ):
+        latest = cast(list[Json], result["series"])[0]["latest"]
+        checks.check(
+            abs(latest - now) <= 0.25 * now,
+            f"{what} {result['measure']}: {latest} {result['unit']} in history, {now:.0f} live",
+        )
 
     result, _ = await history.read(full, "available_replicas", namespace="shop", top=10, minutes=5)
     live = {
@@ -144,8 +169,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("admin", "context", "readonly", "scoped"):
         parser.add_argument(f"--{name}", required=True)
+    args = parser.parse_args()
     try:
-        failed = asyncio.run(run(parser.parse_args()))
+        # The copies of the kubeconfigs hold tokens, so they must not outlive the run.
+        with tempfile.TemporaryDirectory() as work:
+            args.work = work
+            failed = asyncio.run(run(args))
     except KubeError as e:
         sys.exit(f"FAIL {e}")
     sys.exit(f"{failed} failed" if failed else 0)
