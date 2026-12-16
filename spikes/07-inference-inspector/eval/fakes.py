@@ -89,7 +89,7 @@ def _turn(body: Json) -> int:
     """How many tool results came after the last question."""
     turn = 0
     for message in body["messages"]:
-        blocks = message["content"] if isinstance(message["content"], list) else []
+        blocks: list[Json] = message["content"] if isinstance(message["content"], list) else []
         results = sum(b["type"] == "tool_result" for b in blocks)
         turn = turn + results if results else 0 if message["role"] == "user" else turn
     return turn

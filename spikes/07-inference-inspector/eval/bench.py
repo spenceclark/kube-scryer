@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 import tracemalloc
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -80,7 +80,7 @@ async def ask(client: httpx.AsyncClient, mode: str, toggle: bool = True) -> dict
 @asynccontextmanager
 async def running(
     provider: FakeProvider, fields: bool = True
-) -> AsyncIterator[tuple[httpx.AsyncClient, Backend]]:
+) -> AsyncGenerator[tuple[httpx.AsyncClient, Backend]]:
     settings = prepare(LOCAL / "bench", provider, PORT, fields)
     app = create_app(settings, connect=cluster().session)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning"))

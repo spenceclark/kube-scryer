@@ -114,7 +114,7 @@ Names of objects, namespaces and fields are never in it. A custom resource's kin
 ## Risks
 
 1. **Captured content is sensitive.** Anyone who can use the open app can read it until it expires. A memory dump would hold it too.
-2. **Pydantic AI's "no content" option has leaked before.** [GHSA-4x9p-g9wm-8q7f](https://github.com/advisories/GHSA-4x9p-g9wm-8q7f) was fixed in 2.44.0 and [CVE-2026-107293](https://advisories.gitlab.com/pypi/pydantic-ai/CVE-2026-107293/) in 2.27.1. The installed 2.81.0 is later than both. The list of allowed keys does not rely on that option.
+2. **Pydantic AI's "no content" option has leaked before.** [GHSA-4x9p-g9wm-8q7f](https://github.com/advisories/GHSA-4x9p-g9wm-8q7f) was fixed in 2.44.0 and [CVE-2026-107293](https://advisories.gitlab.com/pypi/pydantic-ai/CVE-2026-107293/) in 2.27.1. The installed 2.81.0 is later than both. A third, GHSA-xv4x-g8mx-ch56 (MCP credentials in traces), was found too, but I did not check which version fixes it. The list of allowed keys does not rely on that option.
 3. **The conventions are still moving.** After an upgrade, a renamed key disappears from the trace. It cannot leak, but a number can go missing.
 
 ## Recommendation
