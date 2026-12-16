@@ -51,26 +51,31 @@ Not in the app: a topology map, an event timeline and a log viewer. B covers the
 
 ## Shot list
 
-First cut: 73 seconds, 1920 x 1080 at 60 frames a second, no sound. The footage sits in a window under the caption, so a caption never covers the app.
+Second cut: 75 seconds, 1920 x 1080 at 60 frames a second, with music. The footage sits in a window under the caption, so a caption never covers the app.
 
-| Time | Caption | On screen | Speed |
-|---|---|---|---|
-| 0:00 | Logo, "You know what you want to find out. You shouldn't need to know which dashboard to open." | Title card | |
-| 0:04 | KubeScryer | Metric cards, donut and bar charts from A | Normal |
-| 0:06 | Explore Kubernetes in natural language | New chat, cluster selector | Normal |
-| 0:08 | Ask a question | A is typed | 2x |
-| 0:11 | Watch the interface take shape | Lookups, then cards, donut, table and namespace charts as they stream | Normal; the wait is 10x and the long list of pods 4x |
-| 0:22 | Real data. Interactive answers. | Donut and bar tooltips, next table page | Normal |
-| 0:30 | Dig deeper | B in the same chat: lookups, table, pods | Typing 2x, the wait 5x, the rest normal |
-| 0:38 | An interface for every investigation | Events, the panel of payments-api and its chain of related objects, likely causes | Normal |
-| 0:45 | Explore beyond predefined dashboards | C in a new chat: image versions, then certificates | Typing 2x, the wait 5x, the rest normal |
-| 0:52 | See what the AI sees | Time, tokens and cost of C; then the inspector: steps, chosen fields, data sent, request content | Normal |
-| 1:02 | Your cluster. Your model. | Pin, project, model and privacy settings | Normal |
-| 1:09 | Ask questions. See your cluster. | Logo and GitHub address | |
+The cut is on a grid of 128 beats of 0.585 seconds (about 102.6 beats a minute). Every scene starts on a bar.
+
+| Time | Beat | Caption | On screen | Speed |
+|---|---|---|---|---|
+| 0:00 | 0 | Logo, "You know what you want to find out. You shouldn't need to know which dashboard to open." | Title card | |
+| 0:05 | 8 | KubeScryer | Metric cards, donut and bar charts from A | Normal |
+| 0:07 | 12 | Explore Kubernetes in natural language | New chat, cluster selector | Normal |
+| 0:09 | 16 | Ask a question | A is typed | 2x |
+| 0:12 | 20 | Watch the interface take shape | Lookups, then cards, donut, table and namespace charts as they stream | Normal; the wait is 12x and the long list of pods 6x |
+| 0:21 | 36 | Real data. Interactive answers. | Donut and bar tooltips, next table page | Normal |
+| 0:28 | 48 | Dig deeper | B in the same chat: lookups, table, pods | Typing 2x, the wait 10x, the rest normal |
+| 0:35 | 60 | An interface for every investigation | Events, the panel of payments-api and its chain of related objects, likely causes | Normal |
+| 0:44 | 76 | Explore beyond predefined dashboards | C in a new chat: image versions, then certificates | Typing 2x, the wait 6x, the rest normal |
+| 0:51 | 88 | See what the AI sees | The cost of C in large type; then the inspector: steps, chosen fields, data sent, request content | Normal |
+| 1:03 | 108 | Runs locally. Your choice of model. | Pin, project, model and privacy settings | Normal |
+| 1:10 | 120 | Ask questions. See your cluster. | Logo and GitHub address | |
+
+The music is an original dark electronic piece, made by a script on the same grid. It holds back while an answer is awaited and comes in on the beat where the answer appears. Tooltips, clicks, the cost and the data figures each get a note on their own beat.
 
 Rules for the edit:
 
 - Footage that runs faster than it was recorded carries a speed label the whole time.
-- Scenes are cut short, and the best of several takes is used. Nothing on screen is made up: A and B are one real chat, C is another, and the numbers for C (11 seconds, 35.8K tokens, $0.0008, 62 kB read, 5.9 kB given to the model) are of the answer shown.
+- Scenes are cut short, still moments are shortened or held to meet the beat, and the best of several takes is used. Nothing in the app is made up: A and B are one real chat, C is another, and the numbers for C (11 seconds, 35.8K tokens, $0.0008, 62 kB read, 5.9 kB given to the model) are of the answer shown.
 - The charts and panels that are explored are the same answers, opened again after they were finished.
+- "Runs locally" is about KubeScryer. The model in the video is a hosted one, and the inspector says so on screen.
 - A native drop-down list does not show in the recording, so the cluster selector is only pointed at.
