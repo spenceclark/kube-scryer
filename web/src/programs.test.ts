@@ -34,6 +34,12 @@ test("a second root is too, with a divider or a sentence between them", () => {
   assert.deepEqual(programs(`${ONE}\n\nWhat's next.\n${TWO}`), [`${ONE}\n\nWhat's next.`, TWO]);
 });
 
+test("a root right behind the previous program starts a new one", () => {
+  assert.deepEqual(programs(ONE + TWO), [ONE, TWO]);
+  const text = 'root = Card([a])\na = TextContent("write f()root = Card([]) here")';
+  assert.deepEqual(programs(text), [text]);
+});
+
 test("root2 stays where it is when the program uses it", () => {
   for (const text of ["root = Card([root2])\nroot2 = Card([])", "root = Card([x])\nx = [root2]\nroot2 = Y()"]) {
     assert.deepEqual(programs(text), [text]);

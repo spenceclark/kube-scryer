@@ -73,3 +73,6 @@ infra/demo-cluster/.cluster-id
 
 # Local test cluster (dev/): kubeconfigs and generated files
 dev/.local/
+
+# Raw benchmark answers (dev/benchmark.py): they hold names and addresses of the cluster
+dev/results/

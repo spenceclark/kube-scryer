@@ -3,7 +3,8 @@
 // parser draws one program only, and an unmatched quote in a sentence (it's) makes it draw nothing.
 
 const DEFINITION = /^\$?[A-Za-z_]\w*[ \t]*=(?!=)/m;
-const ROOT = /^(root\d*)[ \t]*=(?!=)/gm;
+// Two messages in a row can be joined without a line break: `a = Text("x")root = Card([...])`.
+const ROOT = /(?:^|(?<=\)))(root\d*)[ \t]*=(?!=)/gm;
 const STRING = /"(?:\\.|[^"\\\n])*"/g;
 const DIVIDERS_AT_END = /(?:\s*^[ \t]*(?:-{3,}|`{3}\S*)[ \t]*$)+\s*$/m;
 
@@ -15,6 +16,8 @@ export function programs(text: string): string[] {
   const cuts = [0];
   let seenRoot = false;
   for (const { index, 1: name } of body.matchAll(ROOT)) {
+    const line = body.slice(body.lastIndexOf("\n", index - 1) + 1, index);
+    if (line.replace(STRING, "").includes('"')) continue; // it is text inside a string
     const before = body.slice(cuts.at(-1), index).replace(STRING, "");
     // `root = Card([root2])` uses root2 as an ordinary name.
     const used = name !== "root" && new RegExp(`\\b${name}\\b`).test(before);

@@ -45,6 +45,11 @@ round, and the cost and time, are not.
 - **Qwen** once wrote "2 of 3 Ingresses route to a Service that does not exist" above a correct
   answer that says one of three. The checks look at the whole answer and passed it.
 
+The table shows what the app drew that day. Since then it splits cards that were joined on one line and
+puts back sections the model forgot to place. That completes 16 of the 22 answers that had lost a
+part. In five of the others a component was written incorrectly, and one names a section that the model
+never wrote.
+
 ## Questions
 
 1 to 7 are those of `dev/validate.py`. The others need an investigation:
@@ -71,6 +76,7 @@ Answers to questions 1 to 7 that passed were not all read, so errors like Qwen's
 
 `dev/benchmark.py` asks and appends to a results file, `web/scripts/dropped.mjs` adds what could not be
 drawn, and `--report` prints the table. The run above cost about $9.
+Its answers are not published, because they hold names and addresses of the cluster.
 It changes the model in the Settings of the app on that port, so start a separate app for it, with its
 own `KS_HOME` and `KS_PORT`.
 

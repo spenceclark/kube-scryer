@@ -8,6 +8,7 @@ import {
 } from "@openuidev/react-lang";
 import type { AssistantMessageComponent } from "@openuidev/react-ui";
 import type { Run } from "./api";
+import { sections } from "./dropped";
 import { library } from "./library";
 import { useMeta } from "./meta";
 import { programs } from "./programs";
@@ -18,7 +19,7 @@ export const Answer: AssistantMessageComponent = ({ message, isStreaming }) => {
   const processMessage = useThread((s) => s.processMessage);
   const streaming = isStreaming ?? false;
   const { content } = parseMessage(message.content ?? "", { streaming });
-  const parts = programs(content ?? "");
+  const parts = streaming ? programs(content ?? "") : sections(content ?? "");
 
   // Clicking a follow-up asks it. The library has no forms or custom actions.
   const act = (event: ActionEvent) => {
