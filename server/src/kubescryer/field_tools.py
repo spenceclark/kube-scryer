@@ -1,6 +1,6 @@
 """Experimental: the model names the fields it needs, and only those leave this machine.
 
-On with KS_SCHEMA_FIELD_SELECTION. These tools take the place of `list_resources` and
+On for chats started with the setting on. These tools take the place of `list_resources` and
 `get_resource`, so there is no way left to fetch a whole object. See spikes/06-field-selection.
 """
 
@@ -218,6 +218,7 @@ async def list_fields(  # noqa: PLR0913, PLR0917  (each is a choice the model ma
             spec.nodeName=node-1. It picks objects, not fields.
     """
     found = await ctx.deps.session.exact_type(kind, api_version)
+    ctx.deps.require_shared_kind(found)
     chosen = await _with_schema(ctx, found, _selection(found, fields))
     selectors = {"labelSelector": label_selector, "fieldSelector": field_selector}
     given = {k: v for k, v in selectors.items() if v}
@@ -235,7 +236,8 @@ async def list_fields(  # noqa: PLR0913, PLR0917  (each is a choice the model ma
     items: list[Json] = []
     sent = 0
     for item in part.items[:MAX_ROWS]:
-        projected = chosen.apply(visible(item, found.kind, secret=found.is_secret))
+        seen = ctx.deps.sharing.withhold(visible(item, found.kind, secret=found.is_secret))
+        projected = chosen.apply(seen)
         sent += size(projected)
         if sent > MAX_RESULT:
             break
@@ -273,6 +275,7 @@ async def get_fields(  # noqa: PLR0913, PLR0917
         api_version: Only needed when two API groups share the kind.
     """
     found = await ctx.deps.session.exact_type(kind, api_version)
+    ctx.deps.require_shared_kind(found)
     where = ctx.deps.require(namespace) if found.namespaced else None
     chosen = await _with_schema(ctx, found, _selection(found, fields))
     base = collection(found.group, found.version, found.plural, where)
@@ -280,7 +283,8 @@ async def get_fields(  # noqa: PLR0913, PLR0917
     if str(sub(item, "metadata").get("name")) != name:  # an empty name would answer with a list
         raise KubeError(BAD_REQUEST, "Name one object")
     started = time.perf_counter()
-    projected = chosen.apply(visible(item, found.kind, secret=found.is_secret))
+    seen = ctx.deps.sharing.withhold(visible(item, found.kind, secret=found.is_secret))
+    projected = chosen.apply(seen)
     if size(projected) > MAX_RESULT:
         raise KubeError(BAD_REQUEST, "That is too much for one answer; name more specific fields")
     result: Json = {"complete": not chosen.cut, "item": projected}

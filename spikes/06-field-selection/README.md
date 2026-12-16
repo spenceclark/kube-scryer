@@ -115,10 +115,10 @@ What went wrong in the first two columns, over 39 runs each:
 
 ## How it works
 
-- `KS_SCHEMA_FIELD_SELECTION=true` adds `discover_resource_types` and `describe_resource_fields`, and replaces `list_resources` and `get_resource` with versions that need a list of fields. There is no way back to a whole object.
+- The setting (Settings, under Experimental) adds `discover_resource_types` and `describe_resource_fields`, and replaces `list_resources` and `get_resource` with versions that need a list of fields. There is no way back to a whole object.
 - Paths are plain: `spec.containers[].image`, `metadata.labels["app.kubernetes.io/name"]`. Values stay inside their container, so nothing is matched up by position.
 - The code is in `cluster/schema.py` (schemas and paths), `cluster/projection.py` (redaction and selection) and `field_tools.py` (the tools), under `server/src/kubescryer`.
-- A chat keeps the setting it started with. Continuing it under the other setting is refused with a message; reading it still works.
+- A chat keeps the setting it started with, also when it is continued after the setting changed.
 - The read-only identity needed no new permissions.
 
 ## What is hidden

@@ -46,6 +46,26 @@ code, pre { font-family: var(--ks-font-mono); }
 .ks-new-project { padding: 2px 8px 8px; }
 .ks-run { color: var(--ks-accent-strong); white-space: nowrap; }
 
+/* Settings */
+.ks-settings-link.openui-agent-sidebar-item { border-radius: var(--ks-radius-sm); font: 400 var(--ks-text-sm)/1.4 var(--ks-font-body); }
+.openui-agent-sidebar-container:has(.ks-settings-link.openui-agent-sidebar-item--selected) .openui-agent-new-chat-button--selected:not(:hover) { background: none; }
+.ks-settings { flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 28px max(24px, calc((100% - 680px) / 2)) 48px; font-size: var(--ks-text-sm); line-height: 1.5; }
+.ks-settings-title { display: flex; justify-content: space-between; align-items: center; }
+.ks-settings h1 { margin: 0; font-size: 24px; }
+.ks-settings h2 { margin: 28px 0 8px; font-size: var(--ks-text-lg); }
+.ks-settings p { margin: 0 0 12px; color: var(--openui-text-neutral-secondary, var(--ks-text-muted)); }
+.ks-settings-group { margin-bottom: 12px; border: 1px solid var(--ks-border); border-radius: var(--ks-radius); background: var(--ks-surface); }
+.ks-setting { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 14px 16px; }
+.ks-setting + .ks-setting { border-top: 1px solid var(--ks-border); }
+.ks-setting label { font-weight: 600; cursor: pointer; }
+.ks-setting p { margin: 2px 0 0; }
+.ks-switch { appearance: none; flex: none; position: relative; width: 40px; height: 22px; margin: 0; border: 1px solid var(--ks-text-muted); border-radius: 999px; background: var(--ks-bg); cursor: pointer; transition: background 0.15s; }
+.ks-switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ks-text); transition: transform 0.15s; }
+.ks-switch:checked { background: var(--ks-accent); border-color: var(--ks-accent); }
+.ks-switch:checked::before { transform: translateX(18px); }
+.ks-switch:disabled { opacity: 0.6; cursor: default; }
+.ks-switch:focus-visible { outline: 2px solid var(--ks-accent-strong); outline-offset: 2px; }
+
 /* Chat menu */
 .ks-more { flex: none; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; color: var(--ks-text); cursor: pointer; font: 600 var(--ks-text-md)/1 var(--ks-font-body); }
 .ks-more:hover { background: var(--openui-highlight-strong, var(--ks-border)); }

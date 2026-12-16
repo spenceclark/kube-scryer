@@ -27,10 +27,17 @@ export type Thread = {
 };
 export type Project = { id: string; name: string };
 export type Pin = { id: string; title: string; prompt: string; project_id: string | null };
+export type Settings = {
+  configmaps: boolean;
+  secret_names: boolean;
+  pod_logs: boolean;
+  field_selection: boolean;
+};
 export type Meta = {
   model: string;
   contexts: string[];
   acknowledged: string[];
+  settings?: Settings; // absent while an older server is still running
   projects: Project[];
   pins: Pin[];
   threads: Record<string, { thread: Thread; runs: Run[] }>;

@@ -22,8 +22,9 @@ from kubescryer.cluster import history, views
 from kubescryer.cluster.client import Json, KubeError, collection, sub
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
 from kubescryer.cluster.redact import document, text
-from kubescryer.cluster.session import ClusterSession, Gathered
+from kubescryer.cluster.session import ClusterSession, Gathered, ResourceType
 from kubescryer.log import log
+from kubescryer.sharing import LABELS, Shared, Sharing
 
 MAX_ROWS = 150
 MAX_DOCUMENT = 12_000
@@ -31,6 +32,10 @@ MAX_LOG = 8_000
 SECRET_NOTE = "KubeScryer never shows Secret values"
 BAD_REQUEST = 400
 NOT_FOUND = 404
+TURNED_OFF = (
+    "The user does not share {what} with you (Settings in KubeScryer), so nothing was read. Do not "
+    "try another way. Where it matters, say in the answer that you could not look at this."
+)
 # Sent with every result. Instructions alone rarely stop the model from gathering everything first;
 # with this hint about half of the multi-part answers arrive section by section.
 NEXT_STEP = (
@@ -67,6 +72,7 @@ class RunDeps:
 
     session: ClusterSession
     namespace: str | None
+    sharing: Sharing = field(default_factory=Sharing)
     notes: list[str] = field(default_factory=list[str])
     blind: dict[tuple[str, ...], list[str]] = field(
         default_factory=dict[tuple[str, ...], list[str]]
@@ -84,6 +90,18 @@ class RunDeps:
     def warn(self, message: str) -> None:
         if message not in self.notes:
             self.notes.append(message)
+
+    def require_shared(self, what: Shared) -> None:
+        """Called before anything is read."""
+        if what in self.sharing.off():
+            self.warn(f"Not read, because sharing it is off in Settings: {LABELS[what]}")
+            raise KubeError(BAD_REQUEST, TURNED_OFF.format(what=LABELS[what]))
+
+    def require_shared_kind(self, kind: ResourceType) -> None:
+        if kind.is_secret:
+            self.require_shared("secret_names")
+        if kind.is_configmap:
+            self.require_shared("configmaps")
 
     def narrow(self, namespace: str | None) -> str | None:
         if namespace and not re.fullmatch(r"[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?", namespace):
@@ -579,6 +597,7 @@ async def list_resources(
     """
     session = ctx.deps.session
     found = await session.resource_type(kind, api_version)
+    ctx.deps.require_shared_kind(found)
     if found.is_secret:
         secrets = await ctx.deps.gather("", "v1", "secrets", namespace)
         shown = [views.secret_row(s) for s in secrets.items]
@@ -627,6 +646,7 @@ async def get_resource(
         api_version: Only needed when two API groups share the kind.
     """
     found = await ctx.deps.session.resource_type(kind, api_version)
+    ctx.deps.require_shared_kind(found)
     arguments: Json = {"apiVersion": found.api_version, "kind": found.kind, "name": name}
     if found.namespaced:
         arguments["namespace"] = ctx.deps.require(namespace)
@@ -636,7 +656,9 @@ async def get_resource(
         return {"object": views.secret_row(secret), "note": SECRET_NOTE}
     async with ctx.deps.session.mcp() as mcp:
         raw = await _mcp_call(mcp, "resources_get", arguments)
-    body = document(raw)
+    body = ctx.deps.sharing.withhold(document(raw))
+    if isinstance(body, str) and ctx.deps.sharing.off():  # nothing to recognise fields by
+        raise KubeError(0, "KubeScryer cannot read this object well enough to leave out parts")
     rendered = body if isinstance(body, str) else json.dumps(body, separators=(",", ":"))
     if len(rendered) <= MAX_DOCUMENT:
         return {"object": body}
@@ -663,6 +685,7 @@ async def pod_logs(  # noqa: PLR0913, PLR0917  (each is a choice the model makes
             Falls back to the current run when the node has removed it; `run` says which you got.
         lines: How many lines from the end (1 to 200).
     """
+    ctx.deps.require_shared("pod_logs")
     arguments: Json = {
         "name": pod,
         "namespace": ctx.deps.require(namespace),
@@ -696,7 +719,8 @@ def logs_are_gone(raw: Any) -> bool:
 
 @dataclass
 class FailuresAsData(WrapperToolset[RunDeps]):
-    """Turn a failed tool into a result the model can report, and log every call."""
+    """Turn a failed tool into a result the model can report, and log every call. Every result
+    passes here, so this is also where what the user does not share is taken out."""
 
     async def call_tool(
         self, name: str, tool_args: dict[str, Any], ctx: Ctx, tool: ToolsetTool[RunDeps]
@@ -707,14 +731,16 @@ class FailuresAsData(WrapperToolset[RunDeps]):
             return {"error": SPENT}
         ctx.deps.lookups += 1
         try:
-            result: Any = await super().call_tool(name, tool_args, ctx, tool)
+            result: Any = ctx.deps.sharing.withhold(
+                await super().call_tool(name, tool_args, ctx, tool)
+            )
         except ModelRetry, ToolRetryError:
             raise
         except KubeError as e:
             log("tool.failed", tool=name, status=e.status, error=str(e))
             if e.status not in {BAD_REQUEST, NOT_FOUND}:  # a wrong name is not missing data
                 ctx.deps.warn(f"{name} failed: {e}")
-            return {"error": text(str(e)), "status": e.status}
+            return {"error": ctx.deps.sharing.withhold(text(str(e))), "status": e.status}
         except Exception as e:
             log("tool.crashed", tool=name, error=f"{type(e).__name__}: {e}")
             ctx.deps.warn(f"{name} failed unexpectedly")

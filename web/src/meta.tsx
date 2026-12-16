@@ -1,4 +1,5 @@
 import { useThread, useThreadList } from "@openuidev/react-headless";
+import { useNav } from "@openuidev/react-ui";
 import {
   createContext,
   useCallback,
@@ -87,8 +88,10 @@ export function MetaRefresher() {
 export function useAskInNewThread() {
   const switchToNewThread = useThreadList((s) => s.switchToNewThread);
   const processMessage = useThread((s) => s.processMessage);
+  const { navigate } = useNav();
   return async (prompt: string, rerunOf?: string) => {
     switchToNewThread();
+    navigate(undefined); // leaves the Settings page
     markNextThreadAsRerunOf(rerunOf ?? null);
     try {
       await processMessage({ role: "user", content: prompt });

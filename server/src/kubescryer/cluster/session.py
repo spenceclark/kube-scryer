@@ -56,6 +56,10 @@ class ResourceType:
         return not self.group and self.kind == "Secret"
 
     @property
+    def is_configmap(self) -> bool:
+        return not self.group and self.kind == "ConfigMap"
+
+    @property
     def api_version(self) -> str:
         return f"{self.group}/{self.version}" if self.group else self.version
 

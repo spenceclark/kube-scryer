@@ -140,27 +140,20 @@ async def test_no_secret_value_is_sent_stored_logged_or_shown(
 
 
 async def test_a_conversation_keeps_the_mode_it_started_in(settings: Settings) -> None:
-    on = replace(settings, field_selection=True)
-    tid = ""
-    async for client in browser(open_app(settings, Provider([]))):
-        tid = await new_thread(client)
-        ask = ask_body(tid, ("u1", "user", "Q"))
-        assert (await client.post("/api/chat", json=ask, headers=SCOPE)).status_code == 200
+    def tools(provider: Provider) -> set[str]:
+        return {tool["name"] for tool in json.loads(provider.sent[-1])["tools"]}
+
     provider = Provider([])
-    async for client in browser(open_app(on, provider)):
-        again = await client.post(
-            "/api/chat", json=ask_body(tid, ("u2", "user", "Q")), headers=SCOPE
-        )
-        assert again.status_code == 409
-        assert "field selection off" in again.json()["detail"]
-        assert len((await client.get(f"/api/threads/get/{tid}")).json()) == 2  # replay still works
-        assert provider.sent == []
+    async for client in browser(open_app(settings, provider)):
+        old = await new_thread(client)
+        ask = ask_body(old, ("u1", "user", "Q"))
+        assert (await client.post("/api/chat", json=ask, headers=SCOPE)).status_code == 200
+        await client.put("/api/settings/field_selection", json={"on": True})
         new = await new_thread(client)
-        meta = (await client.get("/api/meta")).json()["threads"]
-        assert (meta[tid]["thread"]["field_selection"], meta[new]["thread"]["field_selection"]) == (
-            False,
-            True,
-        )
+        for tid, on in ((old, False), (new, True)):
+            again = ask_body(tid, ("u2", "user", "Q"))
+            assert (await client.post("/api/chat", json=again, headers=SCOPE)).status_code == 200
+            assert ("describe_resource_fields" in tools(provider)) == on
 
 
 def test_conversations_from_before_the_setting_count_as_off(tmp_path: Path) -> None:

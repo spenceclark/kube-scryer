@@ -49,7 +49,7 @@ export function ConsentDialog() {
       </p>
       <p>
         Logs and ConfigMaps can contain anything. Values that look like credentials are hidden, but
-        some can be missed.
+        some can be missed. You can turn off ConfigMaps, Secret names and pod logs in Settings.
       </p>
       <div className="ks-dialog-actions">
         <button className="ks-button" onClick={() => ask?.settle(false)}>

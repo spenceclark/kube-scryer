@@ -3,14 +3,14 @@
 import time
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from ag_ui.core import BaseEvent, UserMessage
 from ag_ui.core import Message as AGUIMessage
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, Field, StrictBool, TypeAdapter
 from pydantic_ai import AgentRunResult
 from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
 from pydantic_ai.models import Model
@@ -31,13 +31,25 @@ from kubescryer.config import Settings
 from kubescryer.log import log
 from kubescryer.pricing import estimated_cost
 from kubescryer.security import LocalOnlyMiddleware
-from kubescryer.storage import Message, Pin, Project, Run, RunStatus, Store, Thread, Usage
+from kubescryer.sharing import LABELS, Shared
+from kubescryer.storage import (
+    Message,
+    Pin,
+    Preferences,
+    Project,
+    Run,
+    RunStatus,
+    Store,
+    Thread,
+    Usage,
+)
 from kubescryer.tools import RunDeps
 from kubescryer.turns import TurnRecorder
 
 ALL_NAMESPACES = "All"  # cannot clash: real namespace names are lower case
 MAX_QUESTION = 8_000
 
+type Setting = Literal[Shared, "field_selection"]
 type Connect = Callable[[Cluster], ClusterSession]
 
 
@@ -79,6 +91,10 @@ class NewPin(BaseModel):
     project_id: str | None = None
 
 
+class Switch(BaseModel):
+    on: StrictBool
+
+
 class ThreadMeta(BaseModel):
     thread: Thread
     runs: list[Run]
@@ -88,6 +104,7 @@ class Meta(BaseModel):
     model: str
     contexts: list[str]
     acknowledged: list[str]
+    settings: Preferences
     projects: list[Project]
     pins: list[Pin]
     threads: dict[str, ThreadMeta]
@@ -152,13 +169,18 @@ def _rebuilt_history(history: list[ModelMessage], seen: list[Message]) -> str:
     ).decode()
 
 
-def scoped_question(question: str, thread: Thread, now: float) -> str:
+def scoped_question(question: str, thread: Thread, now: float, not_shared: list[Shared]) -> str:
     """The user turn as the model sees it. Scope and time live here, not in the cached prompt."""
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+    off = f' not_shared_by_user="{_labels(not_shared)}"' if not_shared else ""
     return (
-        f'<scope context="{thread.context}" namespace="{thread.namespace}" now="{stamp}"/>\n'
+        f'<scope context="{thread.context}" namespace="{thread.namespace}" now="{stamp}"{off}/>\n'
         f"{question}"
     )
+
+
+def _labels(names: list[Shared]) -> str:
+    return ", ".join(LABELS[name] for name in names)
 
 
 @dataclass(frozen=True)
@@ -168,6 +190,7 @@ class Turn:
     earlier: list[Message]
     asked: Message
     history: list[ModelMessage]
+    field_selection: bool
 
 
 class Backend:
@@ -216,6 +239,9 @@ class Backend:
             namespaces_complete=complete,
         )
 
+    def preferences(self) -> Preferences:
+        return self.store.preferences(field_selection=self.settings.field_selection)
+
     def thread(self, thread_id: str) -> Thread:
         thread = self.store.get_thread(thread_id)
         if thread is None:
@@ -232,26 +258,22 @@ class Backend:
         return cluster
 
     async def chat(self, request: Request, scope: ScopeHeaders) -> Response:
+        asking = SafeAdapter[RunDeps, str].build_run_input(await request.body())
+        thread = self.thread(asking.thread_id)
         adapter = await SafeAdapter[RunDeps, str].from_request(
             request,
             agent=build_agent(
                 self.model,
                 model_settings(self.settings.model),
-                field_selection=self.settings.field_selection,
+                # Not the current setting: the history holds calls to the tools it started with.
+                field_selection=thread.field_selection,
             ),
             manage_message_history="server",
         )
-        thread = self.thread(adapter.run_input.thread_id)
         if (thread.context, thread.namespace) != (scope.context, scope.namespace):
             # The scope is bound to the thread: a different selection must start a new one.
             raise HTTPException(
                 409, f"This conversation is bound to {thread.context} / {thread.namespace}"
-            )
-        if thread.field_selection != self.settings.field_selection:
-            # Its history holds calls to tools that mean something else in the other mode.
-            was = "on" if thread.field_selection else "off"
-            raise HTTPException(
-                409, f"This conversation was started with field selection {was}. Start a new one"
             )
         if thread.context not in self.store.acknowledged(self.settings.model):
             raise HTTPException(403, "Confirm sending this cluster's data to the model first")
@@ -263,18 +285,30 @@ class Backend:
         if len(last.content) > MAX_QUESTION:
             raise HTTPException(400, "The question is too long")
         namespace = None if thread.namespace == ALL_NAMESPACES else thread.namespace
-        deps = RunDeps(await self.session(thread.context), namespace)
+        session = await self.session(thread.context)
         if thread.id in self.active:  # checked again: connecting gave others a chance to start
             raise HTTPException(409, "This conversation is still answering")
+        sharing = self.preferences()
+        thread = self.thread(thread.id)  # another question may have ended while connecting
+        held: list[Shared] = [name for name in sharing.off() if name in thread.shared]
+        if held:
+            # Every follow-up sends the whole conversation again, with what was read before.
+            raise HTTPException(
+                409,
+                f"This chat may already hold {_labels(held)}, which you no longer share. "
+                "Start a new chat, or use Run again",
+            )
+        self.store.add_shared(thread, sharing.on())
+        deps = RunDeps(session, namespace, sharing)
 
         earlier = self.store.get_messages(thread.id)
         history = _history(self.store.get_model_history(thread.id))
         asked: Message = {"id": last.id, "role": "user", "content": last.content}
         run = self.store.start_run(thread.id, self.settings.model, last.id)
-        last.content = scoped_question(last.content, thread, run.started_at)
+        last.content = scoped_question(last.content, thread, run.started_at, sharing.off())
         adapter.run_input.messages = [last]
         return adapter.streaming_response(
-            self._stream(adapter, deps, run, Turn(earlier, asked, history))
+            self._stream(adapter, deps, run, Turn(earlier, asked, history, thread.field_selection))
         )
 
     async def _stream(
@@ -295,7 +329,12 @@ class Backend:
             new_history = ModelMessagesTypeAdapter.dump_json(result.all_messages()).decode()
 
         self.active.add(run.thread_id)
-        log("run.start", run=run.id, field_selection=self.settings.field_selection)
+        log(
+            "run.start",
+            run=run.id,
+            field_selection=turn.field_selection,
+            not_shared=deps.sharing.off(),
+        )
         try:
             events = adapter.run_stream(
                 message_history=turn.history,
@@ -349,7 +388,7 @@ def create_app(
             scope.context,
             scope.namespace,
             original.id if original else None,
-            field_selection=settings.field_selection,
+            field_selection=backend.preferences().field_selection,
         )
         if original and original.project_id:
             store.move_thread(thread.id, original.project_id)
@@ -384,10 +423,15 @@ def create_app(
             model=settings.model,
             contexts=backend.clusters.names(),
             acknowledged=sorted(store.acknowledged(settings.model)),
+            settings=backend.preferences(),
             projects=store.list_projects(),
             pins=store.list_pins(),
             threads=threads,
         )
+
+    @app.put("/api/settings/{name}", status_code=204)
+    def change_setting(name: Setting, body: Switch) -> None:
+        store.set_preference(name, body.on)
 
     @app.get("/api/clusters/{name}")
     async def cluster_info(name: str) -> ClusterInfo:
@@ -431,7 +475,7 @@ def create_app(
 
     _ = (list_threads, create_thread, get_messages, update_thread, delete_thread, meta)
     _ = (cluster_info, acknowledge, move_thread, create_project, rename_project, delete_project)
-    _ = (create_pin, delete_pin, chat)
+    _ = (create_pin, delete_pin, change_setting, chat)
 
     if settings.web_dist.is_dir():
         app.mount("/", StaticFiles(directory=settings.web_dist, html=True), name="web")

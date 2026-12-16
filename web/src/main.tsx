@@ -12,6 +12,7 @@ import { library } from "./library";
 import { MetaProvider, useMeta } from "./meta";
 import { scopedFetch } from "./scope";
 import { SectionTimeline } from "./SectionTimeline";
+import { SETTINGS, SettingsPage } from "./Settings";
 import { Sidebar } from "./Sidebar";
 import "./styles.css";
 import "./k8s/k8s.css";
@@ -77,6 +78,9 @@ function App() {
         end={<ThreadActions />}
         showChatActions={false}
       />
+      <AgentInterface.Route path={SETTINGS}>
+        <SettingsPage />
+      </AgentInterface.Route>
       {/* Slots are found by element type, so Welcome cannot be wrapped in a component. */}
       {meta?.contexts.length === 0 ? setup : welcome}
     </AgentInterface>

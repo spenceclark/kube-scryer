@@ -16,6 +16,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, TypeAdapter
 
+from kubescryer.sharing import LABELS, Shared, Sharing
+
 type Message = dict[str, Any]
 """One AG-UI message as JSON."""
 
@@ -36,7 +38,8 @@ CREATE TABLE IF NOT EXISTS threads (
     namespace TEXT NOT NULL,        -- bound at creation; never changes
     rerun_of TEXT REFERENCES threads(id) ON DELETE SET NULL,
     model_history TEXT,
-    field_selection INTEGER NOT NULL DEFAULT 0  -- bound at creation; never changes
+    field_selection INTEGER NOT NULL DEFAULT 0, -- bound at creation; never changes
+    shared TEXT                     -- what its questions could read, as JSON; NULL means anything
 );
 CREATE TABLE IF NOT EXISTS messages (
     thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
@@ -68,6 +71,10 @@ CREATE TABLE IF NOT EXISTS acknowledgements (
     created_at REAL NOT NULL,
     PRIMARY KEY (context, model)
 );
+CREATE TABLE IF NOT EXISTS preferences (
+    name TEXT PRIMARY KEY,
+    value INTEGER NOT NULL
+);
 """
 
 
@@ -80,6 +87,7 @@ class Thread(BaseModel):
     namespace: str
     rerun_of: str | None = None
     field_selection: bool = False
+    shared: list[Shared] = list(LABELS)
 
 
 class Usage(BaseModel):
@@ -117,6 +125,13 @@ class Pin(BaseModel):
     created_at: float
 
 
+class Preferences(Sharing):
+    """What the user chose on the Settings page."""
+
+    # Experimental (spikes/06-field-selection): the model names the fields it needs.
+    field_selection: bool = False
+
+
 _message = TypeAdapter[Message](dict[str, Any])
 
 
@@ -128,7 +143,9 @@ def _run(row: sqlite3.Row) -> Run:
 
 
 def _thread(row: sqlite3.Row) -> Thread:
-    return Thread.model_validate(dict(row))
+    values: dict[str, Any] = dict(row)
+    shared = values.pop("shared")
+    return Thread.model_validate(values | ({"shared": json.loads(shared)} if shared else {}))
 
 
 class Store:
@@ -142,12 +159,13 @@ class Store:
             db.execute("UPDATE runs SET status = 'partial' WHERE status = 'running'")
             if "question_id" not in {r["name"] for r in db.execute("PRAGMA table_info(runs)")}:
                 self._add_question_ids(db)
-            if "field_selection" not in {
-                r["name"] for r in db.execute("PRAGMA table_info(threads)")
-            }:
+            threads = {r["name"] for r in db.execute("PRAGMA table_info(threads)")}
+            if "field_selection" not in threads:
                 db.execute(
                     "ALTER TABLE threads ADD COLUMN field_selection INTEGER NOT NULL DEFAULT 0"
                 )
+            if "shared" not in threads:
+                db.execute("ALTER TABLE threads ADD COLUMN shared TEXT")
 
     @staticmethod
     def _add_question_ids(db: sqlite3.Connection) -> None:
@@ -209,11 +227,12 @@ class Store:
             namespace=namespace,
             rerun_of=rerun_of,
             field_selection=field_selection,
+            shared=[],
         )
         self._execute(
             "INSERT INTO threads "
-            "(id, title, created_at, context, namespace, rerun_of, field_selection) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "(id, title, created_at, context, namespace, rerun_of, field_selection, shared) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, '[]')",
             (
                 thread.id,
                 title,
@@ -238,6 +257,11 @@ class Store:
 
     def move_thread(self, thread_id: str, project_id: str | None) -> None:
         self._execute("UPDATE threads SET project_id = ? WHERE id = ?", (project_id, thread_id))
+
+    def add_shared(self, thread: Thread, shared: set[Shared]) -> None:
+        """Remember what a run may put into the conversation, which every follow-up sends again."""
+        everything = json.dumps(sorted(shared.union(thread.shared)))
+        self._execute("UPDATE threads SET shared = ? WHERE id = ?", (everything, thread.id))
 
     def delete_thread(self, thread_id: str) -> None:
         self._execute("DELETE FROM threads WHERE id = ?", (thread_id,))
@@ -338,6 +362,16 @@ class Store:
 
     def delete_pin(self, pin_id: str) -> None:
         self._execute("DELETE FROM pins WHERE id = ?", (pin_id,))
+
+    # Preferences -------------------------------------------------------------------------
+
+    def preferences(self, *, field_selection: bool = False) -> Preferences:
+        """What the user chose, and the defaults for what they never touched."""
+        chosen = {r["name"]: r["value"] for r in self._rows("SELECT * FROM preferences")}
+        return Preferences.model_validate({"field_selection": field_selection, **chosen})
+
+    def set_preference(self, name: str, value: bool) -> None:
+        self._execute("INSERT OR REPLACE INTO preferences VALUES (?, ?)", (name, value))
 
     # Data-sharing acknowledgements ---------------------------------------------------------
 

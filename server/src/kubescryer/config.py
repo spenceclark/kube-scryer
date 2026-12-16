@@ -1,4 +1,7 @@
-"""Application settings. Everything comes from the environment; nothing here is a secret."""
+"""Where the app runs and what it uses, from the environment. Nothing here is a secret.
+
+What the user chooses on the Settings page is in the database: see `Preferences` in storage.py.
+"""
 
 import os
 from dataclasses import dataclass, field
@@ -10,10 +13,6 @@ MCP_SERVER = "kubernetes-mcp-server.exe" if os.name == "nt" else "kubernetes-mcp
 
 def _env_path(name: str, default: Path) -> Path:
     return Path(os.environ[name]).expanduser() if os.environ.get(name) else default
-
-
-def _env_flag(name: str) -> bool:
-    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 @dataclass(frozen=True)
@@ -34,8 +33,7 @@ class Settings:
             "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / MCP_SERVER
         )
     )
-    # Experimental (spikes/06-field-selection): the model names the fields it needs.
-    field_selection: bool = field(default_factory=lambda: _env_flag("KS_SCHEMA_FIELD_SELECTION"))
+    field_selection: bool = False  # until the user chooses on the Settings page
     host: str = "127.0.0.1"
     port: int = field(default_factory=lambda: int(os.environ.get("KS_PORT", "8765")))
 

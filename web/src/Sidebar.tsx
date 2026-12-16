@@ -1,11 +1,12 @@
 import { useThreadList } from "@openuidev/react-headless";
-import { AgentInterface, SidebarItem } from "@openuidev/react-ui";
+import { AgentInterface, SidebarItem, useNav } from "@openuidev/react-ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { age } from "./age";
 import type { Meta } from "./api";
 import { ChatMenu } from "./ChatMenu";
 import { MetaRefresher, useAskInNewThread, useMeta } from "./meta";
 import { ALL, setScope } from "./scope";
+import { SettingsLink } from "./Settings";
 
 /** The current time, refreshed often enough for ages shown in minutes. */
 function useNow() {
@@ -70,6 +71,7 @@ export function Sidebar() {
   const selectThread = useThreadList((s) => s.selectThread);
   const loadThreads = useThreadList((s) => s.loadThreads);
   const ask = useAskInNewThread();
+  const { path, navigate } = useNav();
   const [adding, setAdding] = useState(false);
   const now = useNow();
 
@@ -82,6 +84,7 @@ export function Sidebar() {
     // Opening a conversation moves the scope control to that conversation's scope.
     if (bound) setScope({ context: bound.context, namespace: bound.namespace });
     selectThread(id);
+    navigate(undefined); // leaves the Settings page
   };
   const row = (t: { id: string; title: string }) => {
     const entry = meta?.threads[t.id];
@@ -91,7 +94,7 @@ export function Sidebar() {
     return (
       <div key={t.id} className="ks-row ks-chat">
         <SidebarItem
-          selected={t.id === selected}
+          selected={t.id === selected && path === undefined}
           onClick={() => open(t.id)}
           title={
             info && asked
@@ -175,6 +178,9 @@ export function Sidebar() {
           {recent.filter((t) => !infoOf(t.id)?.project_id).map(row)}
         </div>
       </AgentInterface.SidebarContent>
+      <AgentInterface.SidebarFooter>
+        <SettingsLink />
+      </AgentInterface.SidebarFooter>
     </>
   );
 }
