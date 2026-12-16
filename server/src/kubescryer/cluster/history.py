@@ -215,7 +215,12 @@ def _summary(points: list[float | int | None], span: Window, measure: str) -> Js
     if measure == "restarts":
         return result | {"total": sum(values)}
     average = _number(sum(values) / len(values), measure if measure != "available_replicas" else "")
-    return result | {"lowest": min(values), "average": average, "latest": values[-1]}
+    return result | {
+        "lowest": min(values),
+        "average": average,
+        "first": values[0],
+        "latest": values[-1],
+    }
 
 
 def _merge(series: list[Json], keys: tuple[str, ...], span: Window) -> dict[tuple[str, ...], Any]:

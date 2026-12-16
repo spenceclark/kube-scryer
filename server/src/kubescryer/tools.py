@@ -18,7 +18,7 @@ from pydantic_ai.exceptions import ModelRetry, ToolFailed, ToolRetryError
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset, ToolsetTool, WrapperToolset
 
-from kubescryer.cluster import views
+from kubescryer.cluster import history, views
 from kubescryer.cluster.client import Json, KubeError, collection, sub
 from kubescryer.cluster.quantity import format_cpu, format_memory, parse, percent
 from kubescryer.cluster.redact import document, text
@@ -364,6 +364,44 @@ async def pod_usage(
     }
 
 
+async def usage_history(  # noqa: PLR0913, PLR0917  (each is a choice the model makes)
+    ctx: Ctx,
+    measure: Literal["cpu", "memory", "restarts", "available_replicas"],
+    minutes: int = 60,
+    group_by: Literal["workload", "pod", "namespace"] = "workload",
+    namespace: str | None = None,
+    name: str | None = None,
+    top: int = 5,
+) -> Json:
+    """How CPU, memory, container restarts or available replicas changed OVER TIME. Use for trends,
+    peaks, "since when", "in the last hours" and how something scaled. Every other tool only knows
+    the current state. Needs a Prometheus; without one it says so.
+
+    The highest series come first. Give LineChart `labels_utc` and each series' `values` as they
+    are; null means no sample, never zero.
+
+    Args:
+        measure: What to follow. Usage is the total of the workload or namespace, not per pod.
+        minutes: How far back to look, up to 20160 (14 days).
+        group_by: One series per workload, pod or namespace. Replicas are always per workload.
+        namespace: Narrow to one namespace. Omit to cover the user's whole scope.
+        name: Only this workload or pod, by its exact name.
+        top: How many series to return (1 to 10).
+    """
+    result, parts = await history.read(
+        ctx.deps.session,
+        measure,
+        namespace=ctx.deps.narrow(namespace),
+        group_by=group_by,
+        name=name,
+        minutes=minutes,
+        top=top,
+    )
+    for found, resource in parts:
+        ctx.deps.account(found, resource)
+    return {"coverage": coverage(*(found for found, _ in parts)), **result}
+
+
 async def service_endpoints(
     ctx: Ctx, namespace: str | None = None, only_without_ready: bool = False
 ) -> Json:
@@ -697,6 +735,7 @@ def build_toolset(
             list_pods,
             workload_resources,
             pod_usage,
+            usage_history,
             service_endpoints,
             recent_events,
             node_health,

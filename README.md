@@ -31,6 +31,8 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
    uv run kubescryer clusters add NAME-kubescryer.kubeconfig
    ```
 
+   For usage over time, add `--prometheus NAMESPACE/SERVICE:PORT` to `identity create`. It names a Prometheus inside the cluster that also collects from kube-state-metrics, such as `monitoring/prometheus-operated:9090`.
+
    That file holds a token, so delete it once the cluster is added. To revoke access, delete the `kubescryer` namespace.
 
 4. **Start it.** It listens on 127.0.0.1 only.
@@ -53,6 +55,7 @@ You need [uv](https://docs.astral.sh/uv/), Node 24 or newer, `kubectl`, and an `
 - **RBAC decides what it can read**, ConfigMaps and Secrets included. KubeScryer has no tool that changes anything. If the identity could do more than read, the header says so.
 - **Secret values are the one exception.** KubeScryer shows a Secret's name, type and keys, and drops the values before anything reaches the model or the disk. `identity create` leaves Secrets out unless you add `--include-secrets`.
 - **Gaps are shown.** Access is checked before every list. Where the identity has no cluster-wide access, each namespace is read separately, and the ones it cannot read are named in the answer and under "Incomplete" in the header.
+- **History needs Prometheus.** Everything else is the current state. KubeScryer queries it through the API server and only asks about namespaces the identity can read. Prometheus itself has no such limit, so the token could be used to read every namespace's metrics.
 - **Data goes to the model provider.** Names, statuses, events, object specs, ConfigMaps and log lines that a question needs are sent to the configured model. You confirm this once per cluster and model. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
 - **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens are stored next to it.
 

@@ -21,9 +21,11 @@ from kubescryer.cluster.registry import (
     read_context,
 )
 from kubescryer.cluster.session import HISTORY_CONFIG, ClusterSession
+from kubescryer.tools import RunDeps
 from pydantic_ai.exceptions import ToolFailed
 
 from tests.fake_cluster import FakeCluster
+from tests.test_cluster import call
 
 PROMETHEUS = "platform/prometheus-operated:9090"
 NOW = datetime(2026, 1, 1, 12, 0, 30, tzinfo=UTC)
@@ -59,6 +61,29 @@ def prometheus(monkeypatch: pytest.MonkeyPatch) -> FakePrometheus:
 
     monkeypatch.setattr(ClusterSession, "mcp", mcp)
     return fake
+
+
+async def test_the_tool_keeps_to_the_scope_and_reports_gaps(prometheus: FakePrometheus) -> None:
+    prometheus.result = [series("shop", "web", (NOON, 5))]
+    deps = RunDeps(session(SCOPED), None)
+    result = await call(deps, "usage_history", measure="cpu", minutes=10**9)
+    assert result["coverage"] == {"complete": False, "unreadable_namespaces": ["restricted"]}
+    assert deps.warnings == ["No access to pods in: restricted"]
+    prometheus.calls.clear()
+    chosen = RunDeps(session(None), "shop")
+    refused = await call(chosen, "usage_history", measure="cpu", namespace="chaos")
+    assert refused["status"] == 403
+    assert prometheus.calls == []
+    await call(chosen, "usage_history", measure="cpu")
+    assert 'namespace=~"shop"' in prometheus.calls[0]["query"]
+
+
+async def test_a_cluster_without_history_is_not_missing_data(prometheus: FakePrometheus) -> None:
+    deps = RunDeps(FakeCluster(None).session(cluster(prometheus=None)), None)
+    result = await call(deps, "usage_history", measure="cpu")
+    assert "No Prometheus" in result["error"]
+    assert deps.warnings == []
+    assert prometheus.calls == []
 
 
 def cluster(**changes: Any) -> Cluster:
@@ -128,6 +153,7 @@ async def test_missing_samples_are_null_and_dated_not_zero(prometheus: FakeProme
     assert len(result["labels_utc"]) == len(row["values"])
     assert result["labels_utc"][-1] == "12:00"
     assert (row["lowest"], row["average"], row["peak"], row["latest"]) == (10, 20, 30, 30)
+    assert row["first"] == 10
     assert row["peak_at"] == "2026-01-01T12:00:00Z"
     assert result["no_samples_before"] == "2026-01-01T11:58:00Z"
 

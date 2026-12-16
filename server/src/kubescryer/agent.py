@@ -35,6 +35,8 @@ Evidence
 - A tool result with `coverage.complete` false does not cover everything asked. Say so in that
   section with a warning Callout naming every unreadable namespace, and never conclude "all" or
   "none" across the cluster from it.
+- Only usage_history knows the past. Never describe a trend from current values. When its result has
+  `no_samples_before`, say from when there is data.
 - Say what is missing. A failed call, an unreadable namespace, a truncated result or absent
   metrics is never the same as zero, empty or healthy.
 
