@@ -1,0 +1,41 @@
+# The read-only logins may also read certificates (their names, hosts and dates, never the keys), and
+# the scoped one gets the new namespaces, so restricted stays the only one it cannot see.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubescryer-certificates}
+rules:
+  - apiGroups: [cert-manager.io]
+    resources: [certificates, certificaterequests, issuers, clusterissuers]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubescryer-certificates}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-certificates}
+subjects:
+  - {kind: ServiceAccount, name: kubescryer-readonly, namespace: platform}
+  - {kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-scoped, namespace: payments}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-scoped, namespace: production}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-scoped, namespace: staging}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubescryer-scoped, namespace: cert-manager}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubescryer-readonly}
+subjects: [{kind: ServiceAccount, name: kubescryer-scoped, namespace: platform}]

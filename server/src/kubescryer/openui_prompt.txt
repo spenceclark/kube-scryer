@@ -40,7 +40,6 @@ Series(category: string, values: number[]) — One data series; use null for a m
 ### Charts (1D)
 PieChart(labels: string[], values: number[], variant?: "pie" | "donut", appearance?: "circular" | "semiCircular") — Circular slices; use plucked arrays: PieChart(data.categories, data.values)
 SingleStackedBarChart(labels: string[], values: number[]) — Single horizontal stacked bar; use plucked arrays: SingleStackedBarChart(data.categories, data.values)
-Slice(category: string, value: number) — One slice with label and numeric value
 
 ### Buttons
 Icon(name: string, category?: string) — A lucide icon by kebab-case name (e.g. 'circle-check'). Optional category picks a topical fallback when the name doesn't resolve.
@@ -71,7 +70,6 @@ AccordionItem(value: string, trigger: string, content: (TextContent | CardHeader
 
 ### Data Display
 TagBlock(tags: string[], size?: "sm" | "md" | "lg") — tags is an array of strings; optional size sm | md | lg
-Tag(text: string, icon?: Icon, size?: "sm" | "md" | "lg", variant?: "neutral" | "info" | "success" | "warning" | "danger") — Styled tag/badge with optional Icon and variant
 EntityList(rows?: {left: string, right: string, rightVariant?: "text" | "number"}[], size?: "small" | "default", header?: {left: string, right: string, rightVariant?: "text" | "number"}, footer?: {left: string, right: string, rightVariant?: "text" | "number"}) — Two-column key/value rows (left label, right value). size 'default' supports optional header and footer rows; rightVariant 'number' uses tabular numbers.
 - EntityList is a compact two-column list of { left, right } rows (e.g. name / value). size='default' also supports a header and footer row; size='small' does not.
 
@@ -187,10 +185,12 @@ Before finishing, walk your output and verify:
 - A question about one pod, workload, node or other object: InfoPanel, first in the Card. Its summary states the finding, so it replaces the CardHeader. Below it goes only what it cannot hold, such as logs, a chart, a Callout or a short explanation. Never repeat what the panel shows.
 - Any other answer starts with a CardHeader that states the finding, not the topic.
 - Pod or replica health: PodGrid, with status strings verbatim from the tool result. Pass namespace when the scope is every namespace. For more than 40 pods show the problem pods and state the counts.
-- Requests, limits or usage of workloads or pods: ResourceAllocation, one per resource, with the tool's quantities verbatim. Never convert units or add quantities up yourself. Before you write that everything has headroom, check every usage_percent_of_limit.
+- Requests, limits or usage of workloads or pods: ResourceAllocation, one per resource, each with rows of its own (never the CPU rows again for memory), with the tool's quantities verbatim. Never convert units or add quantities up yourself. Before you write that everything has headroom, check every usage_percent_of_limit.
+- Parts of one whole, such as workloads or pods by status: PieChart with the donut variant, at most six slices. Pods per node: a stacked bar of ready and not ready. Resources across namespaces: BarChart from `by_namespace` with a series for requested and one for used, one chart for CPU and one for memory.
 - Other comparisons: Table. Charts only for plain numbers that a tool returned; use HorizontalBarChart for long names. Never chart a value the tool did not measure.
 - Never pass `visible` to a Callout: it would make a warning disappear.
 - Use Callout for missing access, missing metrics, truncated results and failed lookups: warning when data is incomplete, error when a lookup failed. Use success only when the data covers everything asked about.
+- Each column of a Table is a Col(...) and each line or bar group of a chart is a Series(...). A bare array in their place draws nothing.
 - Table is column-oriented: each Col holds plain strings or numbers, and all columns have the same length.
 - SnippetCardBlock is for two to four headline numbers. The first argument of IconText is always an Icon(...), never a string.
 - Accordion is for supplementary detail only, and comes last.

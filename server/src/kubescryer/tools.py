@@ -70,6 +70,14 @@ FORMAT: dict[str, Callable[[Decimal | None], str | None]] = {
     "cpu": format_cpu,
     "memory": format_memory,
 }
+ZERO = Decimal(0)
+# The columns of `by_namespace`: which quantity, whether asked for or in use, and its unit.
+NAMESPACE_SUMS = {
+    "cpu_cores_requested": ("cpu", "requested", Decimal(1)),
+    "cpu_cores_used": ("cpu", "used", Decimal(1)),
+    "memory_mib_requested": ("memory", "requested", Decimal(2) ** 20),
+    "memory_mib_used": ("memory", "used", Decimal(2) ** 20),
+}
 WORKLOADS = [
     ("Deployment", "apps", "deployments"),
     ("StatefulSet", "apps", "statefulsets"),
@@ -219,6 +227,7 @@ async def workload_health(
     return {
         "coverage": coverage(*parts),
         "total": len(rows),
+        "healthy": len(rows) - len(unhealthy),
         "unhealthy": len(unhealthy),
         "unhealthy_by_problem": _count(r["problem"] for r in unhealthy),
         "total_by_kind": _count(r["kind"] for r in rows),
@@ -267,10 +276,38 @@ async def _metrics(
     return {views.key(m): views.pod_usage(m) for m in found.items}, None
 
 
+def _by_namespace(
+    pods: Iterable[Json], usage: dict[tuple[str, str], Any], unavailable: str | None
+) -> list[Json]:
+    """Requests and usage per namespace as plain numbers, for a chart. Pods that no node has taken
+    are left out: what they ask for would dwarf what is really reserved."""
+    placed = [p for p in pods if sub(p, "spec").get("nodeName") and _unfinished(p)]
+    sums: dict[str, dict[str, Decimal]] = {}
+    for pod in placed:
+        entry = sums.setdefault(views.key(pod)[0], dict.fromkeys(("pods", *NAMESPACE_SUMS), ZERO))
+        entry["pods"] += 1
+        needs = views.pod_resources(cast(Json, pod["spec"])).request
+        sample = usage.get(views.key(pod), {})
+        for column, (resource, side, unit) in NAMESPACE_SUMS.items():
+            value = needs[resource] if side == "requested" else sample.get(resource)
+            entry[column] += (value or ZERO) / unit
+    rows: list[Json] = []
+    for name, entry in sorted(sums.items(), key=lambda s: -s[1]["memory_mib_requested"]):
+        row: Json = {"namespace": name, "pods": int(entry["pods"])}
+        for column, (resource, side, _) in NAMESPACE_SUMS.items():
+            missing = side == "used" and unavailable
+            row[column] = (
+                None if missing else round(float(entry[column]), 3 - 3 * (resource == "memory"))
+            )
+        rows.append(row)
+    return rows
+
+
 async def workload_resources(ctx: Ctx, namespace: str | None = None) -> Json:
     """CPU and memory requests, limits and average current usage PER POD for each workload, with
     the replica count and exact totals. Feed the rows to ResourceAllocation. A null usage means
-    not measured; a missing limit means at least one container is unbounded.
+    not measured; a missing limit means at least one container is unbounded. `by_namespace` has
+    plain numbers to chart: what the pods placed on a node request and use in each namespace.
 
     Args:
         namespace: Narrow to one namespace. Omit to cover the user's whole scope.
@@ -339,6 +376,7 @@ async def workload_resources(ctx: Ctx, namespace: str | None = None) -> Json:
             }
             for side, by_name in totals.items()
         },
+        "by_namespace": _by_namespace(pods.items, usage, unavailable),
         **capped(ctx, rows, "workloads"),
     }
 
@@ -518,17 +556,21 @@ async def _all_pods(ctx: Ctx) -> list[Json] | None:
     return pods.items if pods.cluster_wide and not pods.truncated else None
 
 
+def _unfinished(pod: Json) -> bool:
+    return sub(pod, "status").get("phase") not in {"Succeeded", "Failed"}
+
+
 def _requests_by_node(pods: Iterable[Json]) -> dict[str, dict[str, Decimal]]:
     """What the unfinished pods of each node request, and how many they are."""
     requested: dict[str, dict[str, Decimal]] = {}
     for pod in pods:
-        if sub(pod, "status").get("phase") in {"Succeeded", "Failed"}:
+        if not _unfinished(pod):
             continue
         node = str(sub(pod, "spec").get("nodeName"))
         needs = views.pod_resources(cast(Json, pod["spec"]))
-        zero = {"cpu": Decimal(0), "memory": Decimal(0), "pods": Decimal(0)}
-        entry = requested.setdefault(node, zero)
+        entry = requested.setdefault(node, dict.fromkeys(("cpu", "memory", "pods", "ready"), ZERO))
         entry["pods"] += 1
+        entry["ready"] += bool(views.pod_row(pod)["ready"])
         for name in ("cpu", "memory"):
             entry[name] += needs.request[name] or Decimal(0)
     return requested
@@ -572,7 +614,13 @@ async def node_health(ctx: Ctx) -> Json:
                 "requested": FORMAT[resource](asked),
                 "requested_percent": percent(asked, capacity),
             }
-        row["pods"] = int(requested.get(name, {}).get("pods", 0)) if pods is not None else None
+        if pods is not None:
+            on_node = requested.get(name, {})
+            row["pods"] = int(on_node.get("pods", 0))
+            row["pods_ready"] = int(on_node.get("ready", 0))
+            row["pods_not_ready"] = row["pods"] - row["pods_ready"]
+        else:
+            row["pods"] = None
         rows.append(row)
     return {
         "usage_unavailable": unavailable,

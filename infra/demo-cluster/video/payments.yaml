@@ -1,0 +1,162 @@
+# The payments chain: Ingress > payments-api > ledger and fraud-check; ledger > payments-db.
+# ledger runs out of memory, fraud-check rejects its setting, and payments-api is not ready because
+# ledger does not answer. payments-db and notifications are healthy.
+apiVersion: v1
+kind: Namespace
+metadata: {name: payments, labels: {kubescryer.dev/demo: "true", kubescryer.dev/video: "true"}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: payments, namespace: payments}
+spec:
+  ingressClassName: nginx
+  tls: [{hosts: [pay.example.com], secretName: pay-example-com-tls}]
+  rules:
+    - host: pay.example.com
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: payments-api, port: {number: 80}}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: payments-api, namespace: payments, labels: {app: payments-api, part-of: payments}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: payments-api}}
+  template:
+    metadata: {labels: {app: payments-api, part-of: payments, tier: frontend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          ports: [{containerPort: 9898}]
+          env:
+            - {name: LEDGER_URL, value: "http://ledger:8080"}
+            - {name: FRAUD_CHECK_URL, value: "http://fraud-check:8080"}
+            - {name: NOTIFICATIONS_URL, value: "http://notifications"}
+          readinessProbe:
+            exec: {command: [sh, -c, "curl -sf -m 2 $LEDGER_URL/healthz || { echo ledger:8080 does not answer; exit 1; }"]}
+            periodSeconds: 10
+            timeoutSeconds: 4
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: payments-api, namespace: payments, labels: {app: payments-api}}
+spec:
+  selector: {app: payments-api}
+  ports: [{port: 80, targetPort: 9898}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ledger, namespace: payments, labels: {app: ledger, part-of: payments}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ledger}}
+  template:
+    metadata: {labels: {app: ledger, part-of: payments, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          ports: [{containerPort: 8080}]
+          command: [sh, -c, 'echo "ledger 4.2.0 starting"; echo "connected to payments-db:6379"; echo "loading 1,204,118 open transactions into memory"; sleep 15; exec dd if=/dev/zero of=/dev/null bs=200M count=1']
+          env:
+            - {name: DATABASE_URL, value: "redis://payments-db:6379"}
+            - {name: CACHE_ALL_TRANSACTIONS, value: "true"}
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ledger, namespace: payments, labels: {app: ledger}}
+spec:
+  selector: {app: ledger}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: fraud-check-config, namespace: payments}
+data: {RISK_THRESHOLD: high, MODEL: rules-v3}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fraud-check, namespace: payments, labels: {app: fraud-check, part-of: payments}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: fraud-check}}
+  template:
+    metadata: {labels: {app: fraud-check, part-of: payments, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          ports: [{containerPort: 8080}]
+          command: [sh, -c, 'echo "fraud-check 2.8.1 starting, model $MODEL"; sleep 5; echo "FATAL: RISK_THRESHOLD must be a number between 0 and 1, got \"$RISK_THRESHOLD\"" >&2; exit 1']
+          envFrom: [{configMapRef: {name: fraud-check-config}}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fraud-check, namespace: payments, labels: {app: fraud-check}}
+spec:
+  selector: {app: fraud-check}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: payments-db, namespace: payments, labels: {app: payments-db, part-of: payments}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: payments-db}}
+  template:
+    metadata: {labels: {app: payments-db, part-of: payments, tier: data}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: redis:7.4-alpine
+          ports: [{containerPort: 6379}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: payments-db, namespace: payments, labels: {app: payments-db}}
+spec:
+  selector: {app: payments-db}
+  ports: [{port: 6379, targetPort: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: notifications, namespace: payments, labels: {app: notifications, part-of: payments}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: notifications}}
+  template:
+    metadata: {labels: {app: notifications, part-of: payments, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          ports: [{containerPort: 9898}]
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: notifications, namespace: payments, labels: {app: notifications}}
+spec:
+  selector: {app: notifications}
+  ports: [{port: 80, targetPort: 9898}]

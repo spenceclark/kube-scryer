@@ -108,13 +108,10 @@ class ClusterSession:
 
     async def resource_type(self, kind: str, api_version: str | None) -> ResourceType:
         """Find a kind by name. Built-in groups win over custom ones when the name is shared."""
-        wanted = kind.strip().lower()
-        for found in await self.resource_types():
-            if wanted in {found.kind.lower(), found.plural} and api_version in {
-                None,
-                found.api_version,
-            }:
-                return found
+        for refresh in (False, True):  # the kind can be newer than what was discovered
+            types = await self.resource_types(refresh=refresh)
+            if found := _matching(types, kind, api_version):
+                return found[0]
         raise KubeError(404, f"This cluster has no resource kind {kind!r}")
 
     async def resource_types(self, *, refresh: bool = False) -> list[ResourceType]:

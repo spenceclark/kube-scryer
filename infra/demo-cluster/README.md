@@ -84,6 +84,20 @@ Kubernetes Events live about an hour, so let the cluster run 30 to 60 minutes be
 gives restart counts, completed and failed Jobs, HPA history and a full event timeline. Twenty
 minutes was enough for every fault below to show.
 
+### Extra data for the demo video
+
+[`video/`](video) adds a broken `payments` chain, the same shop in `production` and `staging` with some image versions apart, and six self-signed certificates, three of which end within 30 days of being applied. Terraform does not know about it, and `demo down` removes it with the cluster. The certificates need [cert-manager](https://cert-manager.io/); v1.21.3 was used.
+
+```powershell
+kubectl --context do-ams3-scryer-demo apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.3/cert-manager.yaml
+```
+
+```powershell
+kubectl --context do-ams3-scryer-demo apply -f video/
+```
+
+If the second command says the cert-manager webhook is not ready, run it again after a minute. To remove everything, delete the same files in the opposite order.
+
 ### On kind instead (free)
 
 The fixtures don't need Terraform. Online Boutique, podinfo, ingress-nginx, metrics-server and

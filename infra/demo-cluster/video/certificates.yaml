@@ -1,0 +1,72 @@
+# Needs cert-manager. The lifetimes count from the day these are applied, and cert-manager renews
+# each one a day before it ends.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: {name: demo-selfsigned}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: shop-example-com, namespace: production}
+spec:
+  secretName: shop-example-com-tls
+  commonName: shop.example.com
+  dnsNames: [shop.example.com]
+  duration: 576h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: api-example-com, namespace: production}
+spec:
+  secretName: api-example-com-tls
+  commonName: api.example.com
+  dnsNames: [api.example.com]
+  duration: 2112h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: pay-example-com, namespace: payments}
+spec:
+  secretName: pay-example-com-tls
+  commonName: pay.example.com
+  dnsNames: [pay.example.com]
+  duration: 288h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: shop-staging-example-com, namespace: staging}
+spec:
+  secretName: shop-staging-example-com-tls
+  commonName: shop.staging.example.com
+  dnsNames: [shop.staging.example.com]
+  duration: 144h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: api-staging-example-com, namespace: staging}
+spec:
+  secretName: api-staging-example-com-tls
+  commonName: api.staging.example.com
+  dnsNames: [api.staging.example.com]
+  duration: 1464h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: status-example-com, namespace: production}
+spec:
+  secretName: status-example-com-tls
+  commonName: status.example.com
+  dnsNames: [status.example.com]
+  duration: 4320h
+  renewBefore: 24h
+  issuerRef: {kind: ClusterIssuer, name: demo-selfsigned}

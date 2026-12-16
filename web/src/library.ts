@@ -28,6 +28,7 @@ const REMOVED = [
   ..."ContextCardBlock ContextCardItem CompositeCardBlock CompositeCardItem".split(" "),
   ..."VisualCardBlock VisualCardItem OverviewCardBlock OverviewCardItem".split(" "),
   ..."ImageText ImageTextLarge MetricIndicatorInline MetricIndicatorWithStrikethrough".split(" "),
+  ..."Slice Tag".split(" "), // PieChart and TagBlock take plain strings, so these never draw
 ];
 
 const PANEL_BLOCKS = [PanelStats, PanelRelated, PanelPods, PanelFacts, PanelConditions, PanelLabels];
@@ -78,10 +79,12 @@ export const promptOptions: PromptOptions = {
     "A question about one pod, workload, node or other object: InfoPanel, first in the Card. Its summary states the finding, so it replaces the CardHeader. Below it goes only what it cannot hold, such as logs, a chart, a Callout or a short explanation. Never repeat what the panel shows.",
     "Any other answer starts with a CardHeader that states the finding, not the topic.",
     "Pod or replica health: PodGrid, with status strings verbatim from the tool result. Pass namespace when the scope is every namespace. For more than 40 pods show the problem pods and state the counts.",
-    "Requests, limits or usage of workloads or pods: ResourceAllocation, one per resource, with the tool's quantities verbatim. Never convert units or add quantities up yourself. Before you write that everything has headroom, check every usage_percent_of_limit.",
+    "Requests, limits or usage of workloads or pods: ResourceAllocation, one per resource, each with rows of its own (never the CPU rows again for memory), with the tool's quantities verbatim. Never convert units or add quantities up yourself. Before you write that everything has headroom, check every usage_percent_of_limit.",
+    "Parts of one whole, such as workloads or pods by status: PieChart with the donut variant, at most six slices. Pods per node: a stacked bar of ready and not ready. Resources across namespaces: BarChart from `by_namespace` with a series for requested and one for used, one chart for CPU and one for memory.",
     "Other comparisons: Table. Charts only for plain numbers that a tool returned; use HorizontalBarChart for long names. Never chart a value the tool did not measure.",
     "Never pass `visible` to a Callout: it would make a warning disappear.",
     "Use Callout for missing access, missing metrics, truncated results and failed lookups: warning when data is incomplete, error when a lookup failed. Use success only when the data covers everything asked about.",
+    "Each column of a Table is a Col(...) and each line or bar group of a chart is a Series(...). A bare array in their place draws nothing.",
     "Table is column-oriented: each Col holds plain strings or numbers, and all columns have the same length.",
     "SnippetCardBlock is for two to four headline numbers. The first argument of IconText is always an Icon(...), never a string.",
     "Accordion is for supplementary detail only, and comes last.",

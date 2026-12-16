@@ -6,7 +6,9 @@ const mix = (color: string, percent: number, other = "transparent") =>
 
 const mist = "#eef4ff";
 const azure = "#2f7bf6";
-const series = [azure, "#72e8ff", "#6d70d8", "#5b6480", "#a9c8ff", "#2b9fc4"];
+// OpenUI picks from the middle: one series gets the fourth colour, two get the third and fifth, and
+// more spread out from there. So azure and cyan sit around the middle, and slate comes last.
+const series = ["#5b6480", "#a9c8ff", azure, "#2b9fc4", "#72e8ff", "#6d70d8"];
 
 /**
  * OpenUI writes its font families into every text style. Swap each for the brand font in

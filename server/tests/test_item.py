@@ -5,6 +5,7 @@ from typing import Any
 import httpx
 import pytest
 from kubescryer.cluster import item
+from kubescryer.cluster.client import KubeError
 from kubescryer.tools import RunDeps, build_toolset
 from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
@@ -144,6 +145,46 @@ async def test_a_healthy_extra_condition_is_not_a_node_problem() -> None:
     result = await call(RunDeps(cluster.session(), None), "node_health")
     problems = {r["name"]: r["problems"] for r in result["rows"]}
     assert problems == {"n1": [], "n2": ["DiskPressure"], "n3": ["x.io/CiliumAgentReady"]}
+
+
+async def test_pods_per_node_are_split_by_readiness() -> None:
+    cluster = Cluster(None)
+    cluster.objects["nodes"] = [node("n1", condition("Ready", "True"))]
+    cluster.objects["pods"] = [pod("web-1", ready=True), pod("web-2", ready=False)]
+    result = await call(RunDeps(cluster.session(), None), "node_health")
+    row = result["rows"][0]
+    assert (row["pods"], row["pods_ready"], row["pods_not_ready"]) == (2, 1, 1)
+
+
+async def test_resources_by_namespace_are_numbers_and_leave_out_unplaced_pods() -> None:
+    cluster = Cluster(None)
+    waiting = pod("huge-1", ready=False)
+    del waiting["spec"]["nodeName"]
+    cluster.objects["pods"] = [pod("web-1", ready=True), waiting]
+    result = await call(RunDeps(cluster.session(), None), "workload_resources")
+    (row,) = result["by_namespace"]
+    assert row["pods"] == 1
+    assert isinstance(row["cpu_cores_requested"], float)
+    assert row["cpu_cores_used"] is None  # not measured is not zero
+
+
+class Growing(Cluster):
+    installed = False
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        if self.installed and request.url.path == "/api/v1":
+            widget = {"kind": "Widget", "name": "widgets", "namespaced": True, "verbs": ["list"]}
+            return httpx.Response(200, json={"resources": [widget], "groups": []})
+        return super().handle(request)
+
+
+async def test_a_kind_installed_after_the_first_question_is_found() -> None:
+    cluster = Growing(None)
+    session = cluster.session()
+    with pytest.raises(KubeError):
+        await session.resource_type("Widget", None)
+    cluster.installed = True
+    assert (await session.resource_type("Widget", None)).plural == "widgets"
 
 
 async def test_a_crashing_pod_with_what_is_around_it() -> None:

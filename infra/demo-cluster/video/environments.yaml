@@ -1,0 +1,284 @@
+# The same shop twice. staging is ahead on four images, sessions is the same in both, and
+# recommendations only runs in staging.
+apiVersion: v1
+kind: Namespace
+metadata: {name: production, labels: {kubescryer.dev/demo: "true", kubescryer.dev/video: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: staging, labels: {kubescryer.dev/demo: "true", kubescryer.dev/video: "true"}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: storefront, namespace: production, labels: {app: storefront, part-of: production}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: storefront}}
+  template:
+    metadata: {labels: {app: storefront, part-of: production, tier: frontend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: nginx:1.28-alpine
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: storefront, namespace: production, labels: {app: storefront}}
+spec:
+  selector: {app: storefront}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orders, namespace: production, labels: {app: orders, part-of: production}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: orders}}
+  template:
+    metadata: {labels: {app: orders, part-of: production, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:6.8.0
+          ports: [{containerPort: 9898}]
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orders, namespace: production, labels: {app: orders}}
+spec:
+  selector: {app: orders}
+  ports: [{port: 80, targetPort: 9898}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cart-cache, namespace: production, labels: {app: cart-cache, part-of: production}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: cart-cache}}
+  template:
+    metadata: {labels: {app: cart-cache, part-of: production, tier: data}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: redis:7.4-alpine
+          ports: [{containerPort: 6379}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: cart-cache, namespace: production, labels: {app: cart-cache}}
+spec:
+  selector: {app: cart-cache}
+  ports: [{port: 6379, targetPort: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sessions, namespace: production, labels: {app: sessions, part-of: production}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: sessions}}
+  template:
+    metadata: {labels: {app: sessions, part-of: production, tier: data}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: memcached:1.6-alpine
+          ports: [{containerPort: 11211}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: sessions, namespace: production, labels: {app: sessions}}
+spec:
+  selector: {app: sessions}
+  ports: [{port: 11211, targetPort: 11211}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: status-page, namespace: production, labels: {app: status-page, part-of: production}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: status-page}}
+  template:
+    metadata: {labels: {app: status-page, part-of: production, tier: frontend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: traefik/whoami:v1.10.3
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: status-page, namespace: production, labels: {app: status-page}}
+spec:
+  selector: {app: status-page}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: storefront, namespace: staging, labels: {app: storefront, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: storefront}}
+  template:
+    metadata: {labels: {app: storefront, part-of: staging, tier: frontend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: nginx:1.29-alpine
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: storefront, namespace: staging, labels: {app: storefront}}
+spec:
+  selector: {app: storefront}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orders, namespace: staging, labels: {app: orders, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: orders}}
+  template:
+    metadata: {labels: {app: orders, part-of: staging, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          ports: [{containerPort: 9898}]
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orders, namespace: staging, labels: {app: orders}}
+spec:
+  selector: {app: orders}
+  ports: [{port: 80, targetPort: 9898}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cart-cache, namespace: staging, labels: {app: cart-cache, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: cart-cache}}
+  template:
+    metadata: {labels: {app: cart-cache, part-of: staging, tier: data}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: redis:8-alpine
+          ports: [{containerPort: 6379}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: cart-cache, namespace: staging, labels: {app: cart-cache}}
+spec:
+  selector: {app: cart-cache}
+  ports: [{port: 6379, targetPort: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sessions, namespace: staging, labels: {app: sessions, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: sessions}}
+  template:
+    metadata: {labels: {app: sessions, part-of: staging, tier: data}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: memcached:1.6-alpine
+          ports: [{containerPort: 11211}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: sessions, namespace: staging, labels: {app: sessions}}
+spec:
+  selector: {app: sessions}
+  ports: [{port: 11211, targetPort: 11211}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: status-page, namespace: staging, labels: {app: status-page, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: status-page}}
+  template:
+    metadata: {labels: {app: status-page, part-of: staging, tier: frontend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: traefik/whoami:v1.11.0
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: status-page, namespace: staging, labels: {app: status-page}}
+spec:
+  selector: {app: status-page}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: recommendations, namespace: staging, labels: {app: recommendations, part-of: staging}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: recommendations}}
+  template:
+    metadata: {labels: {app: recommendations, part-of: staging, tier: backend}}
+    spec:
+      nodeSelector: {pool: workers}
+      containers:
+        - name: main
+          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          ports: [{containerPort: 9898}]
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: recommendations, namespace: staging, labels: {app: recommendations}}
+spec:
+  selector: {app: recommendations}
+  ports: [{port: 80, targetPort: 9898}]

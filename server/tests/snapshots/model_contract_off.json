@@ -78,7 +78,7 @@
   },
   {
    "name": "workload_resources",
-   "description": "CPU and memory requests, limits and average current usage PER POD for each workload, with\nthe replica count and exact totals. Feed the rows to ResourceAllocation. A null usage means\nnot measured; a missing limit means at least one container is unbounded.",
+   "description": "CPU and memory requests, limits and average current usage PER POD for each workload, with\nthe replica count and exact totals. Feed the rows to ResourceAllocation. A null usage means\nnot measured; a missing limit means at least one container is unbounded. `by_namespace` has\nplain numbers to chart: what the pods placed on a node request and use in each namespace.",
    "parameters": {
     "additionalProperties": false,
     "properties": {
