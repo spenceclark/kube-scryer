@@ -48,7 +48,7 @@ def _serve(args: argparse.Namespace, settings: Settings) -> None:
 
 
 def _clusters_add(args: argparse.Namespace, settings: Settings) -> None:
-    cluster = read_context(Path(args.kubeconfig).resolve(), args.context)
+    cluster = read_context(Path(args.kubeconfig).expanduser().resolve(), args.context)
     if args.prometheus:
         prometheus_parts(args.prometheus)
         cluster = cluster.model_copy(update={"prometheus": args.prometheus})
