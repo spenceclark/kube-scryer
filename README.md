@@ -26,7 +26,7 @@ Questions you can ask:
 </p>
 <p align="center"><em>The app with sample data and a scripted answer.</em></p>
 
-KubeScryer is at an early stage. Install it from [PyPI](https://pypi.org/project/kubescryer/) with `uv tool install kubescryer`, and follow the [quick start](#quick-start).
+KubeScryer is at an early stage. Install it from [PyPI](https://pypi.org/project/kubescryer/) with `uv tool install kubescryer`, Homebrew or Scoop, and follow the [quick start](#quick-start).
 
 ## Features
 
@@ -62,7 +62,20 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
    uv tool install kubescryer
    ```
 
-   `pipx install kubescryer` works too, if you have Python 3.14. To update later, run `uv tool upgrade kubescryer`. To run it from source, see [CONTRIBUTING.md](CONTRIBUTING.md#run-it-from-source).
+   To update later, run `uv tool upgrade kubescryer`. `pipx install kubescryer` works too, if you have Python 3.14.
+
+   Or with Homebrew on macOS and Linux, or Scoop on Windows:
+
+   ```shell
+   brew install spenceclark/tap/kubescryer
+   ```
+
+   ```powershell
+   scoop bucket add spenceclark https://github.com/spenceclark/scoop-bucket
+   scoop install kubescryer
+   ```
+
+   To run it from source, see [CONTRIBUTING.md](CONTRIBUTING.md#run-it-from-source).
 
 2. **Add your cluster.** Name the kubeconfig and the context. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
@@ -78,7 +91,7 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
    kubescryer serve
    ```
 
-   The first start downloads the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server) (about 90 MB), which KubeScryer uses to read the cluster, and checks it. To do that beforehand, run `kubescryer mcp install`. Version 0.1.0 does not do this yet: [save the file yourself](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0) as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows, and executable on macOS and Linux).
+   The first start downloads the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server) (about 90 MB), which KubeScryer uses to read the cluster, and checks it. To do that beforehand, run `kubescryer mcp install`.
 
    The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. To use another provider or a local model, choose it in Settings.
 

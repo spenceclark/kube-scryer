@@ -16,6 +16,17 @@ You need Python 3.14, and an API key for a model provider or a local [Ollama](ht
    uv tool install kubescryer
    ```
 
+   Or install it with Homebrew on macOS and Linux, or Scoop on Windows:
+
+   ```shell
+   brew install spenceclark/tap/kubescryer
+   ```
+
+   ```powershell
+   scoop bucket add spenceclark https://github.com/spenceclark/scoop-bucket
+   scoop install kubescryer
+   ```
+
 2. Add your cluster. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
