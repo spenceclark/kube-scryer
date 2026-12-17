@@ -41,13 +41,15 @@ jobs:
           index=pypi.org
           if [[ "$VERSION" == *.dev* ]]; then
             index=test.pypi.org
-            sed -i 's#//files\.pythonhosted#//test-files.pythonhosted#' out/*
+            sed -i 's#//files\.pythonhosted#//test-files.pythonhosted#' out/kubescryer.json
           fi
           # A new version can take a moment to appear.
-          sha=$(curl -fsS --retry 10 --retry-delay 15 --retry-all-errors \
+          sdist=$(curl -fsS --retry 10 --retry-delay 15 --retry-all-errors \
             "https://$index/pypi/kubescryer/$VERSION/json" |
-            jq -er '.urls[] | select(.packagetype == "sdist") | .digests.sha256')
-          sed -i "s/@VERSION@/$VERSION/g; s/@SHA256@/$sha/g" out/*
+            jq -ec '.urls[] | select(.packagetype == "sdist")')
+          sha=$(jq -er .digests.sha256 <<<"$sdist")
+          url=$(jq -er .url <<<"$sdist")  # Homebrew wants this one, not the shorter /source/ one
+          sed -i "s/@VERSION@/$VERSION/g; s/@SHA256@/$sha/g; s#@URL@#$url#g" out/*
           cat out/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -3,7 +3,7 @@ class Kubescryer < Formula
 
   desc "Ask about your Kubernetes cluster and get an interactive visual answer"
   homepage "https://github.com/spenceclark/kube-scryer"
-  url "https://files.pythonhosted.org/packages/source/k/kubescryer/kubescryer-@VERSION@.tar.gz"
+  url "@URL@"
   sha256 "@SHA256@"
   license "Apache-2.0"
 
