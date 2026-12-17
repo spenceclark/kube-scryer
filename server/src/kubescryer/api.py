@@ -211,6 +211,11 @@ class Turn:
     recorder: Recorder | None = None
 
 
+def _told(name: str, error: KubeError) -> str:
+    """For the user, with what their sign-in plugin said."""
+    return f"{name}: {error}" + (f". It said: {error.detail}" if error.detail else "")
+
+
 class Backend:
     """Shared state behind the routes."""
 
@@ -242,7 +247,7 @@ class Backend:
         try:
             session = known[1] if known and known[0] == cluster else self._connect(cluster)
         except KubeError as e:
-            raise HTTPException(502, f"{name}: {e}") from e
+            raise HTTPException(502, _told(name, e)) from e
         self._sessions[name] = (cluster, session)
         return session
 
@@ -253,7 +258,7 @@ class Backend:
             targets = await session.access.targets("", "pods", None)
             excess = await session.excess()
         except KubeError as e:
-            raise HTTPException(502, f"{name}: {e}") from e
+            raise HTTPException(502, _told(name, e)) from e
         return ClusterInfo(
             cluster_wide=targets.cluster_wide,
             excess=excess,
@@ -316,7 +321,7 @@ class Backend:
         history: list[ModelMessage],
         capture: bool,
     ) -> Recorder:
-        tokens = (inference.token() if inference.token_env else None, session.cluster.token)
+        tokens = (inference.token() if inference.token_env else None, session.api.token)
         return self.inspector.start(
             run_id=run.id,
             thread_id=thread.id,

@@ -2,6 +2,7 @@
 
 import os
 import re
+import tempfile
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from pydantic_ai.mcp import MCPToolset
 
 from kubescryer.cluster.access import Access, Targets
 from kubescryer.cluster.client import Json, KubeApi, KubeError, Listing, collection
-from kubescryer.cluster.registry import Cluster
+from kubescryer.cluster.registry import Cluster, kubeconfig_text
 from kubescryer.cluster.schema import SchemaCatalog
 
 # RBAC decides what can be read. Secrets are the one exception: KubeScryer reads them itself and
@@ -172,23 +173,36 @@ class ClusterSession:
             raise KubeError(0, "The Kubernetes MCP server is not installed; see the README")
         home = self._work_dir / "home"
         home.mkdir(parents=True, exist_ok=True)
-        kubeconfig = self.cluster.path.resolve().as_posix()
-        if history:
-            config = self._work_dir / f"{self.cluster.path.stem}.history.toml"
-            url = f"'{self.cluster.prometheus_url}'"
-            body = HISTORY_CONFIG.format(kubeconfig=f"'{kubeconfig}'", prometheus=url)
-        else:
-            config = self._work_dir / f"{self.cluster.path.stem}.toml"
-            body = MCP_CONFIG.format(kubeconfig=f"'{kubeconfig}'")
-        config.write_text(body, encoding="utf-8")
-        env = {"KUBECONFIG": kubeconfig, "HOME": str(home), "USERPROFILE": str(home)}
-        env |= {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMPDIR") if k in os.environ}
-        transport = StdioTransport(
-            str(self._mcp_binary), ["--config", str(config)], env=env, keep_alive=False
-        )
-        toolset = MCPToolset(transport, tool_error_behavior="failed")
-        async with toolset:
-            yield toolset
+        with tempfile.TemporaryDirectory(dir=self._work_dir, ignore_cleanup_errors=True) as folder:
+            kubeconfig = (await self._mcp_kubeconfig(Path(folder))).resolve().as_posix()
+            if history:
+                url = f"'{self.cluster.prometheus_url}'"
+                body = HISTORY_CONFIG.format(kubeconfig=f"'{kubeconfig}'", prometheus=url)
+            else:
+                body = MCP_CONFIG.format(kubeconfig=f"'{kubeconfig}'")
+            config = Path(folder) / "config.toml"
+            config.write_text(body, encoding="utf-8")
+            env = {"KUBECONFIG": kubeconfig, "HOME": str(home), "USERPROFILE": str(home)}
+            env |= {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMPDIR") if k in os.environ}
+            transport = StdioTransport(
+                str(self._mcp_binary), ["--config", str(config)], env=env, keep_alive=False
+            )
+            toolset = MCPToolset(transport, tool_error_behavior="failed")
+            async with toolset:
+                yield toolset
+
+    async def _mcp_kubeconfig(self, folder: Path) -> Path:
+        """The registered kubeconfig. A sign-in plugin cannot run in the server's empty home, so
+        then it is one with the current credentials, which is deleted after the call."""
+        if self.cluster.plugin is None:
+            return self.cluster.path
+        now = await self.api.credentials()
+        signed_in = {"token": now.token, "cert_pem": now.cert_pem, "key_pem": now.key_pem}
+        path = folder / "signed-in.kubeconfig"
+        path.touch(mode=0o600)
+        update = signed_in | {"plugin": None}
+        path.write_text(kubeconfig_text(self.cluster.model_copy(update=update)), encoding="utf-8")
+        return path
 
 
 def gathered(targets: Targets) -> Gathered:

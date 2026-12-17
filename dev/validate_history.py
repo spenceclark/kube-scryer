@@ -156,7 +156,7 @@ async def run(args: argparse.Namespace) -> int:
     try:
         for verb in ("POST", "GET"):
             path = "/api/v1/namespaces/platform/services/prometheus-operated:9090/proxy/-/healthy"
-            answer: Any = await cast(Any, scoped.api)._http.request(verb, path)
+            answer: Any = await cast(Any, scoped.api)._request(verb, path)
             wanted = 403 if verb == "POST" else 200
             checks.check(answer.status_code == wanted, f"scoped {verb} gives {answer.status_code}")
     finally:

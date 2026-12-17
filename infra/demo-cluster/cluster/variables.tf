@@ -12,7 +12,7 @@ variable "cluster_name" {
 # an upgrade. `doctl kubernetes options versions` lists what DigitalOcean offers.
 variable "kubernetes_version" {
   type    = string
-  default = "1.37.2-do.2"
+  default = "1.37.2-do.3"
 }
 
 variable "workers_size" {

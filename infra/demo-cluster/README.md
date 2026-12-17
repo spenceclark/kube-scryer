@@ -254,6 +254,9 @@ DigitalOcean list prices (15 December 2026), from the spec:
 | Control plane (`ha = false`), bandwidth | 0 |
 | **Total** | **about 0.155** (about $104 a month always on, about $6 at 40 hours a month) |
 
+On 17 December 2026 `ams3` had no `s-2vcpu-4gb` or `s-2vcpu-2gb` left. The same sizes with `-amd` work, set in
+`terraform.tfvars`, and add about $0.02 an hour.
+
 The two build runs kept a cluster for about 58 minutes (13:39 to 14:37 UTC) and 38 minutes
 (14:43 to 15:21): **about $0.25 in total** (run 1 about $0.15, run 2 about $0.10, including the
 load balancer, the second batch node during `pi-indexed` and the volumes).

@@ -8,7 +8,7 @@ KubeScryer runs on your own computer and is read-only. A language model of your 
 
 ## Install
 
-You need Python 3.14, and an API key for a model provider or a local [Ollama](https://ollama.com/). Creating a read-only identity (optional, see step 3) also needs `kubectl` and, in practice, cluster admin access, once per cluster.
+You need Python 3.14, and an API key for a model provider or a local [Ollama](https://ollama.com/). If your kubeconfig signs in with a plugin, such as `aws` or `gke-gcloud-auth-plugin`, you need that too.
 
 1. Install KubeScryer with [uv](https://docs.astral.sh/uv/), which also gets Python 3.14 if you don't have it, or with `pipx install kubescryer`.
 
@@ -18,13 +18,13 @@ You need Python 3.14, and an API key for a model provider or a local [Ollama](ht
 
 2. Download the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0) v0.2.0 for your system, which KubeScryer uses to read the cluster. It is a single program that needs no Node.js or other runtime, and is not part of this package. Check it against the sha256 on that page, and save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows). On macOS and Linux, make it executable with `chmod +x`.
 
-3. Add a cluster. KubeScryer never reads `~/.kube/config` by itself. If your kubeconfig signs in with a token or an embedded client certificate, you can add it directly, and KubeScryer then has the same access as you:
+3. Add your cluster. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
    kubescryer clusters add ~/.kube/config --context NAME
    ```
 
-   Otherwise, or to give KubeScryer read-only access of its own (recommended), create an identity for it first. Many managed clusters need this, because sign-in plugins are not supported.
+   KubeScryer can now read whatever you can. For a cluster that matters, it is safer to give it a [read-only identity](https://github.com/spenceclark/kube-scryer#a-read-only-identity) instead. That takes `kubectl` and, in practice, cluster admin access, once:
 
    ```shell
    kubescryer identity create --kubeconfig ~/.kube/config --context NAME

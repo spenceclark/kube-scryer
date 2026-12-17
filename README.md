@@ -46,15 +46,12 @@ To run KubeScryer:
 - [uv](https://docs.astral.sh/uv/), which also installs Python 3.14 if you don't have it
 - The [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server), a single download (see [Quick start](#quick-start))
 - An API key for a model provider, or a local [Ollama](https://ollama.com/)
+- A kubeconfig for your cluster. If it signs in with a plugin, such as `aws`, `gke-gcloud-auth-plugin`, `kubelogin` or `doctl`, you need that plugin too, and to be signed in with it
 - Optional: metrics-server in the cluster for current CPU and memory use, and Prometheus for history
 
-KubeScryer reads the cluster with its own read-only identity, so day-to-day use needs neither `kubectl` nor admin rights.
+Optional, to give KubeScryer a read-only identity of its own instead of your access:
 
-Once per cluster, to create that identity with `kubescryer identity create`:
-
-- `kubectl`, and access that can create a namespace, a ServiceAccount, a ClusterRole and its bindings (cluster admin, in practice)
-
-You can skip this step by adding a kubeconfig of your own that signs in with a token or a client certificate.
+- `kubectl`, and access that can create a namespace, a ServiceAccount, a ClusterRole and its bindings (cluster admin, in practice), once per cluster
 
 To build from source, which is the only way to install it for now:
 
@@ -79,16 +76,13 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 
 2. **Install the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server)**, which KubeScryer uses to read the cluster. Download v0.2.0 for your system from its [release page](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0), such as `kubernetes-mcp-server-windows-amd64.exe` or `kubernetes-mcp-server-darwin-arm64`, and check it against the sha256 shown there. Save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows), or point `KS_MCP_BIN` at it. On macOS and Linux, make it executable with `chmod +x`.
 
-3. **Create a read-only identity** in the cluster. This uses your own access once, through `kubectl`. Add `--dry-run` to see the manifests first, or `--namespace NAME` (repeatable) to limit it to some namespaces.
+3. **Add your cluster.** Name the kubeconfig and the context. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
-   uv run kubescryer identity create --kubeconfig PATH --context NAME
-   uv run kubescryer clusters add NAME-kubescryer.kubeconfig
+   uv run kubescryer clusters add ~/.kube/config --context NAME
    ```
 
-   For usage over time, add `--prometheus NAMESPACE/SERVICE:PORT` to `identity create`. It names a Prometheus inside the cluster that also collects from kube-state-metrics, such as `monitoring/prometheus-operated:9090`.
-
-   The first command prints the name of the file it writes. That file holds a token, so delete it once the cluster is added. To revoke access, delete the `kubescryer` namespace.
+   KubeScryer can now read whatever you can. It never changes anything, but for a cluster that matters it is safer to [give it a read-only identity](#a-read-only-identity) instead.
 
 4. **Start it.** It opens in your browser and listens on 127.0.0.1 only.
 
@@ -98,7 +92,24 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 
    The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. To use another provider or a local model, choose it in Settings.
 
-You can also add a kubeconfig of your own, as long as it signs in with a token or an embedded client certificate. Sign-in plugins, which many managed clusters use, are not supported: use `identity create` for those.
+### A read-only identity
+
+`identity create` makes a ServiceAccount that can only read, and leaves Secrets out. It uses your own access once, through `kubectl`. Add `--dry-run` to see the manifests first, or `--namespace NAME` (repeatable) to limit it to some namespaces.
+
+```shell
+uv run kubescryer identity create --kubeconfig ~/.kube/config --context NAME
+uv run kubescryer clusters add NAME-kubescryer.kubeconfig
+```
+
+For usage over time, add `--prometheus NAMESPACE/SERVICE:PORT` to `identity create`, or to `clusters add` when you add your own kubeconfig. It names a Prometheus inside the cluster that also collects from kube-state-metrics, such as `monitoring/prometheus-operated:9090`.
+
+The first command prints the name of the file it writes. That file holds a token, so delete it once the cluster is added. To revoke access, delete the `kubescryer` namespace.
+
+### How it signs in
+
+KubeScryer can use a token, a client certificate, or a sign-in plugin from your kubeconfig. It runs the plugin as `kubectl` does, and keeps the answer in memory until it expires. If your cloud sign-in has run out, it says so: sign in again in a terminal, such as with `aws sso login`, and retry. Plugins that ask questions in the terminal are not supported, and neither is `tokenFile`.
+
+So far this has been tried with DigitalOcean's `doctl` on a real cluster. Reports about EKS, GKE and AKS are welcome.
 
 ## Configuration
 
@@ -138,7 +149,7 @@ The [model benchmark](docs/model-benchmark.md) compares eleven models on the sam
 - **Gaps are shown.** Access is checked before every list. Where the identity has no cluster-wide access, each namespace is read separately, and the ones it cannot read are named in the answer and under "Incomplete" in the header.
 - **History needs Prometheus.** Everything else is the current state. KubeScryer queries it through the API server and only asks about namespaces the identity can read. Prometheus itself has no such limit, so the token could be used to read every namespace's metrics.
 - **Data goes to the model provider.** Names, statuses, events, object specs, ConfigMaps and log lines that a question needs are sent to the configured model. You confirm this once per cluster, model and endpoint. Values that look like credentials are redacted on a best-effort basis, which is not a guarantee.
-- **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens are stored next to it.
+- **History is stored unencrypted** in `~/.kubescryer/kubescryer.db`. Cluster tokens and client certificates are stored next to it. What a sign-in plugin answers is kept in memory, and in a file for the Kubernetes MCP server while it looks something up.
 
 Answers come from a language model and can be wrong. Check anything important before you act on it.
 

@@ -8,20 +8,60 @@ import base64
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    ValidationError,
+    field_validator,
+)
 
 _Aliased = ConfigDict(populate_by_name=True, extra="ignore")
 # NAMESPACE/SERVICE:PORT, with https: before the service when Prometheus itself serves TLS.
 PROMETHEUS = re.compile(r"([a-z0-9-]+)/((?:https?:)?[a-z0-9-]+:[a-z0-9-]+)")
 # Where the Prometheus address lives in a kubeconfig; other tools ignore extensions they don't know.
 EXTENSION = "kubescryer"
+# Where a kubeconfig keeps what it wants to tell a sign-in plugin about the cluster.
+PLUGIN_EXTENSION = "client.authentication.k8s.io/exec"
+PLUGIN_VERSIONS = {"client.authentication.k8s.io/v1", "client.authentication.k8s.io/v1beta1"}
 
 
 class ClusterError(Exception):
     """A problem with a registered cluster, in words that are safe to show."""
+
+
+class _Extension(BaseModel):
+    name: str
+    extension: Any = None
+
+
+class PluginEnv(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    name: str
+    value: str = Field(repr=False)
+
+
+class ExecPlugin(BaseModel):
+    """A program that signs in, as the `exec` part of a kubeconfig user describes it."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore", frozen=True)
+    api_version: str = Field(alias="apiVersion")
+    command: str
+    args: list[str] = []
+    env: list[PluginEnv] = []
+    install_hint: str | None = Field(None, alias="installHint")
+    provide_cluster_info: bool = Field(False, alias="provideClusterInfo")
+    interactive_mode: str = Field("IfAvailable", alias="interactiveMode")
+    cluster_config: Any = Field(None, exclude=True)
+
+    @field_validator("args", "env", mode="before")
+    @classmethod
+    def _null_is_empty(cls, value: object) -> object:
+        return [] if value is None else value  # kubectl writes `env: null`
 
 
 class _ClusterBody(BaseModel):
@@ -30,6 +70,7 @@ class _ClusterBody(BaseModel):
     ca_data: str | None = Field(None, alias="certificate-authority-data")
     ca_file: str | None = Field(None, alias="certificate-authority")
     insecure: bool = Field(False, alias="insecure-skip-tls-verify")
+    extensions: list[_Extension] = []
 
 
 class _UserBody(BaseModel):
@@ -37,11 +78,9 @@ class _UserBody(BaseModel):
     token: str | None = None
     cert_data: str | None = Field(None, alias="client-certificate-data")
     key_data: str | None = Field(None, alias="client-key-data")
-
-
-class _Extension(BaseModel):
-    name: str
-    extension: dict[str, Any] = {}
+    cert_file: str | None = Field(None, alias="client-certificate")
+    key_file: str | None = Field(None, alias="client-key")
+    plugin: ExecPlugin | None = Field(None, alias="exec")
 
 
 class _ContextBody(BaseModel):
@@ -53,8 +92,9 @@ class _ContextBody(BaseModel):
 
     @property
     def prometheus(self) -> str | None:
-        found = (e.extension.get("prometheus") for e in self.extensions if e.name == EXTENSION)
-        return next((str(p) for p in found if p), None)
+        ours = _extension(self.extensions, EXTENSION)
+        address = cast(dict[str, Any], ours).get("prometheus") if isinstance(ours, dict) else None
+        return str(address) if address else None
 
 
 class _NamedCluster(BaseModel):
@@ -89,6 +129,7 @@ class Cluster(BaseModel):
     token: str | None = Field(None, repr=False)
     cert_pem: str | None = Field(None, repr=False)
     key_pem: str | None = Field(None, repr=False)
+    plugin: ExecPlugin | None = None  # only when there is neither a token nor a certificate
     default_namespace: str | None = None
     prometheus: str | None = None
     path: Path
@@ -114,8 +155,46 @@ def _decode(data: str | None) -> str | None:
     return base64.b64decode(data).decode() if data else None
 
 
-def _encode(text: str | None) -> str | None:
+def encode(text: str | None) -> str | None:
     return base64.b64encode(text.encode()).decode() if text else None
+
+
+def _extension(extensions: list[_Extension], name: str) -> Any:
+    return next((e.extension for e in extensions if e.name == name), None)
+
+
+def _pem(data: str | None, file: str | None, folder: Path) -> str | None:
+    """Certificate data, or the file it is in. Minikube, for one, names files."""
+    if data or not file:
+        return _decode(data)
+    try:
+        return (folder / file).read_text(encoding="utf-8")
+    except OSError as e:
+        raise ClusterError(f"{folder / file}, which the kubeconfig names, cannot be read") from e
+
+
+def _plugin(user: _UserBody, body: _ClusterBody, context: str, folder: Path) -> ExecPlugin:
+    plugin = user.plugin
+    if plugin is None:
+        raise ClusterError(
+            f"Context {context!r} signs in in a way KubeScryer does not support. Create a "
+            "read-only identity for it instead: see `kubescryer identity --help`."
+        )
+    if plugin.api_version not in PLUGIN_VERSIONS:
+        raise ClusterError(
+            f"The sign-in plugin of context {context!r} uses {plugin.api_version}, which is no "
+            "longer supported. Update the plugin and create the kubeconfig again."
+        )
+    if plugin.interactive_mode == "Always":
+        raise ClusterError(
+            f"The sign-in plugin of context {context!r} asks questions in a terminal, which "
+            "KubeScryer cannot answer. See `kubescryer identity --help` for another way."
+        )
+    command = plugin.command
+    if Path(command).name != command:  # a path, which is relative to the kubeconfig
+        command = str((folder / command).resolve())
+    config = _extension(body.extensions, PLUGIN_EXTENSION)
+    return plugin.model_copy(update={"command": command, "cluster_config": config})
 
 
 def read_context(path: Path, context: str | None = None) -> Cluster:
@@ -136,25 +215,22 @@ def read_context(path: Path, context: str | None = None) -> Cluster:
         user = next(u.user for u in config.users if u.name == chosen.user)
     except StopIteration:
         raise ClusterError(f"Context {context!r} is missing or incomplete in {path}") from None
-    if not user.token and not (user.cert_data and user.key_data):
-        raise ClusterError(
-            f"Context {context!r} signs in with a plugin or an external file. KubeScryer needs a "
-            "dedicated read-only identity with a token: see `kubescryer identity --help`."
-        )
+    folder = path.parent
+    cert_pem = _pem(user.cert_data, user.cert_file, folder)
+    key_pem = _pem(user.key_data, user.key_file, folder)
+    known = bool(user.token or (cert_pem and key_pem))
     if body.insecure:
         raise ClusterError(f"Context {context!r} skips TLS verification, which is not supported")
-    ca_pem = _decode(body.ca_data)
-    if ca_pem is None and body.ca_file:
-        ca_pem = (path.parent / body.ca_file).read_text(encoding="utf-8")
     if chosen.prometheus:
         prometheus_parts(chosen.prometheus)
     return Cluster(
         name=context,
         server=body.server.rstrip("/"),
-        ca_pem=ca_pem,
+        ca_pem=_pem(body.ca_data, body.ca_file, folder),
         token=user.token,
-        cert_pem=_decode(user.cert_data),
-        key_pem=_decode(user.key_data),
+        cert_pem=cert_pem,
+        key_pem=key_pem,
+        plugin=None if known else _plugin(user, body, context, folder),
         default_namespace=chosen.namespace,
         prometheus=chosen.prometheus,
         path=path,
@@ -165,12 +241,16 @@ def kubeconfig_text(cluster: Cluster) -> str:
     """A kubeconfig holding only this cluster."""
     body: dict[str, Any] = {
         "server": cluster.server,
-        "certificate-authority-data": _encode(cluster.ca_pem),
+        "certificate-authority-data": encode(cluster.ca_pem),
     }
+    plugin = cluster.plugin
+    if plugin and plugin.cluster_config is not None:
+        body["extensions"] = [{"name": PLUGIN_EXTENSION, "extension": plugin.cluster_config}]
     user: dict[str, Any] = {
         "token": cluster.token,
-        "client-certificate-data": _encode(cluster.cert_pem),
-        "client-key-data": _encode(cluster.key_pem),
+        "client-certificate-data": encode(cluster.cert_pem),
+        "client-key-data": encode(cluster.key_pem),
+        "exec": plugin.model_dump(by_alias=True, exclude_none=True) if plugin else None,
     }
     extension = {"name": EXTENSION, "extension": {"prometheus": cluster.prometheus}}
     context = {
@@ -184,15 +264,15 @@ def kubeconfig_text(cluster: Cluster) -> str:
             "apiVersion": "v1",
             "kind": "Config",
             "current-context": cluster.name,
-            "clusters": [{"name": "cluster", "cluster": _without_none(body)}],
-            "users": [{"name": "kubescryer", "user": _without_none(user)}],
-            "contexts": [{"name": cluster.name, "context": _without_none(context)}],
+            "clusters": [{"name": "cluster", "cluster": without_none(body)}],
+            "users": [{"name": "kubescryer", "user": without_none(user)}],
+            "contexts": [{"name": cluster.name, "context": without_none(context)}],
         },
         indent=2,
     )
 
 
-def _without_none(values: dict[str, Any]) -> dict[str, Any]:
+def without_none(values: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in values.items() if v is not None}
 
 

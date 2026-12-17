@@ -54,6 +54,13 @@ def _clusters_add(args: argparse.Namespace, settings: Settings) -> None:
         cluster = cluster.model_copy(update={"prometheus": args.prometheus})
     added = ClusterRegistry(settings.clusters_dir).add(cluster, args.name)
     print(f"Added {added.name} ({added.server})")
+    if added.plugin:
+        print(f"KubeScryer will run {added.plugin.command} to sign in, as kubectl does.")
+    if added.plugin or added.cert_pem:
+        print(
+            "It can read whatever you can. To limit it, give it an identity of its own: "
+            "kubescryer identity create --help"
+        )
 
 
 def _clusters_list(_args: argparse.Namespace, settings: Settings) -> None:

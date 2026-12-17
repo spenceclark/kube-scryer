@@ -3,7 +3,7 @@
 
 # cluster/
 region             = "ams3"
-kubernetes_version = "1.37.2-do.2" # exact slug: doctl kubernetes options versions
+kubernetes_version = "1.37.2-do.3" # exact slug: doctl kubernetes options versions
 workers_size       = "s-2vcpu-4gb" # roomy variant: "s-4vcpu-8gb"
 workers_count      = 3             # lean variant: 2, with enable_batch_pool = false
 enable_batch_pool  = true
