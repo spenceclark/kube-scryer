@@ -10,6 +10,9 @@ class Kubescryer < Formula
   depends_on "uv" => :build
   depends_on "python@3.14"
 
+  # Compiled Python packages have no room for the longer paths Homebrew would write into them.
+  preserve_rpath
+
   def install
     virtualenv_create(libexec, "python3.14")
     ENV["UV_PROJECT_ENVIRONMENT"] = libexec
