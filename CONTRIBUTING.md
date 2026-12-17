@@ -6,9 +6,23 @@ Bug reports, ideas and pull requests are welcome.
 - **Keep clusters private:** leave cluster names, addresses, tokens and kubeconfigs out of issues, logs, screenshots and commits.
 - **Licence:** contributions are accepted under the [Apache License 2.0](LICENSE), like the rest of the project.
 
-## Code and checks
+## Run it from source
 
-To build and run KubeScryer from source, follow the [quick start](README.md#quick-start).
+You need [uv](https://docs.astral.sh/uv/) and Node.js 24 or newer.
+
+```shell
+git clone https://github.com/spenceclark/kube-scryer.git
+cd kube-scryer/web
+npm ci
+npm run build
+cd ../server
+uv sync
+uv run kubescryer serve
+```
+
+For the Kubernetes MCP server and adding a cluster, follow the [quick start](README.md#quick-start) from step 2, with `uv run kubescryer` in `server/` instead of `kubescryer`.
+
+## Code and checks
 
 The server is in `server/` (Python 3.14, FastAPI, Pydantic AI), the web app in `web/` (TypeScript, React, OpenUI). Python code is formatted and linted with Ruff and type-checked with Pyright in strict mode. Before opening a pull request, run these in `server/`:
 

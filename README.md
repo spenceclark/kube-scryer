@@ -26,7 +26,7 @@ Questions you can ask:
 </p>
 <p align="center"><em>The app with sample data and a scripted answer.</em></p>
 
-KubeScryer is at an early stage (version 0.1.0) and is installed from source.
+KubeScryer is at an early stage. Install it from [PyPI](https://pypi.org/project/kubescryer/) with `uv tool install kubescryer`, and follow the [quick start](#quick-start).
 
 ## Features
 
@@ -53,33 +53,24 @@ Optional, to give KubeScryer a read-only identity of its own instead of your acc
 
 - `kubectl`, and access that can create a namespace, a ServiceAccount, a ClusterRole and its bindings (cluster admin, in practice), once per cluster
 
-To build from source, which is the only way to install it for now:
-
-- Node.js 24 or newer, to build the web app
-
 KubeScryer is developed on Windows. The automated tests also pass on macOS and Linux, but the app has not been tried with a real cluster there yet.
 
 ## Quick start
 
-1. **Get the code, build the web app and install the server.**
+1. **Install KubeScryer.** This includes the web app, so you don't need Node.js.
 
    ```shell
-   git clone https://github.com/spenceclark/kube-scryer.git
-   cd kube-scryer/web
-   npm ci
-   npm run build
-   cd ../server
-   uv sync
+   uv tool install kubescryer
    ```
 
-   Run the `uv` commands below in `server/`.
+   `pipx install kubescryer` works too, if you have Python 3.14. To update later, run `uv tool upgrade kubescryer`. To run it from source, see [CONTRIBUTING.md](CONTRIBUTING.md#run-it-from-source).
 
 2. **Install the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server)**, which KubeScryer uses to read the cluster. Download v0.2.0 for your system from its [release page](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0), such as `kubernetes-mcp-server-windows-amd64.exe` or `kubernetes-mcp-server-darwin-arm64`, and check it against the sha256 shown there. Save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows), or point `KS_MCP_BIN` at it. On macOS and Linux, make it executable with `chmod +x`.
 
 3. **Add your cluster.** Name the kubeconfig and the context. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
-   uv run kubescryer clusters add ~/.kube/config --context NAME
+   kubescryer clusters add ~/.kube/config --context NAME
    ```
 
    KubeScryer can now read whatever you can. It never changes anything, but for a cluster that matters it is safer to [give it a read-only identity](#a-read-only-identity) instead.
@@ -87,7 +78,7 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 4. **Start it.** It opens in your browser and listens on 127.0.0.1 only.
 
    ```shell
-   uv run kubescryer serve
+   kubescryer serve
    ```
 
    The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. To use another provider or a local model, choose it in Settings.
@@ -97,8 +88,8 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 `identity create` makes a ServiceAccount that can only read, and leaves Secrets out. It uses your own access once, through `kubectl`. Add `--dry-run` to see the manifests first, or `--namespace NAME` (repeatable) to limit it to some namespaces.
 
 ```shell
-uv run kubescryer identity create --kubeconfig ~/.kube/config --context NAME
-uv run kubescryer clusters add NAME-kubescryer.kubeconfig
+kubescryer identity create --kubeconfig ~/.kube/config --context NAME
+kubescryer clusters add NAME-kubescryer.kubeconfig
 ```
 
 For usage over time, add `--prometheus NAMESPACE/SERVICE:PORT` to `identity create`, or to `clusters add` when you add your own kubeconfig. It names a Prometheus inside the cluster that also collects from kube-state-metrics, such as `monitoring/prometheus-operated:9090`.
