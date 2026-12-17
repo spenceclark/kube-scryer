@@ -9,6 +9,7 @@ import os
 import platform
 import sys
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -119,7 +120,8 @@ def install(
     except OSError as e:
         raise InstallError(f"{path} could not be written: {e.strerror or e}.") from e
     finally:
-        part.unlink(missing_ok=True)
+        with suppress(OSError):  # or it would hide why this failed
+            part.unlink()
 
 
 def _fetch(

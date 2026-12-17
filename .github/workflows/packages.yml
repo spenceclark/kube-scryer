@@ -1,0 +1,136 @@
+name: Packages
+
+# Installs a published version with Homebrew and Scoop, and when that works puts it in
+# spenceclark/homebrew-tap and spenceclark/scoop-bucket. Release runs this after PyPI.
+# "Run workflow" does the same by hand, or only the test for a version on TestPyPI.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      TAP_PUSH_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A published version, such as 0.2.0, or 0.2.0.dev7 to test one from TestPyPI
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fill in the version and its sha256
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          VERSION=${VERSION#v}  # Release passes its tag
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.dev[0-9]+)?$ ]]
+          mkdir out
+          cp packaging/kubescryer.rb packaging/kubescryer.json out/
+          index=pypi.org
+          if [[ "$VERSION" == *.dev* ]]; then
+            index=test.pypi.org
+            sed -i 's#//files\.pythonhosted#//test-files.pythonhosted#' out/*
+          fi
+          # A new version can take a moment to appear.
+          sha=$(curl -fsS --retry 10 --retry-delay 15 --retry-all-errors \
+            "https://$index/pypi/kubescryer/$VERSION/json" |
+            jq -er '.urls[] | select(.packagetype == "sdist") | .digests.sha256')
+          sed -i "s/@VERSION@/$VERSION/g; s/@SHA256@/$sha/g" out/*
+          cat out/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: out/
+          if-no-files-found: error
+
+  homebrew:
+    needs: render
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps: &test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages/
+      - name: Install with Homebrew
+        if: runner.os != 'Windows'
+        run: |
+          if [ -d /home/linuxbrew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew tap-new --no-git kubescryer/test
+          cp packages/kubescryer.rb "$(brew --repository kubescryer/test)/Formula/"
+          brew style kubescryer/test
+          brew install kubescryer/test/kubescryer
+          brew test kubescryer/test/kubescryer
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+      - name: Install with Scoop
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          irm get.scoop.sh -OutFile install-scoop.ps1
+          ./install-scoop.ps1 -RunAsAdmin
+          $env:PATH = "$HOME\scoop\shims;$env:PATH"
+          scoop install "$PWD\packages\kubescryer.json"
+          if (-not (Test-Path "$HOME\scoop\shims\kubescryer.exe")) { exit 1 }
+          "$HOME\scoop\shims" >> $env:GITHUB_PATH
+      - name: Check the installed app
+        shell: bash
+        run: uv run --no-project --python 3.14 dev/smoke_package.py
+
+  scoop:
+    needs: render
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps: *test
+
+  publish:
+    needs: [homebrew, scoop]
+    if: ${{ !contains(inputs.version, '.dev') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TOKEN: ${{ secrets.TAP_PUSH_TOKEN }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages/
+      - name: Update the tap and the bucket
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::There is no TAP_PUSH_TOKEN secret, so the tap and the bucket were not updated"
+            exit 0
+          fi
+          update() { # repository, file, its place there
+            git clone --quiet --depth 1 "https://x-access-token:$TOKEN@github.com/spenceclark/$1.git" "$1"
+            cp "packages/$2" "$1/$3/$2"
+            git -C "$1" add "$3/$2"
+            if git -C "$1" diff --cached --quiet; then return; fi
+            git -C "$1" -c user.name=kubescryer-release-bot -c user.email=actions@github.com \
+              commit --quiet -m "kubescryer ${VERSION#v}"
+            git -C "$1" push --quiet
+          }
+          update homebrew-tap kubescryer.rb Formula
+          update scoop-bucket kubescryer.json bucket

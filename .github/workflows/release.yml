@@ -1,6 +1,6 @@
 name: Release
 
-# A tag such as v0.1.0 publishes that version to PyPI.
+# A tag such as v0.1.0 publishes that version to PyPI, and then to Homebrew and Scoop.
 # "Run workflow" publishes a development version, such as 0.1.0.dev7, to TestPyPI.
 # Both use Trusted Publishing, so there is no token to keep.
 on:
@@ -112,3 +112,11 @@ jobs:
     permissions:
       id-token: write
     steps: *publish
+
+  packages:
+    needs: pypi
+    uses: ./.github/workflows/packages.yml
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      TAP_PUSH_TOKEN: ${{ secrets.TAP_PUSH_TOKEN }}
