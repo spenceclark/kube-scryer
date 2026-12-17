@@ -41,11 +41,24 @@ KubeScryer is at an early stage (version 0.1.0) and is installed from source.
 
 ## Requirements
 
+To run KubeScryer:
+
 - [uv](https://docs.astral.sh/uv/), which also installs Python 3.14 if you don't have it
-- Node.js 24 or newer
-- `kubectl`, and enough access to the cluster to create a ServiceAccount and its roles
+- The [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server), a single download (see [Quick start](#quick-start))
 - An API key for a model provider, or a local [Ollama](https://ollama.com/)
 - Optional: metrics-server in the cluster for current CPU and memory use, and Prometheus for history
+
+KubeScryer reads the cluster with its own read-only identity, so day-to-day use needs neither `kubectl` nor admin rights.
+
+Once per cluster, to create that identity with `kubescryer identity create`:
+
+- `kubectl`, and access that can create a namespace, a ServiceAccount, a ClusterRole and its bindings (cluster admin, in practice)
+
+You can skip this step by adding a kubeconfig of your own that signs in with a token or a client certificate.
+
+To build from source, which is the only way to install it for now:
+
+- Node.js 24 or newer, to build the web app
 
 KubeScryer is developed on Windows. The automated tests also pass on macOS and Linux, but the app has not been tried with a real cluster there yet.
 
