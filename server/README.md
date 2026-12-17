@@ -8,7 +8,7 @@ KubeScryer runs on your own computer and is read-only. A language model of your 
 
 ## Install
 
-You need Python 3.14, and an API key for a model provider or a local [Ollama](https://ollama.com/). Creating the read-only identity in step 3 also needs `kubectl` and, in practice, cluster admin access, once per cluster.
+You need Python 3.14, and an API key for a model provider or a local [Ollama](https://ollama.com/). Creating a read-only identity (optional, see step 3) also needs `kubectl` and, in practice, cluster admin access, once per cluster.
 
 1. Install KubeScryer with [uv](https://docs.astral.sh/uv/), which also gets Python 3.14 if you don't have it, or with `pipx install kubescryer`.
 
@@ -18,15 +18,26 @@ You need Python 3.14, and an API key for a model provider or a local [Ollama](ht
 
 2. Download the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0) v0.2.0 for your system, which KubeScryer uses to read the cluster. It is a single program that needs no Node.js or other runtime, and is not part of this package. Check it against the sha256 on that page, and save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows). On macOS and Linux, make it executable with `chmod +x`.
 
-3. Create a read-only identity in the cluster, add it, and start the app:
+3. Add a cluster. KubeScryer never reads `~/.kube/config` by itself. If your kubeconfig signs in with a token or an embedded client certificate, you can add it directly, and KubeScryer then has the same access as you:
 
    ```shell
-   kubescryer identity create --kubeconfig PATH --context NAME
-   kubescryer clusters add NAME-kubescryer.kubeconfig
-   kubescryer serve
+   kubescryer clusters add ~/.kube/config --context NAME
    ```
 
-   The second file holds a token, so delete it once the cluster is added.
+   Otherwise, or to give KubeScryer read-only access of its own (recommended), create an identity for it first. Many managed clusters need this, because sign-in plugins are not supported.
+
+   ```shell
+   kubescryer identity create --kubeconfig ~/.kube/config --context NAME
+   kubescryer clusters add NAME-kubescryer.kubeconfig
+   ```
+
+   `NAME-kubescryer.kubeconfig` holds a token, so delete it once the cluster is added.
+
+4. Start the app:
+
+   ```shell
+   kubescryer serve
+   ```
 
 The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. Choose another provider or a local model in Settings.
 
