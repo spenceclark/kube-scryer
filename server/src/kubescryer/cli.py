@@ -11,6 +11,7 @@ from pathlib import Path
 import uvicorn
 
 from kubescryer.api import create_app
+from kubescryer.cluster import mcp_server
 from kubescryer.cluster.identity import create_identity, manifests_text
 from kubescryer.cluster.registry import (
     ClusterError,
@@ -40,11 +41,64 @@ def _serve(args: argparse.Namespace, settings: Settings) -> None:
     os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
     if not settings.web_dist.is_dir():
         sys.exit(f"No web build at {settings.web_dist}. Run `npm ci` and `npm run build` in web/.")
+    _prepare_mcp_server(settings)
     url = f"http://{settings.host}:{settings.port}/"
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, [url]).start()
     print(f"KubeScryer on {url} (Ctrl+C to stop)")
     uvicorn.run(create_app(settings), host=settings.host, port=settings.port, log_level="warning")
+
+
+def _prepare_mcp_server(settings: Settings) -> None:
+    """Download it before the first start. Without it the app still runs, so nothing here stops it:
+    earlier chats can be read, and a question that needs it says what to do."""
+    path = settings.mcp_binary
+    if settings.own_mcp_binary:
+        if not path.is_file():
+            print(f"KS_MCP_BIN is set to {path}, but there is no such file", file=sys.stderr)
+        return
+    try:
+        if not path.is_file():
+            _download_mcp_server(path, mcp_server.download_for())
+        elif not mcp_server.is_expected(path, mcp_server.download_for()):
+            print(
+                f"{path} is not the Kubernetes MCP server v{mcp_server.VERSION} that KubeScryer "
+                "was tested with. To replace it, run: kubescryer mcp install"
+            )
+    except mcp_server.InstallError as e:
+        print(e, file=sys.stderr)
+
+
+def _download_mcp_server(path: Path, wanted: mcp_server.Download) -> None:
+    what = f"Downloading the Kubernetes MCP server v{mcp_server.VERSION}"
+    print(f"{what} ({wanted.size / 1e6:.0f} MB) from {wanted.url}", flush=True)
+    shown = -1
+
+    def progress(done: int, size: int) -> None:
+        nonlocal shown
+        if (percent := done * 100 // size) != shown:
+            shown = percent
+            print(f"\r{percent}%", end="", flush=True)
+
+    if sys.stdout.isatty():
+        try:
+            mcp_server.install(path, wanted, progress)
+        finally:
+            print()
+    else:
+        mcp_server.install(path, wanted)
+    print(f"Checked it and saved it as {path}")
+
+
+def _mcp_install(_args: argparse.Namespace, settings: Settings) -> None:
+    path = settings.mcp_binary
+    wanted = mcp_server.download_for()
+    if mcp_server.is_expected(path, wanted):
+        print(f"The Kubernetes MCP server v{mcp_server.VERSION} is already at {path}")
+    elif settings.own_mcp_binary and path.exists():
+        sys.exit(f"KS_MCP_BIN is set to {path}, which KubeScryer does not replace. Unset it first.")
+    else:
+        _download_mcp_server(path, wanted)
 
 
 def _clusters_add(args: argparse.Namespace, settings: Settings) -> None:
@@ -149,6 +203,11 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--dry-run", action="store_true", help="print the manifests and stop")
     create.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     create.set_defaults(run=_identity_create)
+
+    server = commands.add_parser("mcp", help="the Kubernetes MCP server KubeScryer runs")
+    server.add_subparsers(required=True).add_parser(
+        "install", help="download it now, instead of when the app first starts"
+    ).set_defaults(run=_mcp_install)
     return parser
 
 
@@ -156,5 +215,5 @@ def main() -> None:
     args = build_parser().parse_args()
     try:
         args.run(args, Settings())
-    except ClusterError as e:
+    except (ClusterError, mcp_server.InstallError) as e:
         sys.exit(str(e))

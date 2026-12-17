@@ -36,6 +36,8 @@ class Settings:
             "KS_MCP_BIN", Path.home() / ".kubescryer" / "bin" / MCP_SERVER
         )
     )
+    # With KS_MCP_BIN the user brings their own, which KubeScryer never replaces.
+    own_mcp_binary: bool = field(default_factory=lambda: bool(os.environ.get("KS_MCP_BIN")))
     field_selection: bool = False  # until the user chooses on the Settings page
     # Where to send traces while the inspector is on, without any content. Unset: nowhere.
     otlp_endpoint: str | None = field(

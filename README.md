@@ -44,7 +44,6 @@ KubeScryer is at an early stage. Install it from [PyPI](https://pypi.org/project
 To run KubeScryer:
 
 - [uv](https://docs.astral.sh/uv/), which also installs Python 3.14 if you don't have it
-- The [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server), a single download (see [Quick start](#quick-start))
 - An API key for a model provider, or a local [Ollama](https://ollama.com/)
 - A kubeconfig for your cluster. If it signs in with a plugin, such as `aws`, `gke-gcloud-auth-plugin`, `kubelogin` or `doctl`, you need that plugin too, and to be signed in with it
 - Optional: metrics-server in the cluster for current CPU and memory use, and Prometheus for history
@@ -65,9 +64,7 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 
    `pipx install kubescryer` works too, if you have Python 3.14. To update later, run `uv tool upgrade kubescryer`. To run it from source, see [CONTRIBUTING.md](CONTRIBUTING.md#run-it-from-source).
 
-2. **Install the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server)**, which KubeScryer uses to read the cluster. Download v0.2.0 for your system from its [release page](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0), such as `kubernetes-mcp-server-windows-amd64.exe` or `kubernetes-mcp-server-darwin-arm64`, and check it against the sha256 shown there. Save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows), or point `KS_MCP_BIN` at it. On macOS and Linux, make it executable with `chmod +x`.
-
-3. **Add your cluster.** Name the kubeconfig and the context. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
+2. **Add your cluster.** Name the kubeconfig and the context. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
    kubescryer clusters add ~/.kube/config --context NAME
@@ -75,11 +72,13 @@ KubeScryer is developed on Windows. The automated tests also pass on macOS and L
 
    KubeScryer can now read whatever you can. It never changes anything, but for a cluster that matters it is safer to [give it a read-only identity](#a-read-only-identity) instead.
 
-4. **Start it.** It opens in your browser and listens on 127.0.0.1 only.
+3. **Start it.** It opens in your browser and listens on 127.0.0.1 only.
 
    ```shell
    kubescryer serve
    ```
+
+   The first start downloads the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server) (about 90 MB), which KubeScryer uses to read the cluster, and checks it. To do that beforehand, run `kubescryer mcp install`. Version 0.1.0 does not do this yet: [save the file yourself](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0) as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows, and executable on macOS and Linux).
 
    The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. To use another provider or a local model, choose it in Settings.
 
@@ -127,13 +126,14 @@ The [model benchmark](docs/model-benchmark.md) compares eleven models on the sam
 | `KS_MODEL` | `anthropic:claude-sonnet-5` | `PROVIDER:MODEL`, used until you save a model in Settings. Claude 5.5 models work, but hold back text after a tool call. |
 | `KS_HOME` | `~/.kubescryer` | Database and registered clusters |
 | `KS_PORT` | `8765` | Port |
-| `KS_MCP_BIN` | `~/.kubescryer/bin/kubernetes-mcp-server` (`.exe` on Windows) | Kubernetes MCP server |
+| `KS_MCP_BIN` | `~/.kubescryer/bin/kubernetes-mcp-server` (`.exe` on Windows) | Your own copy of the Kubernetes MCP server. KubeScryer then downloads nothing. |
 | `KS_WEB_DIST` | inside the Python package | The built web app |
 | `KS_OTLP_ENDPOINT` | none | Where to send traces while the inspector is on, such as `http://127.0.0.1:4318/v1/traces`. They hold sizes, times and tokens, no content. |
 
 ## Security and privacy
 
 - **Only the clusters you add.** `~/.kube/config` is never read unless you name it yourself.
+- **One download.** The Kubernetes MCP server comes from its GitHub release, through your system's proxy if there is one. It is only used if its sha256 is the one in KubeScryer's code.
 - **RBAC decides what it can read**, ConfigMaps and Secrets included. KubeScryer has no tool that changes anything. If the identity could do more than read, the header says so.
 - **Secret values are the one exception.** KubeScryer shows a Secret's name, type and keys, and drops the values before anything reaches the model or the disk. `identity create` leaves Secrets out unless you add `--include-secrets`.
 - **You can share less.** What is off in Settings is not read. References to it in other objects and messages are replaced by `[not shared]`: fields such as `secretName` reliably, free text such as event messages and command arguments on a best-effort basis. A chat that may already hold something you turn off can still be read, but not continued, because every follow-up sends the whole chat again.

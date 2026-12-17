@@ -20,7 +20,7 @@ uv sync
 uv run kubescryer serve
 ```
 
-For the Kubernetes MCP server and adding a cluster, follow the [quick start](README.md#quick-start) from step 2, with `uv run kubescryer` in `server/` instead of `kubescryer`.
+To add a cluster, follow the [quick start](README.md#quick-start) from step 2, with `uv run kubescryer` in `server/` instead of `kubescryer`.
 
 ## Code and checks
 

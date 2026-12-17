@@ -30,7 +30,9 @@ def settings(tmp_path: Path) -> Settings:
     clusters = tmp_path / "clusters"
     clusters.mkdir()
     (clusters / "demo.kubeconfig").write_text(kubeconfig("demo"), encoding="utf-8")
-    return Settings(home=tmp_path, web_dist=tmp_path / "none", port=8765)
+    return Settings(
+        home=tmp_path, web_dist=tmp_path / "none", mcp_binary=tmp_path / "none", port=8765
+    )
 
 
 def sse_events(body: str) -> list[dict[str, Any]]:

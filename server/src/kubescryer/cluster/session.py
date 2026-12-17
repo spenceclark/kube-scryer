@@ -30,6 +30,10 @@ group = ""
 version = "v1"
 kind = "Secret"
 """
+NOT_INSTALLED = (
+    "The Kubernetes MCP server is not installed. The user can fix that by running "
+    "`kubescryer mcp install` in a terminal, and then ask again"
+)
 # For usage history only, so the tools that read the cluster and the ones that read Prometheus never
 # share a server. Prometheus is reached through the API server, which checks this identity's RBAC.
 HISTORY_CONFIG = """\
@@ -170,7 +174,7 @@ class ClusterSession:
         With `history` it can query this cluster's Prometheus and nothing else.
         """
         if not self._mcp_binary.is_file():
-            raise KubeError(0, "The Kubernetes MCP server is not installed; see the README")
+            raise KubeError(0, NOT_INSTALLED)
         home = self._work_dir / "home"
         home.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=self._work_dir, ignore_cleanup_errors=True) as folder:

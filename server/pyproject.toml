@@ -1,6 +1,6 @@
 [project]
 name = "kubescryer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local, read-only Kubernetes explorer: ask a question, get an interactive visual answer."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -20,6 +20,7 @@ dependencies = [
     "fastapi>=0.168.1",
     "genai-prices>=0.3.0",
     "httpx>=0.29.0",
+    "httpx2>=2.18.1",
     "opentelemetry-exporter-otlp-proto-common>=1.46.1",
     "opentelemetry-sdk>=1.46.1",
     "pydantic-ai-slim[ag-ui,anthropic,google,mcp,openai,openrouter]>=2.81.0",
@@ -37,6 +38,9 @@ kubescryer = "kubescryer.cli:main"
 [build-system]
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = ["uv.lock"]  # Scoop and Homebrew install exactly these versions
 
 [dependency-groups]
 dev = [

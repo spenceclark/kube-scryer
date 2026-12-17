@@ -16,9 +16,7 @@ You need Python 3.14, and an API key for a model provider or a local [Ollama](ht
    uv tool install kubescryer
    ```
 
-2. Download the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server/releases/tag/v0.2.0) v0.2.0 for your system, which KubeScryer uses to read the cluster. It is a single program that needs no Node.js or other runtime, and is not part of this package. Check it against the sha256 on that page, and save it as `~/.kubescryer/bin/kubernetes-mcp-server` (with `.exe` on Windows). On macOS and Linux, make it executable with `chmod +x`.
-
-3. Add your cluster. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
+2. Add your cluster. KubeScryer never opens `~/.kube/config` by itself, and keeps a copy of only the context you name.
 
    ```shell
    kubescryer clusters add ~/.kube/config --context NAME
@@ -33,11 +31,13 @@ You need Python 3.14, and an API key for a model provider or a local [Ollama](ht
 
    `NAME-kubescryer.kubeconfig` holds a token, so delete it once the cluster is added.
 
-4. Start the app:
+3. Start the app:
 
    ```shell
    kubescryer serve
    ```
+
+   The first start downloads the [Kubernetes MCP server](https://github.com/containers/kubernetes-mcp-server) (about 90 MB), which KubeScryer uses to read the cluster, and checks its sha256. To do that beforehand, run `kubescryer mcp install`.
 
 The default model is Claude Sonnet 5, with the key in `ANTHROPIC_API_KEY`. Choose another provider or a local model in Settings.
 
