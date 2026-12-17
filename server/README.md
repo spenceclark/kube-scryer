@@ -8,7 +8,7 @@ KubeScryer runs on your own computer and is read-only. A language model of your 
 
 ## Install
 
-You need Python 3.14, `kubectl`, and an API key for a model provider or a local [Ollama](https://ollama.com/).
+You need Python 3.14, and an API key for a model provider or a local [Ollama](https://ollama.com/). Creating the read-only identity in step 3 also needs `kubectl` and, in practice, cluster admin access, once per cluster.
 
 1. Install KubeScryer with [uv](https://docs.astral.sh/uv/), which also gets Python 3.14 if you don't have it, or with `pipx install kubescryer`.
 
