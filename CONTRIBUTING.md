@@ -53,6 +53,8 @@ Two rules hold for every change: KubeScryer never changes anything in a cluster,
 - **Trial:** choose "Run workflow" on the Release workflow in GitHub Actions. It publishes a development version, such as `0.1.0.dev7`, to TestPyPI.
 - **Release:** set the version with `uv version` in `server/`, commit it, and push a matching tag such as `v0.1.0`. It goes to PyPI, where a version can never be uploaded twice.
 
+After a release, [`packages.yml`](.github/workflows/packages.yml) installs that version with Homebrew and Scoop on clean machines. If that works, it updates the [tap](https://github.com/spenceclark/homebrew-tap) and the [bucket](https://github.com/spenceclark/scoop-bucket) from the templates in [`packaging/`](packaging). Both install the exact versions in `server/uv.lock`. It needs a `TAP_PUSH_TOKEN` secret that can write to those two repositories, and only tests without it. To test a version from TestPyPI, run the workflow by hand.
+
 The description on PyPI is [`server/README.md`](server/README.md), so update it together with the main README.
 
 ## A local test cluster
