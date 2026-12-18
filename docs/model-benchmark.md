@@ -1,7 +1,8 @@
 # Model benchmark, December 2026
 
 Eleven models answered the same 12 questions about the demo cluster, three times each, on
-2026-12-16. Sonnet 5, the default, is the baseline.
+2026-12-16. Sonnet 5, the default, is the baseline. Mistral 5 Nano and Mistral 5 Flash were added on
+2026-12-18, on a newer app (see [Added later](#added-later)).
 
 | Model | Right | Root causes found | Drawn in full | Typical time | Slowest | Cost per question | Against Sonnet 5 |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +17,8 @@ Eleven models answered the same 12 questions about the demo cluster, three times
 | Qwen4 35B A3B | 36/36 | 24/24 | 28/36 | 13 s | 77 s | 0.21¢ | 1/38 |
 | Mistral Large 4 | 36/36 | 24/24 | 32/36 | 22 s | 111 s | 1.32¢ | 1/6 |
 | Muse Ember | 28/36 | 23/24 | 36/36 | 10 s | 71 s | 0.25¢ | 1/32 |
+| Mistral 5 Nano (later) | 34/36 | 24/24 | 36/36 | 10 s | 44 s | 0.11¢ | 1/72 |
+| Mistral 5 Flash (later) | 33/36 | 24/24 | 33/36 | 15 s | 106 s | 0.19¢ | 1/42 |
 
 With 36 answers per model, a difference of one or two is noise. The differences that repeat in every
 round, and the cost and time, are not.
@@ -49,6 +52,28 @@ The table shows what the app drew that day. Since then it splits cards that were
 puts back sections the model forgot to place. That completes 16 of the 22 answers that had lost a
 part. In five of the others a component was written incorrectly, and one names a section that the model
 never wrote.
+
+## Added later
+
+Mistral 5 Nano and Mistral 5 Flash ran on 2026-12-18 through OpenRouter, on a fresh demo cluster
+and an app that had changed since: it has the `describe_item` tool and the info panel, and it puts
+back parts the model forgot to place. So DeepSeek V4.1 Flash ran again beside them, as a control. It
+scored 35/36, 24/24 root causes, 35/36 drawn in full, 11 s typical and 0.24¢, close to its first run.
+Its one miss left `crashloop` out of question 2, which flickers to available between restarts.
+
+Question 6 used to require a pod grid. The app now answers a question about one workload with an
+info panel that lists its pods, so the check accepts that too. DeepSeek drew one in all three rounds
+and Nano in one. Nothing else in the checks changed.
+
+- **Both stop halfway through question 3**, Nano in two rounds and Flash in all three. They call
+  `list_pods` only, draw a good overview of pod health, and never answer which deployments are short
+  of replicas. This is what Haiku 5.5 and Muse Ember do. Everything else they got right.
+- **Flash** lost a table in three answers when drawn, once in a drain answer along with five other
+  parts.
+- **Nano** once said that every worker drain meets a budget, where only two do and the third merely
+  has to wait; the right blocker is named.
+- Both found all eight root causes in every round, and they are the cheapest models here. Flash is
+  slower: it spent 76 to 106 s on the drain question, and only Mistral Large 4 had a slower answer.
 
 ## Questions
 
